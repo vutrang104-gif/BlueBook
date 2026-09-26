@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/admindashboard.tsx","./src/components/bookdetail.tsx","./src/components/cartdrawer.tsx","./src/components/loginmodal.tsx","./src/services/api.ts","./src/services/books.ts","./src/types/app.ts","./src/types/book.ts"],"version":"5.9.3"}
