@@ -1,12 +1,12 @@
-import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsInt, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
 export class SaveBookDto {
-  @IsString() @MaxLength(255) title!: string;
-  @IsString() @MaxLength(180) author!: string;
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString() @IsNotEmpty() @MaxLength(255) title!: string;
+  @IsArray() @ArrayMinSize(1) @ArrayUnique() @IsInt({ each: true }) authorIds!: number[];
   @IsString() description!: string;
   @Type(() => Number) @IsNumber() @Min(0) price!: number;
-  @Type(() => Number) @IsInt() @Min(0) stock!: number;
   @IsString() categorySlug!: string;
   @IsOptional() @IsString() imageUrl?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(12) @IsString({ each: true }) imageUrls?: string[];

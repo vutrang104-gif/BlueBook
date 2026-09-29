@@ -1,0 +1,24 @@
+import type { Book } from '../types/book';
+import type { Order } from '../types/app';
+
+export type Page<T>={items:T[];total:number;page:number;limit:number};
+export type AdminBook=Book&{is_active:boolean;created_at:string;low_stock_threshold:number};
+export type InventoryRow={id:number;title:string;author:string;stock:number;low_stock_threshold:number;is_active:boolean;category:string;category_slug:string;stock_status:'in_stock'|'low'|'out'};
+export type InventoryPageData=Page<InventoryRow>&{summary:{total_books:number;total_units:number;low_stock:number;out_of_stock:number}};
+export type InventoryMovement={id:number;delta:number;stock_before:number|null;stock_after:number|null;source:string;reason:string;related_order_id:number|null;created_at:string;actor_name:string|null};
+export type InventoryHistory=Page<InventoryMovement>&{book:{id:number;title:string;stock:number;low_stock_threshold:number}};
+export type AdminAuthor={id:number;name:string;slug:string;avatar_url:string|null;bio:string;is_active:boolean;book_count:number;units_sold:number;completed_revenue:number;created_at:string;updated_at:string};
+export type AdminAuthorDetail=AdminAuthor&{books:{id:number;title:string;is_active:boolean;stock:number}[]};
+export type AdminCategory={id:number;name:string;slug:string;is_active:boolean;active_book_count:number;book_count:number;units_sold:number;completed_revenue:number;created_at:string;updated_at:string};
+export type AdminUserRow={id:number;email:string;name:string;avatar_url:string|null;auth_provider:'local'|'google';role:'customer'|'admin';status:'active'|'disabled';created_at:string;last_login_at:string;order_count:number;completed_spend:number};
+export type ChartPoint={day:string;value:number};
+export type DashboardData={customers:number;active_books:number;pending_orders:number;approved_orders:number;low_stock_books:number;realized_revenue:number;approved_value:number;chart:ChartPoint[];recent_orders:Pick<Order,'id'|'status'|'created_at'|'total'|'customer_name'>[];low_stock:{id:number;title:string;stock:number}[];best_sellers:{title:string;units:number;revenue:number}[]};
+export type RevenueData={realized_revenue:number;completed_orders:number;units_sold:number;average_order_value:number;pending_value:number;approved_value:number;lost_value:number;from:string;to:string;chart:ChartPoint[];top_books:{title:string;units:number;revenue:number}[];top_categories:{category:string;units:number;revenue:number}[];top_authors:{id:number;name:string;units:number;revenue:number}[]};
+export type PromotionScope='order'|'book'|'category';
+export type PromotionDiscountType='percentage'|'fixed';
+export type PromotionStatus='scheduled'|'active'|'expired'|'disabled';
+export type PromotionTarget={id:number;title?:string;name?:string;price?:number;slug?:string;isActive:boolean};
+export type Promotion={id:number;name:string;code:string;description:string;discountType:PromotionDiscountType;discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;scope:PromotionScope;startAt:string;endAt:string;isActive:boolean;status:PromotionStatus;createdAt:string;updatedAt:string};
+export type PromotionDetail=Promotion&{books:PromotionTarget[];categories:PromotionTarget[]};
+export type SavePromotionPayload={name:string;code:string;description:string;discountType:PromotionDiscountType;discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;scope:PromotionScope;startAt:string;endAt:string;isActive:boolean;bookIds:number[];categoryIds:number[]};
+export type PromotionListResponse=Page<Promotion>;

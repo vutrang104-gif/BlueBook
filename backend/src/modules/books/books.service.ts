@@ -1,74 +1,128 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { DB_POOL } from '../../database/database.module';
 import { ListBooksDto } from './dto/list-books.dto';
 import { SaveBookDto } from './dto/save-book.dto';
+import { UploadsService } from '../uploads/uploads.service';
 
-const bookSelect = `SELECT b.id,b.title,b.author,b.description,b.price::float8 AS price,b.stock,
+const authorSelect = `
+  COALESCE((SELECT STRING_AGG(a.name,', ' ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),b.author) AS author,
+  COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT('id',a.id,'name',a.name,'slug',a.slug,'avatar_url',a.avatar_url,'is_active',a.is_active) ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),'[]'::json) AS authors,
+  COALESCE((SELECT ARRAY_AGG(a.id ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),ARRAY[]::int[]) AS author_ids`;
+const bookSelect = `SELECT b.id,b.title,${authorSelect},b.description,b.price::float8 AS price,b.stock,b.low_stock_threshold,
   COALESCE((SELECT bi.url FROM book_images bi WHERE bi.book_id=b.id ORDER BY bi.sort_order,bi.id LIMIT 1),b.image_url) AS image_url,
   COALESCE((SELECT json_agg(bi.url ORDER BY bi.sort_order,bi.id) FROM book_images bi WHERE bi.book_id=b.id),'[]'::json) AS images,
-  c.name AS category,c.slug AS category_slug
+  c.name AS category,c.slug AS category_slug,b.is_active,b.created_at
   FROM books b LEFT JOIN categories c ON c.id=b.category_id`;
 
 @Injectable()
 export class BooksService {
-  constructor(@Inject(DB_POOL) private readonly db: Pool) {}
+  constructor(@Inject(DB_POOL) private readonly db: Pool,private readonly uploads:UploadsService) {}
+
+  async quotes(ids: number[]) {
+    const unique = [...new Set(ids)];
+    const result = await this.db.query(`${bookSelect} WHERE b.id=ANY($1::int[]) ORDER BY b.id`, [unique]);
+    return { items: result.rows, unavailableIds: unique.filter(id => !result.rows.some(row => Number(row.id) === id)) };
+  }
+
   async list({ q, category, page = 1, limit = 24 }: ListBooksDto) {
-    const where = `WHERE ($1::text IS NULL OR (b.title ILIKE '%' || $1 || '%' OR b.author ILIKE '%' || $1 || '%'))
-      AND ($2::text IS NULL OR c.slug = $2)`;
+    const where = `WHERE b.is_active=TRUE AND c.is_active=TRUE
+      AND ($1::text IS NULL OR b.title ILIKE '%'||$1||'%' OR EXISTS(SELECT 1 FROM book_authors sba JOIN authors sa ON sa.id=sba.author_id WHERE sba.book_id=b.id AND sa.name ILIKE '%'||$1||'%'))
+      AND ($2::text IS NULL OR c.slug=$2)`;
     const params = [q?.trim() || null, category || null];
     const [records, count] = await Promise.all([
-      this.db.query(`${bookSelect} ${where}
-        ORDER BY c.name COLLATE "vi-x-icu" ASC NULLS LAST,b.title COLLATE "vi-x-icu" ASC,b.id ASC LIMIT $3 OFFSET $4`,
-        [...params, limit, (page - 1) * limit]),
+      this.db.query(`${bookSelect} ${where} ORDER BY c.name COLLATE "vi-x-icu" ASC NULLS LAST,b.title COLLATE "vi-x-icu" ASC,b.id ASC LIMIT $3 OFFSET $4`, [...params, limit, (page - 1) * limit]),
       this.db.query(`SELECT COUNT(*)::int AS total FROM books b LEFT JOIN categories c ON c.id=b.category_id ${where}`, params),
     ]);
     return { items: records.rows, total: count.rows[0].total, page, limit };
   }
-  async detail(id: number) {
-    const result = await this.db.query(`${bookSelect} WHERE b.id=$1`, [id]);
-    if (!result.rows[0]) throw new NotFoundException('Không tìm thấy sách');
-    return result.rows[0];
+
+  async adminList(query: { q?:string;category?:string;status?:string;stock?:string;sort?:string;page?:number;limit?:number } = {}) {
+    const page=Math.max(1,query.page||1),limit=Math.min(100,Math.max(1,query.limit||20));
+    const params=[query.q?.trim()||null,query.category||null,query.status||null,query.stock||null];
+    const where=`WHERE ($1::text IS NULL OR b.title ILIKE '%'||$1||'%' OR EXISTS(SELECT 1 FROM book_authors sba JOIN authors sa ON sa.id=sba.author_id WHERE sba.book_id=b.id AND sa.name ILIKE '%'||$1||'%'))
+      AND ($2::text IS NULL OR c.slug=$2) AND ($3::text IS NULL OR ($3='active' AND b.is_active) OR ($3='inactive' AND NOT b.is_active))
+      AND ($4::text IS NULL OR ($4='out' AND b.stock=0) OR ($4='low' AND b.stock>0 AND b.stock<=b.low_stock_threshold) OR ($4='in_stock' AND b.stock>b.low_stock_threshold))`;
+    const order=({newest:'b.created_at DESC',oldest:'b.created_at ASC',price_desc:'b.price DESC',price_asc:'b.price ASC',stock_desc:'b.stock DESC',stock_asc:'b.stock ASC'} as Record<string,string>)[query.sort||'newest']||'b.created_at DESC';
+    const [rows,count]=await Promise.all([
+      this.db.query(`${bookSelect} ${where} ORDER BY ${order},b.id DESC LIMIT $5 OFFSET $6`,[...params,limit,(page-1)*limit]),
+      this.db.query(`SELECT COUNT(*)::int total FROM books b LEFT JOIN categories c ON c.id=b.category_id ${where}`,params),
+    ]);
+    return {items:rows.rows,total:count.rows[0].total,page,limit};
   }
+
+  detail(id: number) { return this.findById(id, false); }
+
   async create(dto: SaveBookDto) {
     const client = await this.db.connect();
     try {
       await client.query('BEGIN');
       const categoryId = await this.categoryId(dto.categorySlug, client);
+      const authors = await this.authorRows(dto.authorIds, client);
       const images = this.images(dto);
-      const result = await client.query(`INSERT INTO books(title,author,description,price,stock,category_id,image_url)
-        VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [dto.title.trim(), dto.author.trim(), dto.description.trim(), dto.price, dto.stock, categoryId, images[0] || null]);
+      const legacyAuthor = authors.map(author => author.name).join(', ');
+      const result = await client.query(`INSERT INTO books(title,author,description,price,category_id,image_url)
+        VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [dto.title.trim(), legacyAuthor, dto.description.trim(), dto.price, categoryId, images[0] || null]);
+      await this.saveAuthors(client, result.rows[0].id, dto.authorIds);
       await this.saveImages(client, result.rows[0].id, images);
       await client.query('COMMIT');
-      return this.detail(result.rows[0].id);
+      return this.findById(result.rows[0].id, true);
     } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
   }
+
   async update(id: number, dto: SaveBookDto) {
     const client = await this.db.connect();
+    let removedImages:string[]=[];
     try {
       await client.query('BEGIN');
+      const previous=await client.query(`SELECT image_url url FROM books WHERE id=$1 UNION SELECT url FROM book_images WHERE book_id=$1`,[id]);
       const categoryId = await this.categoryId(dto.categorySlug, client);
+      const authors = await this.authorRows(dto.authorIds, client, id);
       const images = this.images(dto);
-      const result = await client.query(`UPDATE books SET title=$1,author=$2,description=$3,price=$4,stock=$5,category_id=$6,image_url=$7 WHERE id=$8 RETURNING id`,
-        [dto.title.trim(), dto.author.trim(), dto.description.trim(), dto.price, dto.stock, categoryId, images[0] || null, id]);
+      const legacyAuthor = authors.map(author => author.name).join(', ');
+      const result = await client.query(`UPDATE books SET title=$1,author=$2,description=$3,price=$4,category_id=$5,image_url=$6 WHERE id=$7 RETURNING id`,
+        [dto.title.trim(), legacyAuthor, dto.description.trim(), dto.price, categoryId, images[0] || null, id]);
       if (!result.rows[0]) throw new NotFoundException('Không tìm thấy sách');
+      await client.query('DELETE FROM book_authors WHERE book_id=$1', [id]);
+      await this.saveAuthors(client, id, dto.authorIds);
       await client.query('DELETE FROM book_images WHERE book_id=$1', [id]);
       await this.saveImages(client, id, images);
       await client.query('COMMIT');
-      return this.detail(id);
+      removedImages=previous.rows.map(row=>row.url).filter((url:string)=>url&&!images.includes(url));
+      await this.uploads.removeOrphaned(removedImages);
+      return this.findById(id, true);
     } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
   }
-  async remove(id: number) {
-    const result = await this.db.query('DELETE FROM books WHERE id=$1 RETURNING id', [id]);
+
+  async setActive(id: number, isActive: boolean) {
+    const result = await this.db.query('UPDATE books SET is_active=$2 WHERE id=$1 RETURNING id,is_active', [id, isActive]);
     if (!result.rows[0]) throw new NotFoundException('Không tìm thấy sách');
-    return { success: true };
+    return result.rows[0];
   }
-  private images(dto: SaveBookDto) { return (dto.imageUrls?.length ? dto.imageUrls : dto.imageUrl ? [dto.imageUrl] : []).map(x => x.trim()).filter(Boolean); }
+
+  private async findById(id: number, includeInactive: boolean) {
+    const result = await this.db.query(`${bookSelect} WHERE b.id=$1 AND ($2::boolean OR (b.is_active=TRUE AND c.is_active=TRUE))`, [id, includeInactive]);
+    if (!result.rows[0]) throw new NotFoundException('Không tìm thấy sách');
+    return result.rows[0];
+  }
+  private images(dto: SaveBookDto) { return (dto.imageUrls?.length ? dto.imageUrls : dto.imageUrl ? [dto.imageUrl] : []).map(value => value.trim()).filter(Boolean); }
+  private async authorRows(ids: number[], db: PoolClient, bookId?: number) {
+    const uniqueIds = [...new Set(ids)];
+    if (!uniqueIds.length) throw new BadRequestException('Vui lòng chọn ít nhất một tác giả');
+    const result = await db.query(`SELECT id,name,is_active FROM authors a WHERE id=ANY($1::int[])
+      AND (a.is_active OR ($2::int IS NOT NULL AND EXISTS(SELECT 1 FROM book_authors ba WHERE ba.book_id=$2 AND ba.author_id=a.id)))
+      ORDER BY a.name COLLATE "vi-x-icu"`, [uniqueIds, bookId || null]);
+    if (result.rows.length !== uniqueIds.length) throw new BadRequestException('Một hoặc nhiều tác giả không tồn tại hoặc đã được lưu trữ');
+    return result.rows as { id: number; name: string }[];
+  }
+  private async saveAuthors(client: PoolClient, bookId: number, ids: number[]) {
+    for (const authorId of [...new Set(ids)]) await client.query('INSERT INTO book_authors(book_id,author_id) VALUES($1,$2)', [bookId, authorId]);
+  }
   private async saveImages(client: PoolClient, bookId: number, images: string[]) {
     for (const [index, url] of images.entries()) await client.query('INSERT INTO book_images(book_id,url,sort_order) VALUES($1,$2,$3)', [bookId, url, index]);
   }
   private async categoryId(slug: string, db: Pool | PoolClient = this.db) {
-    const result = await db.query('SELECT id FROM categories WHERE slug=$1', [slug]);
+    const result = await db.query('SELECT id FROM categories WHERE slug=$1 AND is_active=TRUE', [slug]);
     if (!result.rows[0]) throw new NotFoundException('Không tìm thấy thể loại');
     return result.rows[0].id;
   }

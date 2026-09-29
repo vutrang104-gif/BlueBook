@@ -1,70 +1,125 @@
-# BlueBook v2
+# BlueBook
 
-Website bán sách gồm cửa hàng cho khách hàng và trang quản trị riêng cho admin.
+BlueBook là ứng dụng bán sách gồm cửa hàng dành cho khách hàng và Back Office dành cho quản trị viên. Hệ thống dùng React/Vite ở frontend, NestJS ở backend và PostgreSQL để lưu dữ liệu.
 
-## Phân quyền tài khoản
+## Chức năng hiện có
 
-- Khách chưa đăng nhập chỉ được xem, tìm kiếm và lọc sách; không có giỏ hàng.
-- Khách hàng phải đăng ký bằng email và mật khẩu. Email chỉ cần đúng định dạng, không cần là hộp thư thật.
-- Mật khẩu có tối thiểu 6 ký tự và bắt buộc chứa chữ hoa, chữ thường, số và ký tự đặc biệt.
-- Mật khẩu được băm bằng bcrypt trước khi lưu vào PostgreSQL.
-- Khách hàng đã đăng nhập có giỏ hàng, đặt hàng COD và theo dõi trạng thái đơn.
-- Chỉ email nằm trong `ADMIN_EMAILS` được đăng nhập bằng Google và nhận quyền admin.
-- Không thể cấp vai trò admin cho tài khoản khách hàng từ dashboard hoặc API.
+### Cửa hàng khách hàng
 
-Admin có thể xem dashboard, đăng/sửa/xóa sách, khóa/mở tài khoản khách hàng và duyệt, từ chối hoặc hoàn tất đơn hàng. Khi duyệt đơn, PostgreSQL khóa bản ghi và trừ tồn kho trong transaction.
+- Trang chủ cinematic, danh mục khám phá, tìm kiếm/lọc và trang chi tiết sách.
+- Đăng ký, đăng nhập local, đăng nhập Google theo cấu hình, phiên đăng nhập bằng cookie `HttpOnly`.
+- Hồ sơ cá nhân, đổi mật khẩu, ảnh đại diện và sổ địa chỉ giao hàng.
+- Giỏ hàng, checkout COD, chống tạo đơn trùng bằng idempotency key.
+- Danh sách/chi tiết đơn hàng, lịch sử trạng thái và hủy đơn theo quyền sở hữu.
+- Gợi ý sách dựa trên sự kiện xem, thêm vào giỏ và đơn đã hoàn tất.
 
-### Quản lý kho sách
+### Admin Back Office
 
-- Admin có thể thêm thể loại mới và xóa thể loại chưa có sách.
-- Trang quản trị hiển thị số đầu sách của từng thể loại và cho phép lọc nhanh theo thể loại.
-- Danh sách được sắp theo bảng chữ cái tiếng Việt: tên thể loại trước, sau đó đến tên sách.
-- Mỗi sách có tối đa 12 ảnh. Hỗ trợ JPEG, PNG, WebP, GIF động và AVIF, tối đa 15 MB mỗi ảnh.
-- Ảnh được lưu trong `backend/uploads`; ảnh đầu tiên là ảnh bìa chính. Nội dung thư mục upload không được commit vào Git.
+- Dashboard tổng quan và báo cáo doanh thu.
+- Quản lý sách, nhiều tác giả, thể loại, ảnh sách và trạng thái hiển thị.
+- Quản lý tồn kho, ngưỡng sắp hết hàng và lịch sử điều chỉnh kho.
+- Quản lý đơn hàng với transition trạng thái, lịch sử thao tác và đồng bộ tồn kho.
+- Quản lý tài khoản khách hàng và trạng thái tài khoản.
+- Quản lý promotion theo mã, loại giảm giá, phạm vi áp dụng, lịch hiệu lực và trạng thái kích hoạt.
 
-## Chạy dự án
+### Promotion/Voucher V1
 
-Yêu cầu Node.js 20+, npm và Docker Desktop.
+Phần nền tảng quản trị promotion đã được triển khai ở backend và Admin UI: CRUD, bật/tắt, khoảng thời gian hiệu lực, giảm theo phần trăm hoặc số tiền cố định, điều kiện giá trị đơn tối thiểu và phạm vi toàn đơn/sách/thể loại.
 
-```powershell
-docker compose up -d db
-npm install
-npm run install:all
-npm run dev
-```
+Promotion hiện **chưa được áp dụng vào giá hiển thị, giỏ hàng hoặc checkout**. Voucher wallet/claim, phân hạng VIP và lựa chọn promotion tối ưu vẫn thuộc roadmap; không nên coi promotion đã tham gia vào luồng thanh toán.
 
-Mở `http://127.0.0.1:5173`. API chạy tại `http://localhost:3000/api`.
-
-Nếu đang đứng trong thư mục `backend`, chạy trực tiếp `npm run build` hoặc `npm run start:dev`, không thêm `--prefix backend`.
-
-## Cấu hình admin Google
-
-Trong Google Cloud Console, OAuth Client loại **Web application** cần có các Authorized JavaScript origins:
+## Cấu trúc dự án
 
 ```text
-http://127.0.0.1:5173
-http://localhost:5173
+backend/        NestJS API, migration và upload runtime
+database/       entrypoint PostgreSQL tối giản
+frontend/       React + Vite customer site và Admin Back Office
+docker-compose.yml
 ```
 
-Đồng thời thêm Gmail admin vào **Audience → Test users** khi ứng dụng đang ở trạng thái Testing.
+Schema được quản lý bằng các migration có version trong `backend/src/database/migrations.ts`. Backend tự áp dụng migration chưa chạy khi khởi động; không cần reset database.
 
-Cấu hình `backend/.env`:
+## Chạy local
+
+Yêu cầu: Node.js 20+, npm và Docker Desktop.
+
+1. Tạo file môi trường từ template:
+
+   ```powershell
+   Copy-Item .env.example .env
+   Copy-Item backend/.env.example backend/.env
+   ```
+
+2. Thay các placeholder bằng giá trị local phù hợp. Không commit file `.env`.
+3. Khởi động PostgreSQL, cài dependency và chạy ứng dụng:
+
+   ```powershell
+   docker compose up -d db
+   npm install
+   npm run install:all
+   npm run dev
+   ```
+
+Frontend mặc định ở `http://127.0.0.1:5173`; API ở `http://localhost:3000/api`.
+
+Build toàn bộ dự án:
+
+```powershell
+npm run build
+```
+
+## Biến môi trường
+
+Root `.env` dùng cho Docker Compose:
+
+| Biến | Mục đích |
+| --- | --- |
+| `POSTGRES_DB` | Tên database PostgreSQL |
+| `POSTGRES_USER` | Tài khoản PostgreSQL |
+| `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL local |
+| `DB_PORT` | Cổng PostgreSQL expose ra máy host |
+
+`backend/.env` dùng cho API:
+
+| Biến | Mục đích |
+| --- | --- |
+| `PORT` | Cổng backend |
+| `DATABASE_URL` | Chuỗi kết nối PostgreSQL |
+| `FRONTEND_ORIGIN` | Origin frontend được phép gửi credential |
+| `SESSION_SECRET` | Secret ký session token; phải là chuỗi ngẫu nhiên mạnh |
+| `GOOGLE_CLIENT_ID` | OAuth Client ID của Google Web application |
+| `ADMIN_EMAILS` | Danh sách email admin Google, phân tách bằng dấu phẩy |
+
+Ví dụ chỉ dùng placeholder:
 
 ```env
 GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
-ADMIN_EMAILS=vutrang10439@gmail.com
-SESSION_SECRET=replace-with-a-long-random-secret
+ADMIN_EMAILS=admin@example.com
+SESSION_SECRET=replace_with_a_long_random_secret
 ```
 
-Google Client Secret không được sử dụng trong luồng hiện tại. Backend xác minh Google ID token và lưu phiên đăng nhập bằng cookie `HttpOnly`.
+Google Client Secret không được dùng trong luồng hiện tại. Backend xác minh Google ID token. Với OAuth local, khai báo cả `http://127.0.0.1:5173` và `http://localhost:5173` trong Authorized JavaScript origins nếu sử dụng cả hai địa chỉ.
 
-## API chính
+## API tiêu biểu
 
-- Đăng ký khách hàng: `POST /api/auth/register`
-- Đăng nhập khách hàng: `POST /api/auth/login`
-- Đăng nhập Google dành riêng cho admin: `POST /api/auth/google`
-- Phiên đăng nhập: `GET /api/auth/me`, `POST /api/auth/logout`
-- Sách công khai: `GET /api/books`
-- Đơn của khách hàng: `GET/POST /api/orders`
-- Quản trị: `/api/admin/dashboard`, `/api/admin/users`, `/api/admin/orders`
-- CRUD sách dành cho admin: `POST/PATCH/DELETE /api/books`
+- Auth: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`, `GET /api/auth/me`, `POST /api/auth/logout`
+- Catalog: `GET /api/books`, `GET /api/books/:id`, `GET /api/categories`, `GET /api/authors`
+- Account: `/api/account`, `/api/addresses`
+- Orders: `GET/POST /api/orders`, `GET /api/orders/:id`, `PATCH /api/orders/:id/cancel`
+- Admin: `/api/admin/dashboard`, `/api/admin/users`, `/api/admin/orders`, `/api/admin/revenue`
+- Admin catalog/inventory: `/api/admin/authors`, `/api/admin/inventory`, các mutation sách và thể loại được bảo vệ bởi admin guard
+- Admin promotions: `/api/admin/promotions`
+
+## Roadmap
+
+- Tích hợp promotion vào pricing, cart và checkout.
+- Voucher wallet/claim và quy tắc giới hạn sử dụng.
+- Phân hạng khách hàng/VIP.
+- Review/đánh giá sách.
+- Mở rộng related/similar books và hệ thống recommendation.
+
+## Lưu ý dữ liệu và Git
+
+- Nội dung runtime trong `backend/uploads/` không được commit; chỉ giữ `.gitkeep`.
+- File `.env`, log, build output, TypeScript build info và ảnh QA cục bộ được ignore.
+- Không đưa tài khoản test, mật khẩu, token hoặc secret thật vào source control.

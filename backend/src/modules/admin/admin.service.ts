@@ -1,28 +1,41 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { Pool } from 'pg';
-import { DB_POOL } from '../../database/database.module';
+import { Injectable } from '@nestjs/common';
+import { AccountService } from '../account/account.service';
+import { AddressesService } from '../addresses/addresses.service';
+import { BooksService } from '../books/books.service';
+import { InventoryService } from '../inventory/inventory.service';
+import { OrdersService } from '../orders/orders.service';
+import { ReportingService } from '../reporting/reporting.service';
 
+type PageQuery={q?:string;status?:string;category?:string;stock?:string;sort?:string;page?:number;limit?:number;from?:string;to?:string;role?:string;provider?:string};
+
+/** Read-only Admin facade; domain mutations stay in their owning services. */
 @Injectable()
-export class AdminService {
-  constructor(@Inject(DB_POOL) private readonly db: Pool) {}
-  async dashboard() {
-    const result = await this.db.query(`SELECT
-      (SELECT COUNT(*)::int FROM users) AS users,
-      (SELECT COUNT(*)::int FROM books) AS books,
-      (SELECT COUNT(*)::int FROM orders WHERE status='pending') AS pending_orders,
-      (SELECT COALESCE(SUM(total),0)::float8 FROM orders WHERE status IN ('approved','completed')) AS revenue`);
-    return result.rows[0];
+export class AdminService{
+  constructor(
+    private readonly reporting:ReportingService,
+    private readonly booksService:BooksService,
+    private readonly inventoryService:InventoryService,
+    private readonly accounts:AccountService,
+    private readonly addresses:AddressesService,
+    private readonly orders:OrdersService,
+  ){}
+
+  dashboard(days=7){return this.reporting.dashboard(days)}
+  books(query:PageQuery){return this.booksService.adminList(query)}
+  inventory(query:PageQuery){return this.inventoryService.list(query)}
+  categories(query:PageQuery){return this.reporting.categoryPage(query)}
+  revenue(from?:string,to?:string){return this.reporting.revenue(from,to)}
+
+  async users(query:PageQuery={}){
+    const page=await this.accounts.adminList(query);
+    const metrics=await this.reporting.customerMetrics(page.items.map(item=>Number(item.id)));
+    return {...page,items:page.items.map(item=>({...item,...(metrics.get(Number(item.id))||{order_count:0,completed_orders:0,completed_spend:0})}))};
   }
-  async users() {
-    const result = await this.db.query(`SELECT id,email,name,avatar_url,role,status,created_at,last_login_at FROM users ORDER BY created_at DESC`);
-    return result.rows;
-  }
-  async updateUser(id: number, changes: { status?: 'active' | 'disabled' }, actingUserId: number) {
-    if (id === actingUserId && changes.status === 'disabled') throw new BadRequestException('Bạn không thể tự khóa tài khoản đang dùng');
-    const current = await this.db.query('SELECT id FROM users WHERE id=$1', [id]);
-    if (!current.rows[0]) throw new NotFoundException('Không tìm thấy người dùng');
-    const result = await this.db.query(`UPDATE users SET status=COALESCE($1,status) WHERE id=$2
-      RETURNING id,email,name,avatar_url,role,status,created_at,last_login_at`, [changes.status || null, id]);
-    return result.rows[0];
+
+  async userDetail(id:number){
+    const [user,addresses,recentOrders,summary]=await Promise.all([
+      this.accounts.adminDetail(id),this.addresses.list(id),this.orders.recentForUser(id),this.reporting.customerSummary(id),
+    ]);
+    return {...user,...summary,addresses,recent_orders:recentOrders};
   }
 }

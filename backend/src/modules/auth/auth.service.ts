@@ -20,8 +20,8 @@ export class AuthService implements OnApplicationBootstrap {
     const allowed = this.adminEmails();
     // Migrate admin accounts created by the earlier Google-only schema.
     await this.db.query(`UPDATE users SET auth_provider='google' WHERE email=ANY($1::text[]) AND password_hash IS NULL`, [allowed]);
-    await this.db.query(`UPDATE users SET role='customer' WHERE role='admin' AND (NOT (email=ANY($1::text[])) OR auth_provider<>'google')`, [allowed]);
-    await this.db.query(`UPDATE users SET role='admin' WHERE email=ANY($1::text[]) AND auth_provider='google'`, [allowed]);
+    await this.db.query(`UPDATE users SET role='customer' WHERE role='admin' AND NOT (auth_provider='google' AND email=ANY($1::text[]))`, [allowed]);
+    await this.db.query(`UPDATE users SET role='admin' WHERE auth_provider='google' AND password_hash IS NULL AND email=ANY($1::text[])`, [allowed]);
   }
 
   configInfo() { return { clientId: this.config.get<string>('GOOGLE_CLIENT_ID') || '' }; }
@@ -65,6 +65,22 @@ export class AuthService implements OnApplicationBootstrap {
     return this.mapUser(row);
   }
 
+  async changePassword(user:SessionUser,currentPassword:string,newPassword:string){
+    const result=await this.db.query('SELECT auth_provider,password_hash FROM users WHERE id=$1',[user.id]);
+    const row=result.rows[0];
+    if(row?.auth_provider!=='local'||!row.password_hash)throw new BadRequestException('Tài khoản Google không sử dụng mật khẩu cục bộ');
+    if(!(await compare(currentPassword,row.password_hash)))throw new UnauthorizedException('Mật khẩu hiện tại không đúng');
+    if(currentPassword===newPassword)throw new BadRequestException('Mật khẩu mới phải khác mật khẩu hiện tại');
+    await this.db.query('UPDATE users SET password_hash=$1 WHERE id=$2',[await hash(newPassword,12),user.id]);
+    return {success:true};
+  }
+
+  async adminResetPassword(id:number,password:string){
+    const result=await this.db.query(`UPDATE users SET password_hash=$2 WHERE id=$1 AND auth_provider='local' RETURNING id,email`,[id,await hash(password,12)]);
+    if(!result.rows[0])throw new BadRequestException('Chỉ có thể đặt lại mật khẩu cho tài khoản nội bộ');
+    return {success:true};
+  }
+
   createToken(user: SessionUser) { return sign({ sub: user.id }, this.secret(), { expiresIn: '7d' }); }
 
   async userFromToken(token: string): Promise<SessionUser> {
@@ -96,5 +112,9 @@ export class AuthService implements OnApplicationBootstrap {
     return { id: Number(row.id), email: String(row.email), name: String(row.name), avatarUrl: row.avatar_url ? String(row.avatar_url) : null, role: row.role as UserRole, status: row.status as 'active' | 'disabled' };
   }
   private adminEmails() { return (this.config.get<string>('ADMIN_EMAILS') || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean); }
-  private secret() { return this.config.get<string>('SESSION_SECRET') || 'bluebook-development-secret-change-me'; }
+  private secret() {
+    const value = this.config.get<string>('SESSION_SECRET')?.trim();
+    if (this.config.get<string>('NODE_ENV') === 'production' && (!value || value.length < 32)) throw new Error('SESSION_SECRET is invalid');
+    return value || 'bluebook-development-secret-change-me';
+  }
 }

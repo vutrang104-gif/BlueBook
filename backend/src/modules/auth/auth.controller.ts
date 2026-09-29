@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
@@ -12,7 +13,7 @@ class LoginDto {
   @IsString() @IsNotEmpty() password!: string;
 }
 class RegisterDto {
-  @IsString() @MinLength(2, { message: 'Tên phải có ít nhất 2 ký tự' }) @MaxLength(180) name!: string;
+  @Transform(({value})=>typeof value==='string'?value.trim():value) @IsString() @MinLength(2, { message: 'Tên phải có ít nhất 2 ký tự' }) @MaxLength(180) name!: string;
   @IsEmail({}, { message: 'Email không đúng định dạng' }) email!: string;
   @IsString() @MinLength(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự' }) @MaxLength(72)
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/, { message: 'Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt' })

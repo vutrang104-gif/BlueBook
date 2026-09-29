@@ -7,6 +7,11 @@ import express from 'express';
 import { join } from 'path';
 
 async function bootstrap() {
+  const sessionSecret = process.env.SESSION_SECRET?.trim();
+  if (process.env.NODE_ENV === 'production' && (!sessionSecret || sessionSecret.length < 32)) {
+    throw new Error('SESSION_SECRET must contain at least 32 characters in production');
+  }
+  if (!sessionSecret) console.warn('SESSION_SECRET is not set; using the development-only fallback');
   const app = await NestFactory.create(AppModule);
   app.use(cookieParser());
   app.use('/api/uploads', express.static(join(process.cwd(), 'uploads'), { immutable: true, maxAge: '30d', index: false }));

@@ -3,7 +3,13 @@ node_modules/
 **/dist/
 **/.env
 .env
+*.env
+!.env.example
+!**/.env.example
 *.log
+*.tsbuildinfo
 .DS_Store
+qa-*.png
 backend/uploads/*
 !backend/uploads/.gitkeep
+*.rar
