@@ -12,6 +12,7 @@ export class BooksController {
   constructor(private readonly books: BooksService) {}
   @Get() list(@Query() query: ListBooksDto) { return this.books.list(query); }
   @Post('quotes') quotes(@Body() body: BookQuotesDto) { return this.books.quotes(body.ids); }
+  @Get(':id/related') related(@Param('id', ParseIntPipe) id: number) { return this.books.related(id); }
   @Get(':id') detail(@Param('id', ParseIntPipe) id: number) { return this.books.detail(id); }
   @Post() @UseGuards(AdminGuard) create(@Body() body: SaveBookDto) { return this.books.create(body); }
   @Patch(':id') @UseGuards(AdminGuard) update(@Param('id', ParseIntPipe) id: number, @Body() body: SaveBookDto) { return this.books.update(id, body); }

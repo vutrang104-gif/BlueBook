@@ -20,7 +20,7 @@ export class AuthService implements OnApplicationBootstrap {
     const allowed = this.adminEmails();
     // Migrate admin accounts created by the earlier Google-only schema.
     await this.db.query(`UPDATE users SET auth_provider='google' WHERE email=ANY($1::text[]) AND password_hash IS NULL`, [allowed]);
-    await this.db.query(`UPDATE users SET role='customer' WHERE role='admin' AND NOT (auth_provider='google' AND email=ANY($1::text[]))`, [allowed]);
+    await this.db.query(`UPDATE users SET role='customer' WHERE role='admin' AND auth_provider='google' AND NOT email=ANY($1::text[])`, [allowed]);
     await this.db.query(`UPDATE users SET role='admin' WHERE auth_provider='google' AND password_hash IS NULL AND email=ANY($1::text[])`, [allowed]);
   }
 

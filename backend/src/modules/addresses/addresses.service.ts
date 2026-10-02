@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { DB_POOL } from '../../database/database.module';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto';
@@ -60,6 +60,28 @@ export class AddressesService {
   }
 
   async findOwned(userId: number, id: number, db:Pool|PoolClient=this.db) { return this.map(await this.owned(db, userId, id)); }
+
+  async findForCheckout(userId: number, id: number, db: Pool | PoolClient = this.db) {
+    const result = await db.query('SELECT * FROM user_addresses WHERE id=$1', [id]);
+    const row = result.rows[0];
+    if (!row)
+      throw new BadRequestException({
+        code: 'SHIPPING_ADDRESS_INVALID',
+        message: 'Địa chỉ giao hàng không tồn tại hoặc không còn khả dụng.',
+      });
+    if (Number(row.user_id) !== userId)
+      throw new BadRequestException({
+        code: 'SHIPPING_ADDRESS_NOT_OWNED',
+        message: 'Địa chỉ giao hàng không thuộc tài khoản của bạn.',
+      });
+    const address = this.map(row);
+    if (!address.recipientName.trim() || !address.phone.trim() || !address.addressLine.trim())
+      throw new BadRequestException({
+        code: 'SHIPPING_ADDRESS_INVALID',
+        message: 'Địa chỉ giao hàng chưa có đủ thông tin bắt buộc.',
+      });
+    return address;
+  }
 
   private async owned(db: Pool | PoolClient, userId: number, id: number, lock = false) {
     const result = await db.query(`SELECT * FROM user_addresses WHERE id=$1 AND user_id=$2${lock ? ' FOR UPDATE' : ''}`, [id, userId]);

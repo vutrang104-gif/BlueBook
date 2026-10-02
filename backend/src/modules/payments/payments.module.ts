@@ -1,0 +1,2 @@
+import{Module}from'@nestjs/common';import{AuthModule}from'../auth/auth.module';import{InventoryModule}from'../inventory/inventory.module';import{RefundsModule}from'../refunds/refunds.module';import{PayOSProvider}from'./payos.provider';import{PaymentsController}from'./payments.controller';import{PaymentsService}from'./payments.service';
+@Module({imports:[AuthModule,InventoryModule,RefundsModule],controllers:[PaymentsController],providers:[PayOSProvider,PaymentsService],exports:[PaymentsService]})export class PaymentsModule{}

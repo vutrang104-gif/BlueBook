@@ -10,6 +10,7 @@ node_modules/
 *.tsbuildinfo
 .DS_Store
 qa-*.png
+**/qa-artifacts/
 backend/uploads/*
 !backend/uploads/.gitkeep
 *.rar

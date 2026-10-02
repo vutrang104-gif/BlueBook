@@ -1,6 +1,6 @@
 import type { Order } from '../types/app';
 import type { AuthorSummary } from '../types/book';
-import type { AdminAuthor,AdminAuthorDetail,AdminBook,AdminCategory,AdminUserRow,DashboardData,InventoryHistory,InventoryPageData,Page,PromotionDetail,PromotionListResponse,RevenueData,SavePromotionPayload } from './types';
+import type { AdminAuthor,AdminAuthorDetail,AdminBook,AdminCategory,AdminReview,AdminUserRow,AdminWithdrawal,DashboardData,InventoryHistory,InventoryPageData,Page,PromotionDetail,PromotionListResponse,RevenueData,SavePromotionPayload } from './types';
 
 async function request<T>(url:string,init?:RequestInit):Promise<T>{
   const response=await fetch(url,{credentials:'include',headers:{'Content-Type':'application/json',...init?.headers},...init});
@@ -32,14 +32,18 @@ export const adminApi={
   orders:(params:Record<string,string|number|undefined>)=>request<Page<Order>>(`/api/admin/orders?${qs(params)}`),
   order:(id:number)=>request<Order>(`/api/admin/orders/${id}`),
   updateOrder:(id:number,status:string,reason='')=>request<Order>(`/api/admin/orders/${id}`,{method:'PATCH',body:JSON.stringify({status,reason})}),
+  reviewCancellation:(id:number,approve:boolean,note='')=>request(`/api/admin/cancellation-requests/${id}`,{method:'PATCH',body:JSON.stringify({approve,note})}),
   users:(params:Record<string,string|number|undefined>)=>request<Page<AdminUserRow>>(`/api/admin/users?${qs(params)}`),
   user:(id:number)=>request<AdminUserRow&{addresses:unknown[];recent_orders:unknown[]}>(`/api/admin/users/${id}`),
   updateUser:(id:number,body:{status?:string;name?:string;avatarUrl?:string})=>request(`/api/admin/users/${id}`,{method:'PATCH',body:JSON.stringify(body)}),
   resetPassword:(id:number,password:string)=>request(`/api/admin/users/${id}/reset-password`,{method:'PATCH',body:JSON.stringify({password})}),
   revenue:(from:string,to:string)=>request<RevenueData>(`/api/admin/revenue?${qs({from,to})}`),
+  reviews:(page=1)=>request<Page<AdminReview>>(`/api/admin/reviews?${qs({page})}`),
+  deleteReview:(id:number)=>request<{success:boolean}>(`/api/admin/reviews/${id}`,{method:'DELETE'}),
   promotions:(params:Record<string,string|number|undefined>)=>request<PromotionListResponse>(`/api/admin/promotions?${qs(params)}`),
   promotion:(id:number)=>request<PromotionDetail>(`/api/admin/promotions/${id}`),
   createPromotion:(body:SavePromotionPayload)=>request<PromotionDetail>('/api/admin/promotions',{method:'POST',body:JSON.stringify(body)}),
   updatePromotion:(id:number,body:SavePromotionPayload)=>request<PromotionDetail>(`/api/admin/promotions/${id}`,{method:'PATCH',body:JSON.stringify(body)}),
   setPromotionActive:(id:number,isActive:boolean)=>request<PromotionDetail>(`/api/admin/promotions/${id}/availability`,{method:'PATCH',body:JSON.stringify({isActive})}),
+  withdrawals:()=>request<AdminWithdrawal[]>('/api/admin/withdrawals'),reviewWithdrawal:(id:number,status:'completed'|'rejected',note='',bankReference='')=>request(`/api/admin/withdrawals/${id}`,{method:'PATCH',body:JSON.stringify({status,note,bankReference})}),
 };

@@ -10,11 +10,12 @@ import { CategoriesService } from '../categories/categories.service';
 import { AccountService } from '../account/account.service';
 import { AuthService } from '../auth/auth.service';
 import { AdminService } from './admin.service';
+import { RefundsService } from '../refunds/refunds.service';
 
 class PageQueryDto {
   @IsOptional() @IsString() q?: string; @IsOptional() @IsString() status?: string; @IsOptional() @IsString() category?: string;
   @IsOptional() @IsString() stock?: string; @IsOptional() @IsString() sort?: string; @IsOptional() @IsString() from?: string;
-  @IsOptional() @IsString() to?: string; @IsOptional() @IsString() role?: string; @IsOptional() @IsString() provider?: string;
+  @IsOptional() @IsString() to?: string; @IsOptional() @IsString() role?: string; @IsOptional() @IsString() provider?: string; @IsOptional() @IsIn(['MEMBER','SILVER','GOLD','PLATINUM']) vipTier?:string;
   @IsOptional() @Type(()=>Number) @IsInt() @Min(1) page=1; @IsOptional() @Type(()=>Number) @IsInt() @Min(1) @Max(100) limit=20;
 }
 class UpdateUserDto { @IsOptional() @IsIn(['active','disabled']) status?: 'active'|'disabled'; @IsOptional() @IsString() @MaxLength(180) name?: string; @IsOptional() @IsString() @MaxLength(500) avatarUrl?:string }
@@ -22,11 +23,13 @@ class UpdateOrderDto { @IsIn(['approved','rejected','completed','cancelled']) st
 class AvailabilityDto { @IsBoolean() isActive!: boolean }
 class CategoryNameDto { @IsString() @MinLength(2) @MaxLength(120) name!: string }
 class PasswordDto { @IsString() @MinLength(6) @MaxLength(72) @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/) password!:string }
+class ReviewCancellationDto { @IsBoolean() approve!:boolean; @IsOptional() @IsString() @MaxLength(500) note?:string }
+class ReviewWithdrawalDto { @IsIn(['completed','rejected']) status!:'completed'|'rejected'; @IsOptional() @IsString() @MaxLength(500) note?:string; @IsOptional() @IsString() @MaxLength(180) bankReference?:string }
 
 @Controller('admin') @UseGuards(AdminGuard)
 export class AdminController {
   constructor(private readonly admin: AdminService, private readonly orders: OrdersService, private readonly booksService:BooksService,
-    private readonly categoriesService:CategoriesService,private readonly accounts:AccountService,private readonly auth:AuthService) {}
+    private readonly categoriesService:CategoriesService,private readonly accounts:AccountService,private readonly auth:AuthService,private readonly refunds:RefundsService) {}
   @Get('dashboard') dashboard(@Query('days') days?:string) { return this.admin.dashboard(Number(days)); }
   @Get('books') books(@Query() query:PageQueryDto){return this.admin.books(query)}
   @Patch('books/:id/availability') bookAvailability(@Param('id',ParseIntPipe) id:number,@Body() dto:AvailabilityDto){return this.booksService.setActive(id,dto.isActive)}
@@ -40,5 +43,8 @@ export class AdminController {
   @Get('orders') ordersList(@Query() query:PageQueryDto) { return this.orders.listAll(query); }
   @Get('orders/:id') order(@CurrentUser() actor:SessionUser,@Param('id',ParseIntPipe) id:number){return this.orders.detail(id,actor)}
   @Patch('orders/:id') updateOrder(@CurrentUser() actor:SessionUser,@Param('id',ParseIntPipe) id:number,@Body() dto:UpdateOrderDto){return this.orders.setStatus(id,dto.status,actor.id,dto.reason||'')}
+  @Patch('cancellation-requests/:id') reviewCancellation(@CurrentUser() actor:SessionUser,@Param('id',ParseIntPipe)id:number,@Body()dto:ReviewCancellationDto){return this.orders.reviewCancellation(id,dto.approve,actor.id,dto.note||'')}
+  @Get('withdrawals') withdrawals(){return this.refunds.adminWithdrawals()}
+  @Patch('withdrawals/:id') reviewWithdrawal(@Param('id',ParseIntPipe)id:number,@Body()dto:ReviewWithdrawalDto){return this.refunds.reviewWithdrawal(id,dto.status,dto.note||'',dto.bankReference||'')}
   @Get('revenue') revenue(@Query('from') from?:string,@Query('to') to?:string){return this.admin.revenue(from,to)}
 }

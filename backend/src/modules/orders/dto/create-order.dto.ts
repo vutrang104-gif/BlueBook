@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateNested } from 'class-validator';
 
 class OrderLineDto {
   @Type(() => Number) @IsInt() @Min(1) bookId!: number;
@@ -7,6 +7,8 @@ class OrderLineDto {
 }
 export class CreateOrderDto {
   @IsUUID('4') idempotencyKey!: string;
+  @IsIn(['cod','payos']) paymentMethod: 'cod'|'payos' = 'cod';
+  @IsOptional() @IsString() @MaxLength(80) voucherCode?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) addressId?: number;
   @IsOptional() @IsString() @MaxLength(180) recipientName?: string;
   @IsOptional() @IsString() @MaxLength(30) phone?: string;

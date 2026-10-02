@@ -144,6 +144,56 @@ body:has(.cinematic-home[data-cinematic-state="to-2"]) .store-header .header-inn
 .cinematic-home:is([data-cinematic-state="2"],[data-cinematic-state="to-2"],[data-cinematic-state="to-1"]) .cinematic-progress{background:rgba(111,32,38,.16)}
 .cinematic-home:is([data-cinematic-state="2"],[data-cinematic-state="to-2"],[data-cinematic-state="to-1"]) .cinematic-progress span{background:#6f2026}
 
+/* Final Alice scene: header color treatment only. */
+.store-header .brand-icon,
+.store-header .header-inner nav,
+.store-header .header-note,
+.store-header .login-button,
+.store-header .icon-button,
+.store-header .account-button {
+  transition:background-color .28s ease, border-color .28s ease, color .28s ease;
+}
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .header-inner {
+  border-color:rgba(111,32,38,.22);
+  background:rgba(244,235,217,.94);
+  box-shadow:0 12px 38px rgba(68,39,30,.10);
+  color:#3d2821;
+}
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .brand-icon {
+  background:#6f2026;
+  color:#fffaf0;
+}
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .brand-dot { color:#9a604c; }
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .header-inner nav { color:#5b4037; }
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .header-inner nav a:hover {
+  background:rgba(111,32,38,.08);
+  color:#6f2026;
+}
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .header-note { color:#71584d; }
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .login-button {
+  background:#6f2026;
+  color:#fffaf0;
+}
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .icon-button,
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .account-button {
+  border-color:#cbb8a2;
+  background:rgba(255,250,240,.84);
+  color:#6f2026;
+}
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .icon-button:hover,
+body:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="2"],[data-cinematic-state="to-2"])) .store-header .account-button:hover { background:#eadcc7; }
+
+/* Readable controls once the cinematic releases onto the warm content header. */
+.store-header.header-on-paper .header-note { color:#71584d; }
+.store-header.header-on-paper .icon-button,
+.store-header.header-on-paper .account-button {
+  border-color:#cbb8a2;
+  background:rgba(255,250,240,.84);
+  color:#6f2026;
+}
+.store-header.header-on-paper .icon-button:hover,
+.store-header.header-on-paper .account-button:hover { background:#eadcc7; }
+
 @media(max-width:900px){
   .alice-world-title{left:3vw}
   .alice-world-title b{font-size:clamp(140px,20vw,235px)}

@@ -7,6 +7,12 @@ import { PromotionsService } from './promotions.service';
 
 class PromotionAvailabilityDto { @IsBoolean() isActive!:boolean }
 
+@Controller('promotions')
+export class PromotionDiscoveryController {
+  constructor(private readonly promotions:PromotionsService) {}
+  @Get('discover') discover(){return this.promotions.discover()}
+}
+
 @Controller('admin/promotions') @UseGuards(AdminGuard)
 export class PromotionsController {
   constructor(private readonly promotions:PromotionsService) {}

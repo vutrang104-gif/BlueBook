@@ -12,6 +12,10 @@ import { AccountLayout } from './pages/account/AccountLayout';
 import { AddressesPage } from './pages/account/AddressesPage';
 import { ProfilePage } from './pages/account/ProfilePage';
 import { SecurityPage } from './pages/account/SecurityPage';
+import { VouchersPage } from './pages/account/VouchersPage';
+import { MembershipPage } from './pages/account/MembershipPage';
+import { RefundsPage } from './pages/account/RefundsPage';
+import { PaymentReturnPage } from './pages/PaymentReturnPage';
 import type { ReactNode } from 'react';
 
 function CustomerRoute({ children }: { children: ReactNode }) {
@@ -40,11 +44,16 @@ export default function App() {
       <Route path="/cart" element={<CustomerRoute><CartPage/></CustomerRoute>}/>
       <Route path="/checkout" element={<CustomerRoute><CheckoutPage/></CustomerRoute>}/>
       <Route path="/orders" element={<CustomerRoute><OrdersPage/></CustomerRoute>}/>
+      <Route path="/payment/return" element={<CustomerRoute><PaymentReturnPage/></CustomerRoute>}/>
+      <Route path="/payment/cancel" element={<CustomerRoute><PaymentReturnPage/></CustomerRoute>}/>
       <Route path="/account" element={<CustomerRoute><AccountLayout/></CustomerRoute>}>
         <Route index element={<Navigate to="profile" replace/>}/>
         <Route path="profile" element={<ProfilePage/>}/>
         <Route path="addresses" element={<AddressesPage/>}/>
         <Route path="security" element={<SecurityPage/>}/>
+        <Route path="vouchers" element={<VouchersPage/>}/>
+        <Route path="membership" element={<MembershipPage/>}/>
+        <Route path="refunds" element={<RefundsPage/>}/>
       </Route>
       <Route path="*" element={<Navigate to="/" replace/>}/>
     </Route>

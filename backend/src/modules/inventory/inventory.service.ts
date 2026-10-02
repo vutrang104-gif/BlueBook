@@ -63,6 +63,14 @@ export class InventoryService {
     for(const book of locked.rows)await this.applyDelta(client,book.id,-quantities.get(book.id)!,'order',`Duyệt đơn #${orderId}`,actorId,orderId,book.stock);
   }
 
+  async reserveForOrder(client:PoolClient,lines:StockLine[],orderId:number,actorId?:number){
+    const quantities=this.quantities(lines),ids=[...quantities.keys()].sort((a,b)=>a-b);
+    const locked=await client.query('SELECT id,title,stock FROM books WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE',[ids]);
+    if(locked.rows.length!==ids.length)throw new BadRequestException('Một hoặc nhiều sách không còn tồn tại');
+    for(const book of locked.rows){const quantity=quantities.get(book.id)!;if(quantity>book.stock)throw new BadRequestException(`Không đủ tồn kho cho sách “${book.title}”`)}
+    for(const book of locked.rows)await this.applyDelta(client,book.id,-quantities.get(book.id)!,'order',`Giữ hàng cho đơn #${orderId}`,actorId,orderId,book.stock);
+  }
+
   async restoreForCancellation(client:PoolClient,lines:StockLine[],orderId:number,actorId?:number,reason=''){
     const quantities=this.quantities(lines),ids=[...quantities.keys()].sort((a,b)=>a-b);
     const locked=await client.query('SELECT id,stock FROM books WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE',[ids]);

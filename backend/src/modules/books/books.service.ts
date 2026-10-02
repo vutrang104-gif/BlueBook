@@ -53,6 +53,41 @@ export class BooksService {
 
   detail(id: number) { return this.findById(id, false); }
 
+  async related(id:number) {
+    const reference=await this.db.query(`SELECT b.id FROM books b JOIN categories c ON c.id=b.category_id WHERE b.id=$1 AND b.is_active=TRUE AND c.is_active=TRUE`,[id]);
+    if(!reference.rows[0]) throw new NotFoundException('Không tìm thấy sách');
+    const result=await this.db.query(`
+      WITH reference AS (
+        SELECT b.id,b.category_id FROM books b WHERE b.id=$1
+      ), reference_authors AS (
+        SELECT author_id FROM book_authors WHERE book_id=$1
+      ), sales AS (
+        SELECT oi.book_id,SUM(oi.quantity)::int completed_sales_count
+        FROM order_items oi JOIN orders o ON o.id=oi.order_id
+        WHERE o.status='completed' AND oi.book_id IS NOT NULL GROUP BY oi.book_id
+      ), ratings AS (
+        SELECT book_id,AVG(rating)::float8 average_rating,COUNT(*)::int review_count
+        FROM reviews GROUP BY book_id
+      ), candidates AS (
+        SELECT b.id,
+          (CASE WHEN EXISTS(SELECT 1 FROM book_authors ba JOIN reference_authors ra ON ra.author_id=ba.author_id WHERE ba.book_id=b.id) THEN 2 ELSE 0 END
+           + CASE WHEN b.category_id=r.category_id THEN 1 ELSE 0 END) relevance_score
+        FROM books b CROSS JOIN reference r JOIN categories c ON c.id=b.category_id
+        WHERE b.id<>r.id AND b.is_active=TRUE AND c.is_active=TRUE
+      )
+      SELECT b.id,b.title,${authorSelect},b.description,b.price::float8 price,b.stock,b.low_stock_threshold,
+        COALESCE((SELECT bi.url FROM book_images bi WHERE bi.book_id=b.id ORDER BY bi.sort_order,bi.id LIMIT 1),b.image_url) image_url,
+        COALESCE((SELECT json_agg(bi.url ORDER BY bi.sort_order,bi.id) FROM book_images bi WHERE bi.book_id=b.id),'[]'::json) images,
+        c.name category,c.slug category_slug,b.is_active,b.created_at,x.relevance_score,
+        COALESCE(s.completed_sales_count,0) completed_sales_count,COALESCE(rt.average_rating,0) average_rating,COALESCE(rt.review_count,0) review_count
+      FROM candidates x JOIN books b ON b.id=x.id JOIN categories c ON c.id=b.category_id
+      LEFT JOIN sales s ON s.book_id=b.id LEFT JOIN ratings rt ON rt.book_id=b.id
+      WHERE x.relevance_score>0
+      ORDER BY x.relevance_score DESC,COALESCE(s.completed_sales_count,0) DESC,COALESCE(rt.average_rating,0) DESC,b.id ASC
+      LIMIT 5`,[id]);
+    return result.rows;
+  }
+
   async create(dto: SaveBookDto) {
     const client = await this.db.connect();
     try {

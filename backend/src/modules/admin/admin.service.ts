@@ -6,7 +6,7 @@ import { InventoryService } from '../inventory/inventory.service';
 import { OrdersService } from '../orders/orders.service';
 import { ReportingService } from '../reporting/reporting.service';
 
-type PageQuery={q?:string;status?:string;category?:string;stock?:string;sort?:string;page?:number;limit?:number;from?:string;to?:string;role?:string;provider?:string};
+type PageQuery={q?:string;status?:string;category?:string;stock?:string;sort?:string;page?:number;limit?:number;from?:string;to?:string;role?:string;provider?:string;vipTier?:string};
 
 /** Read-only Admin facade; domain mutations stay in their owning services. */
 @Injectable()

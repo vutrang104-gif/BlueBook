@@ -72,6 +72,7 @@ export function AddressForm({ initial, busy, submitLabel = 'Lưu địa chỉ', 
   const [wards, setWards] = useState<AdministrativeDivision[]>([]);
   const [provinceCode, setProvinceCode] = useState<number | null>(null);
   const [administrativeError, setAdministrativeError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof AddressInput, string>>>({});
   const [loadingWards, setLoadingWards] = useState(false);
   useEffect(() => { if (initial) setForm({ recipientName: initial.recipientName, phone: initial.phone, addressLine: initial.addressLine, ward: initial.ward, district: initial.district, province: initial.province, note: initial.note, isDefault: initial.isDefault }); }, [initial]);
   useEffect(() => {
@@ -97,7 +98,17 @@ export function AddressForm({ initial, busy, submitLabel = 'Lưu địa chỉ', 
       .finally(() => { if (active) setLoadingWards(false); });
     return () => { active = false; };
   }, [administrativeMode, provinceCode]);
-  const update = (next: AddressInput) => { setForm(next); onChange?.(next); };
+  const update = (next: AddressInput) => {
+    setForm(next);
+    setFieldErrors(current => {
+      const cleared = { ...current };
+      (Object.keys(next) as (keyof AddressInput)[]).forEach(key => {
+        if (next[key] !== form[key]) delete cleared[key];
+      });
+      return cleared;
+    });
+    onChange?.(next);
+  };
   const field = (key: keyof AddressInput) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => update({ ...form, [key]: event.target.value });
   const selectProvince = (province: AdministrativeDivision) => {
     setProvinceCode(province.code);
@@ -105,8 +116,20 @@ export function AddressForm({ initial, busy, submitLabel = 'Lưu địa chỉ', 
     setAdministrativeError('');
     update({ ...form, province: province.name, ward: '', district: '', note: '' });
   };
-  return <form className="address-form" onSubmit={event => { event.preventDefault(); void onSubmit({ ...form, recipientName: form.recipientName.trim(), phone: form.phone.trim(), addressLine: form.addressLine.trim(), ward: form.ward.trim(), district: administrativeMode ? '' : form.district.trim(), province: form.province.trim(), note: administrativeMode ? '' : form.note.trim() }); }}>
-    {administrativeMode ? <div className="address-form-grid checkout-administrative-grid"><label>Người nhận<input required minLength={2} value={form.recipientName} onChange={field('recipientName')}/></label><label>Số điện thoại<input required minLength={8} maxLength={30} value={form.phone} onChange={field('phone')}/></label><label>Tỉnh / Thành phố<SearchableAdministrativeSelect value={form.province} options={provinces} loading={!provinces.length && !administrativeError} disabled={!provinces.length} placeholder={provinces.length ? 'Chọn tỉnh / thành phố' : 'Đang tải tỉnh / thành phố...'} searchPlaceholder="Tìm tỉnh / thành phố..." onSelect={selectProvince}/></label><label>Phường / Xã / Đặc khu<SearchableAdministrativeSelect value={form.ward} options={wards} loading={loadingWards} disabled={!provinceCode || loadingWards} placeholder={!provinceCode ? 'Chọn tỉnh / thành phố trước' : loadingWards ? 'Đang tải phường / xã...' : 'Chọn phường / xã'} searchPlaceholder="Tìm phường / xã..." onSelect={ward => update({ ...form, ward: ward.name })}/></label><label className="full">Địa chỉ chi tiết<input required minLength={5} value={form.addressLine} onChange={field('addressLine')} placeholder="Số nhà, tên đường, tòa nhà..."/></label>{administrativeError && <div className="form-error full">Không tải được danh mục địa chỉ. Thử lại.</div>}</div> : <div className="address-form-grid"><label>Người nhận<input required minLength={2} value={form.recipientName} onChange={field('recipientName')}/></label><label>Số điện thoại<input required minLength={8} maxLength={30} value={form.phone} onChange={field('phone')}/></label><label className="full">Địa chỉ<input required minLength={5} value={form.addressLine} onChange={field('addressLine')} placeholder="Số nhà, tên đường"/></label><label>Phường / xã<input value={form.ward} onChange={field('ward')}/></label><label>Quận / huyện<input value={form.district} onChange={field('district')}/></label><label className="full">Tỉnh / thành phố<input value={form.province} onChange={field('province')}/></label><label className="full">Ghi chú<textarea value={form.note} onChange={field('note')} placeholder="Ví dụ: gọi trước khi giao"/></label></div>}
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const errors: Partial<Record<keyof AddressInput, string>> = {};
+    if (form.recipientName.trim().length < 2) errors.recipientName = 'Vui lòng nhập họ tên người nhận.';
+    if (!/^(?:\+84|0)[0-9]{8,10}$/.test(form.phone.trim())) errors.phone = 'Vui lòng nhập số điện thoại hợp lệ.';
+    if (form.addressLine.trim().length < 5) errors.addressLine = 'Vui lòng nhập địa chỉ giao hàng.';
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
+    void onSubmit({ ...form, recipientName: form.recipientName.trim(), phone: form.phone.trim(), addressLine: form.addressLine.trim(), ward: form.ward.trim(), district: administrativeMode ? '' : form.district.trim(), province: form.province.trim(), note: administrativeMode ? '' : form.note.trim() });
+  };
+  const requiredFields = <><label>Người nhận<input aria-invalid={Boolean(fieldErrors.recipientName)} value={form.recipientName} onChange={field('recipientName')}/>{fieldErrors.recipientName && <small className="field-error">{fieldErrors.recipientName}</small>}</label><label>Số điện thoại<input aria-invalid={Boolean(fieldErrors.phone)} maxLength={30} value={form.phone} onChange={field('phone')}/>{fieldErrors.phone && <small className="field-error">{fieldErrors.phone}</small>}</label></>;
+  const addressField = <label className="full">{administrativeMode ? 'Địa chỉ chi tiết' : 'Địa chỉ'}<input aria-invalid={Boolean(fieldErrors.addressLine)} value={form.addressLine} onChange={field('addressLine')} placeholder={administrativeMode ? 'Số nhà, tên đường, tòa nhà...' : 'Số nhà, tên đường'}/>{fieldErrors.addressLine && <small className="field-error">{fieldErrors.addressLine}</small>}</label>;
+  return <form className="address-form" noValidate onSubmit={submit}>
+    {administrativeMode ? <div className="address-form-grid checkout-administrative-grid">{requiredFields}<label>Tỉnh / Thành phố<SearchableAdministrativeSelect value={form.province} options={provinces} loading={!provinces.length && !administrativeError} disabled={!provinces.length} placeholder={provinces.length ? 'Chọn tỉnh / thành phố' : 'Đang tải tỉnh / thành phố...'} searchPlaceholder="Tìm tỉnh / thành phố..." onSelect={selectProvince}/></label><label>Phường / Xã / Đặc khu<SearchableAdministrativeSelect value={form.ward} options={wards} loading={loadingWards} disabled={!provinceCode || loadingWards} placeholder={!provinceCode ? 'Chọn tỉnh / thành phố trước' : loadingWards ? 'Đang tải phường / xã...' : 'Chọn phường / xã'} searchPlaceholder="Tìm phường / xã..." onSelect={ward => update({ ...form, ward: ward.name })}/></label>{addressField}{administrativeError && <div className="form-error full">Không tải được danh mục địa chỉ. Thử lại.</div>}</div> : <div className="address-form-grid">{requiredFields}{addressField}<label>Phường / xã<input value={form.ward} onChange={field('ward')}/></label><label>Quận / huyện<input value={form.district} onChange={field('district')}/></label><label className="full">Tỉnh / thành phố<input value={form.province} onChange={field('province')}/></label><label className="full">Ghi chú<textarea value={form.note} onChange={field('note')} placeholder="Ví dụ: gọi trước khi giao"/></label></div>}
     {showDefaultOption && <label className="check-field"><input type="checkbox" checked={form.isDefault} onChange={event => update({ ...form, isDefault: event.target.checked })}/> Đặt làm địa chỉ mặc định</label>}
     {extraControl}
     <div className="form-actions">{onCancel && <button type="button" className="outline-button" onClick={onCancel}>Hủy</button>}<button className="primary-button" disabled={busy}>{busy ? 'Đang lưu...' : submitLabel}</button></div>

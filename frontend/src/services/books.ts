@@ -17,6 +17,12 @@ export async function fetchBook(id: number): Promise<Book> {
   return response.json() as Promise<Book>;
 }
 
+export async function fetchRelatedBooks(id:number):Promise<Book[]> {
+  const response=await fetch(`/api/books/${id}/related`);
+  if(!response.ok) throw new Error('Không tải được sách liên quan');
+  return response.json() as Promise<Book[]>;
+}
+
 export async function fetchBookQuotes(ids: number[]): Promise<{ items: Book[]; unavailableIds: number[] }> {
   const response = await fetch('/api/books/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
   if (!response.ok) throw new Error('Không thể làm mới thông tin giỏ hàng');

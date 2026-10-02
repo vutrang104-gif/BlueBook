@@ -193,4 +193,243 @@ export const migrations: Migration[] = [{
     CREATE INDEX idx_promotion_books_book ON promotion_books(book_id,promotion_id);
     CREATE INDEX idx_promotion_categories_category ON promotion_categories(category_id,promotion_id);
   `,
+},{
+  id:'005_promotion_pricing_snapshots',
+  sql:`
+    ALTER TABLE orders ADD COLUMN gross_subtotal NUMERIC(14,2);
+    ALTER TABLE orders ADD COLUMN total_discount NUMERIC(14,2);
+    UPDATE orders SET gross_subtotal=total,total_discount=0 WHERE gross_subtotal IS NULL OR total_discount IS NULL;
+    ALTER TABLE orders ALTER COLUMN gross_subtotal SET NOT NULL;
+    ALTER TABLE orders ALTER COLUMN total_discount SET NOT NULL;
+    ALTER TABLE orders ADD CONSTRAINT orders_pricing_check CHECK(gross_subtotal>=0 AND total_discount>=0 AND total_discount<=gross_subtotal AND total=gross_subtotal-total_discount);
+
+    ALTER TABLE order_items ADD COLUMN gross_line_total NUMERIC(14,2);
+    ALTER TABLE order_items ADD COLUMN discount_amount NUMERIC(14,2);
+    ALTER TABLE order_items ADD COLUMN net_line_total NUMERIC(14,2);
+    UPDATE order_items SET gross_line_total=price*quantity,discount_amount=0,net_line_total=price*quantity
+      WHERE gross_line_total IS NULL OR discount_amount IS NULL OR net_line_total IS NULL;
+    ALTER TABLE order_items ALTER COLUMN gross_line_total SET NOT NULL;
+    ALTER TABLE order_items ALTER COLUMN discount_amount SET NOT NULL;
+    ALTER TABLE order_items ALTER COLUMN net_line_total SET NOT NULL;
+    ALTER TABLE order_items ADD CONSTRAINT order_items_pricing_check CHECK(gross_line_total>=0 AND discount_amount>=0 AND discount_amount<=gross_line_total AND net_line_total=gross_line_total-discount_amount);
+
+    CREATE TABLE order_promotions (
+      id BIGSERIAL PRIMARY KEY,order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      promotion_id INTEGER REFERENCES promotions(id) ON DELETE SET NULL,code_snapshot VARCHAR(80) NOT NULL,name_snapshot VARCHAR(180) NOT NULL,
+      discount_type_snapshot VARCHAR(20) NOT NULL CHECK(discount_type_snapshot IN('percentage','fixed')),
+      discount_value_snapshot NUMERIC(14,2) NOT NULL,maximum_discount_snapshot NUMERIC(14,2),minimum_order_amount_snapshot NUMERIC(14,2) NOT NULL,
+      scope_snapshot VARCHAR(20) NOT NULL CHECK(scope_snapshot IN('order','book','category')),
+      eligible_amount NUMERIC(14,2) NOT NULL CHECK(eligible_amount>=0),discount_amount NUMERIC(14,2) NOT NULL CHECK(discount_amount>=0),
+      evaluated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),UNIQUE(order_id)
+    );
+    CREATE INDEX idx_order_promotions_promotion ON order_promotions(promotion_id);
+  `,
+},{
+  id:'006_user_voucher_wallet',
+  sql:`
+    CREATE TABLE user_vouchers (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      promotion_id INTEGER NOT NULL REFERENCES promotions(id) ON DELETE CASCADE,
+      saved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY(user_id,promotion_id)
+    );
+    CREATE INDEX idx_user_vouchers_user_saved ON user_vouchers(user_id,saved_at DESC,promotion_id);
+  `,
+},{
+  id:'007_promotion_usage_limits',
+  sql:`
+    ALTER TABLE promotions ADD COLUMN usage_limit_total INTEGER;
+    ALTER TABLE promotions ADD COLUMN usage_limit_per_user INTEGER;
+    ALTER TABLE promotions ADD CONSTRAINT promotions_usage_limit_total_check CHECK(usage_limit_total IS NULL OR usage_limit_total>0);
+    ALTER TABLE promotions ADD CONSTRAINT promotions_usage_limit_per_user_check CHECK(usage_limit_per_user IS NULL OR usage_limit_per_user>0);
+    CREATE TABLE promotion_usages (
+      id BIGSERIAL PRIMARY KEY,
+      promotion_id INTEGER NOT NULL REFERENCES promotions(id),
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      used_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(order_id,promotion_id)
+    );
+    CREATE INDEX idx_promotion_usages_promotion ON promotion_usages(promotion_id);
+    CREATE INDEX idx_promotion_usages_promotion_user ON promotion_usages(promotion_id,user_id);
+    CREATE INDEX idx_promotion_usages_order ON promotion_usages(order_id);
+  `,
+},{
+  id:'008_vip_membership_foundation',
+  sql:`
+    CREATE TABLE vip_tiers (
+      id SERIAL PRIMARY KEY, code VARCHAR(30) NOT NULL UNIQUE CHECK(code=UPPER(code) AND code~'^[A-Z0-9_]+$'),
+      name VARCHAR(80) NOT NULL CHECK(BTRIM(name)<>''), level INTEGER NOT NULL UNIQUE CHECK(level>=0),
+      minimum_spend NUMERIC(14,2) NOT NULL CHECK(minimum_spend>=0),
+      automatic_discount_percent NUMERIC(5,2) NOT NULL CHECK(automatic_discount_percent>=0 AND automatic_discount_percent<=100),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    INSERT INTO vip_tiers(code,name,level,minimum_spend,automatic_discount_percent) VALUES
+      ('MEMBER','Member',0,0,0),('SILVER','Silver',1,1000000,1),('GOLD','Gold',2,3000000,2),('PLATINUM','Platinum',3,6000000,3)
+    ON CONFLICT(code) DO UPDATE SET name=EXCLUDED.name,level=EXCLUDED.level,minimum_spend=EXCLUDED.minimum_spend,
+      automatic_discount_percent=EXCLUDED.automatic_discount_percent,updated_at=NOW();
+    CREATE TABLE user_vip_memberships (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, tier_id INTEGER NOT NULL REFERENCES vip_tiers(id),
+      eligible_spend NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK(eligible_spend>=0), tier_achieved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX idx_user_vip_memberships_tier ON user_vip_memberships(tier_id);
+    INSERT INTO user_vip_memberships(user_id,tier_id,eligible_spend,tier_achieved_at)
+    SELECT u.id,t.id,sp.eligible_spend,NOW() FROM users u
+    CROSS JOIN LATERAL (SELECT COALESCE(SUM(o.total),0)::NUMERIC(14,2) eligible_spend FROM orders o WHERE o.user_id=u.id AND o.status='completed') sp
+    JOIN LATERAL (SELECT vt.id FROM vip_tiers vt WHERE vt.minimum_spend<=sp.eligible_spend ORDER BY vt.level DESC LIMIT 1) t ON TRUE
+    WHERE u.role='customer'
+    ON CONFLICT(user_id) DO NOTHING;
+    ALTER TABLE promotions ADD COLUMN minimum_vip_tier_id INTEGER REFERENCES vip_tiers(id);
+    CREATE INDEX idx_promotions_minimum_vip_tier ON promotions(minimum_vip_tier_id);
+  `,
+},{
+  id:'009_customer_only_vip_memberships',
+  sql:`
+    DELETE FROM user_vip_memberships m
+    USING users u
+    WHERE u.id=m.user_id AND u.role<>'customer';
+
+    CREATE OR REPLACE FUNCTION enforce_customer_vip_membership() RETURNS TRIGGER AS $$
+    BEGIN
+      IF NOT EXISTS(SELECT 1 FROM users WHERE id=NEW.user_id AND role='customer') THEN
+        RAISE EXCEPTION 'VIP membership is only available to customer accounts' USING ERRCODE='23514';
+      END IF;
+      RETURN NEW;
+    END;
+    $$ LANGUAGE plpgsql;
+    DROP TRIGGER IF EXISTS trg_customer_vip_membership ON user_vip_memberships;
+    CREATE TRIGGER trg_customer_vip_membership
+      BEFORE INSERT OR UPDATE OF user_id ON user_vip_memberships
+      FOR EACH ROW EXECUTE FUNCTION enforce_customer_vip_membership();
+
+    CREATE OR REPLACE FUNCTION remove_vip_membership_for_non_customer() RETURNS TRIGGER AS $$
+    BEGIN
+      IF OLD.role='customer' AND NEW.role<>'customer' THEN
+        DELETE FROM user_vip_memberships WHERE user_id=NEW.id;
+      END IF;
+      RETURN NEW;
+    END;
+    $$ LANGUAGE plpgsql;
+    DROP TRIGGER IF EXISTS trg_remove_non_customer_vip_membership ON users;
+    CREATE TRIGGER trg_remove_non_customer_vip_membership
+      AFTER UPDATE OF role ON users
+      FOR EACH ROW EXECUTE FUNCTION remove_vip_membership_for_non_customer();
+  `,
+},{
+  id:'010_vip_pricing_snapshots',
+  sql:`
+    ALTER TABLE orders ADD COLUMN promotion_discount_amount NUMERIC(14,2);
+    ALTER TABLE orders ADD COLUMN vip_discount_amount NUMERIC(14,2);
+    ALTER TABLE orders ADD COLUMN vip_tier_code_snapshot VARCHAR(30);
+    ALTER TABLE orders ADD COLUMN vip_tier_name_snapshot VARCHAR(80);
+    ALTER TABLE orders ADD COLUMN vip_tier_level_snapshot INTEGER;
+    ALTER TABLE orders ADD COLUMN vip_discount_percent_snapshot NUMERIC(5,2);
+    UPDATE orders SET promotion_discount_amount=total_discount,vip_discount_amount=0;
+    ALTER TABLE orders ALTER COLUMN promotion_discount_amount SET NOT NULL;
+    ALTER TABLE orders ALTER COLUMN vip_discount_amount SET NOT NULL;
+    ALTER TABLE orders ADD CONSTRAINT orders_vip_pricing_check CHECK(promotion_discount_amount>=0 AND vip_discount_amount>=0 AND total_discount=promotion_discount_amount+vip_discount_amount AND total=gross_subtotal-total_discount);
+    ALTER TABLE orders ADD CONSTRAINT orders_vip_snapshot_check CHECK((vip_tier_code_snapshot IS NULL AND vip_tier_name_snapshot IS NULL AND vip_tier_level_snapshot IS NULL AND vip_discount_percent_snapshot IS NULL) OR (vip_tier_code_snapshot IS NOT NULL AND vip_tier_name_snapshot IS NOT NULL AND vip_tier_level_snapshot IS NOT NULL AND vip_discount_percent_snapshot>=0 AND vip_discount_percent_snapshot<=100));
+
+    ALTER TABLE order_items ADD COLUMN promotion_discount_amount NUMERIC(14,2);
+    ALTER TABLE order_items ADD COLUMN vip_discount_amount NUMERIC(14,2);
+    UPDATE order_items SET promotion_discount_amount=discount_amount,vip_discount_amount=0;
+    ALTER TABLE order_items ALTER COLUMN promotion_discount_amount SET NOT NULL;
+    ALTER TABLE order_items ALTER COLUMN vip_discount_amount SET NOT NULL;
+    ALTER TABLE order_items ADD CONSTRAINT order_items_vip_pricing_check CHECK(promotion_discount_amount>=0 AND vip_discount_amount>=0 AND discount_amount=promotion_discount_amount+vip_discount_amount AND net_line_total=gross_line_total-discount_amount);
+  `,
+},{
+  id:'011_review_rating_v1',
+  sql:`
+    CREATE TABLE reviews (
+      id BIGSERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      book_id INTEGER NOT NULL REFERENCES books(id),
+      rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+      comment TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CONSTRAINT reviews_user_book_unique UNIQUE(user_id,book_id),
+      CONSTRAINT reviews_comment_length CHECK(comment IS NULL OR CHAR_LENGTH(comment)<=1000)
+    );
+    CREATE INDEX idx_reviews_book_newest ON reviews(book_id,created_at DESC,id DESC);
+    CREATE INDEX idx_reviews_user ON reviews(user_id,created_at DESC,id DESC);
+  `,
+},{
+  id:'012_payment_refund_balance_v1',
+  sql:`
+    ALTER TABLE orders ADD COLUMN payment_method VARCHAR(20);
+    ALTER TABLE orders ADD COLUMN payment_deadline_at TIMESTAMPTZ;
+    ALTER TABLE orders ADD COLUMN inventory_reserved BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE orders ADD CONSTRAINT orders_payment_method_check CHECK(payment_method IS NULL OR payment_method IN('cod','payos'));
+    ALTER TABLE orders ADD CONSTRAINT orders_payment_deadline_check CHECK((payment_method='payos' AND payment_deadline_at IS NOT NULL) OR payment_method IS DISTINCT FROM 'payos');
+
+    CREATE SEQUENCE payment_order_code_seq AS BIGINT START WITH 1000000000;
+    CREATE TABLE payments (
+      id BIGSERIAL PRIMARY KEY,
+      order_id INTEGER NOT NULL REFERENCES orders(id),
+      provider VARCHAR(20) NOT NULL CHECK(provider IN('manual','payos')),
+      method VARCHAR(20) NOT NULL CHECK(method IN('cod','payos')),
+      amount BIGINT NOT NULL CHECK(amount>=0),
+      status VARCHAR(20) NOT NULL CHECK(status IN('unpaid','pending','paid','cancelled','expired','failed')),
+      provider_order_code BIGINT UNIQUE,
+      provider_payment_link_id VARCHAR(180) UNIQUE,
+      provider_reference VARCHAR(180),
+      checkout_url TEXT,
+      expires_at TIMESTAMPTZ,
+      paid_at TIMESTAMPTZ,
+      cancelled_at TIMESTAMPTZ,
+      failed_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK((provider='payos' AND provider_order_code IS NOT NULL AND expires_at IS NOT NULL) OR provider='manual')
+    );
+    CREATE INDEX idx_payments_order_created ON payments(order_id,created_at DESC,id DESC);
+    CREATE UNIQUE INDEX idx_payments_one_paid_per_order ON payments(order_id) WHERE status='paid';
+    CREATE UNIQUE INDEX idx_payments_one_active_payos_per_order ON payments(order_id) WHERE provider='payos' AND status='pending';
+
+    CREATE TABLE order_cancellation_requests (
+      id BIGSERIAL PRIMARY KEY,order_id INTEGER NOT NULL REFERENCES orders(id),user_id INTEGER NOT NULL REFERENCES users(id),
+      reason VARCHAR(500) NOT NULL CHECK(BTRIM(reason)<>''),status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK(status IN('pending','approved','rejected')),
+      reviewed_by INTEGER REFERENCES users(id),review_note VARCHAR(500),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),reviewed_at TIMESTAMPTZ
+    );
+    CREATE UNIQUE INDEX idx_cancellation_one_pending ON order_cancellation_requests(order_id) WHERE status='pending';
+    CREATE INDEX idx_cancellation_user ON order_cancellation_requests(user_id,created_at DESC);
+
+    CREATE TABLE refund_wallets (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      available_balance BIGINT NOT NULL DEFAULT 0 CHECK(available_balance>=0),
+      reserved_balance BIGINT NOT NULL DEFAULT 0 CHECK(reserved_balance>=0),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE refunds (
+      id BIGSERIAL PRIMARY KEY,order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id),user_id INTEGER NOT NULL REFERENCES users(id),
+      payment_id BIGINT NOT NULL REFERENCES payments(id),amount BIGINT NOT NULL CHECK(amount>0),reason VARCHAR(500) NOT NULL,
+      status VARCHAR(30) NOT NULL DEFAULT 'credited_to_refund_balance' CHECK(status='credited_to_refund_balance'),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE user_bank_accounts (
+      id BIGSERIAL PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,bank_code VARCHAR(30) NOT NULL,
+      bank_name VARCHAR(120) NOT NULL,account_number VARCHAR(50) NOT NULL,account_holder_name VARCHAR(180) NOT NULL,
+      is_default BOOLEAN NOT NULL DEFAULT FALSE,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(user_id,bank_code,account_number)
+    );
+    CREATE UNIQUE INDEX idx_bank_one_default ON user_bank_accounts(user_id) WHERE is_default;
+    CREATE TABLE withdrawal_requests (
+      id BIGSERIAL PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),amount BIGINT NOT NULL CHECK(amount>0),
+      status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK(status IN('pending','completed','rejected')),
+      bank_account_id BIGINT REFERENCES user_bank_accounts(id) ON DELETE SET NULL,bank_name_snapshot VARCHAR(120) NOT NULL,
+      bank_code_snapshot VARCHAR(30) NOT NULL,account_number_snapshot VARCHAR(50) NOT NULL,account_holder_name_snapshot VARCHAR(180) NOT NULL,
+      admin_note VARCHAR(500),bank_reference VARCHAR(180),requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),completed_at TIMESTAMPTZ,rejected_at TIMESTAMPTZ
+    );
+    CREATE INDEX idx_withdrawals_user ON withdrawal_requests(user_id,requested_at DESC);
+    CREATE INDEX idx_withdrawals_status ON withdrawal_requests(status,requested_at);
+    CREATE TABLE refund_wallet_transactions (
+      id BIGSERIAL PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),
+      type VARCHAR(40) NOT NULL CHECK(type IN('ORDER_REFUND_CREDIT','WITHDRAWAL_RESERVE','WITHDRAWAL_RELEASE','WITHDRAWAL_COMPLETE')),
+      available_delta BIGINT NOT NULL,reserved_delta BIGINT NOT NULL,order_id INTEGER REFERENCES orders(id),refund_id BIGINT REFERENCES refunds(id),
+      withdrawal_id BIGINT REFERENCES withdrawal_requests(id),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX idx_ledger_refund_credit ON refund_wallet_transactions(refund_id) WHERE type='ORDER_REFUND_CREDIT';
+    CREATE UNIQUE INDEX idx_ledger_withdrawal_event ON refund_wallet_transactions(withdrawal_id,type) WHERE withdrawal_id IS NOT NULL;
+    CREATE INDEX idx_ledger_user ON refund_wallet_transactions(user_id,created_at DESC,id DESC);
+  `,
 }];

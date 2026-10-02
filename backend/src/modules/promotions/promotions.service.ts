@@ -5,16 +5,21 @@ import { ListPromotionsDto } from './dto/list-promotions.dto';
 import { SavePromotionDto } from './dto/save-promotion.dto';
 
 type Scope='order'|'book'|'category';
-type NormalizedPromotion={name:string;code:string;description:string;discountType:'percentage'|'fixed';discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;scope:Scope;startAt:Date;endAt:Date;isActive:boolean;bookIds:number[];categoryIds:number[]};
+type NormalizedPromotion={name:string;code:string;description:string;discountType:'percentage'|'fixed';discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;usageLimitTotal:number|null;usageLimitPerUser:number|null;minimumVipTier:string|null;scope:Scope;startAt:Date;endAt:Date;isActive:boolean;bookIds:number[];categoryIds:number[]};
 
 const statusSql=`CASE WHEN NOT p.is_active THEN 'disabled' WHEN NOW()<p.start_at THEN 'scheduled' WHEN NOW()>=p.end_at THEN 'expired' ELSE 'active' END`;
 const selectSql=`SELECT p.id,p.name,p.code,p.description,p.discount_type AS "discountType",p.discount_value::float8 AS "discountValue",
-  p.maximum_discount::float8 AS "maximumDiscount",p.minimum_order_amount::float8 AS "minimumOrderAmount",p.scope,
-  p.start_at AS "startAt",p.end_at AS "endAt",p.is_active AS "isActive",${statusSql} AS status,p.created_at AS "createdAt",p.updated_at AS "updatedAt" FROM promotions p`;
+  p.maximum_discount::float8 AS "maximumDiscount",p.minimum_order_amount::float8 AS "minimumOrderAmount",p.usage_limit_total AS "usageLimitTotal",p.usage_limit_per_user AS "usageLimitPerUser",(SELECT COUNT(*)::int FROM promotion_usages pu WHERE pu.promotion_id=p.id) AS "usageCount",p.scope,
+  p.start_at AS "startAt",p.end_at AS "endAt",p.is_active AS "isActive",CASE WHEN vt.id IS NULL THEN NULL ELSE json_build_object('code',vt.code,'name',vt.name,'level',vt.level) END AS "minimumVipTier",${statusSql} AS status,p.created_at AS "createdAt",p.updated_at AS "updatedAt" FROM promotions p LEFT JOIN vip_tiers vt ON vt.id=p.minimum_vip_tier_id`;
 
 @Injectable()
 export class PromotionsService {
   constructor(@Inject(DB_POOL) private readonly db:Pool) {}
+
+  async discover(){
+    const result=await this.db.query(`SELECT p.id,p.code,p.name,p.description,p.discount_type AS "discountType",p.discount_value::float8 AS "discountValue",p.maximum_discount::float8 AS "maximumDiscount",p.minimum_order_amount::float8 AS "minimumOrderAmount",p.scope,p.start_at AS "startAt",p.end_at AS "endAt",CASE WHEN vt.id IS NULL THEN NULL ELSE json_build_object('code',vt.code,'name',vt.name,'level',vt.level) END AS "minimumVipTier",CASE WHEN NOW()<p.start_at THEN 'scheduled' ELSE 'active' END status FROM promotions p LEFT JOIN vip_tiers vt ON vt.id=p.minimum_vip_tier_id WHERE p.is_active=TRUE AND p.end_at>NOW() AND (p.usage_limit_total IS NULL OR (SELECT COUNT(*) FROM promotion_usages pu WHERE pu.promotion_id=p.id)<p.usage_limit_total) ORDER BY CASE WHEN NOW()>=p.start_at THEN 0 ELSE 1 END,p.end_at ASC,p.start_at ASC,p.id ASC`);
+    return result.rows;
+  }
 
   async list(query:ListPromotionsDto){
     const page=query.page||1,limit=query.limit||20,params=[query.q?.trim()||null,query.scope||null,query.status||null];
@@ -40,8 +45,8 @@ export class PromotionsService {
     const value=this.normalize(dto),client=await this.db.connect();
     try{
       await client.query('BEGIN');await this.validateTargets(client,value);
-      const inserted=await client.query(`INSERT INTO promotions(name,code,description,discount_type,discount_value,maximum_discount,minimum_order_amount,scope,start_at,end_at,is_active)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,this.values(value));
+      const inserted=await client.query(`INSERT INTO promotions(name,code,description,discount_type,discount_value,maximum_discount,minimum_order_amount,usage_limit_total,usage_limit_per_user,minimum_vip_tier_id,scope,start_at,end_at,is_active)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,(SELECT id FROM vip_tiers WHERE code=$10),$11,$12,$13,$14) RETURNING id`,this.values(value));
       await this.replaceTargets(client,inserted.rows[0].id,value);await client.query('COMMIT');return this.detail(inserted.rows[0].id);
     }catch(error){await client.query('ROLLBACK');this.rethrow(error)}finally{client.release()}
   }
@@ -52,7 +57,7 @@ export class PromotionsService {
       await client.query('BEGIN');
       const locked=await client.query('SELECT id FROM promotions WHERE id=$1 FOR UPDATE',[id]);if(!locked.rows[0])throw new NotFoundException('Không tìm thấy mã khuyến mãi');
       await this.validateTargets(client,value);
-      await client.query(`UPDATE promotions SET name=$2,code=$3,description=$4,discount_type=$5,discount_value=$6,maximum_discount=$7,minimum_order_amount=$8,scope=$9,start_at=$10,end_at=$11,is_active=$12,updated_at=NOW() WHERE id=$1`,[id,...this.values(value)]);
+      await client.query(`UPDATE promotions SET name=$2,code=$3,description=$4,discount_type=$5,discount_value=$6,maximum_discount=$7,minimum_order_amount=$8,usage_limit_total=$9,usage_limit_per_user=$10,minimum_vip_tier_id=(SELECT id FROM vip_tiers WHERE code=$11),scope=$12,start_at=$13,end_at=$14,is_active=$15,updated_at=NOW() WHERE id=$1`,[id,...this.values(value)]);
       await client.query('DELETE FROM promotion_books WHERE promotion_id=$1',[id]);await client.query('DELETE FROM promotion_categories WHERE promotion_id=$1',[id]);
       await this.replaceTargets(client,id,value);await client.query('COMMIT');return this.detail(id);
     }catch(error){await client.query('ROLLBACK');this.rethrow(error)}finally{client.release()}
@@ -74,10 +79,11 @@ export class PromotionsService {
     if(dto.scope==='order'&&(bookIds.length||categoryIds.length))throw new BadRequestException('Khuyến mãi toàn đơn không được có book/category target');
     if(dto.scope==='book'&&(!bookIds.length||categoryIds.length))throw new BadRequestException('Khuyến mãi theo sách cần ít nhất một book target và không có category target');
     if(dto.scope==='category'&&(!categoryIds.length||bookIds.length))throw new BadRequestException('Khuyến mãi theo thể loại cần ít nhất một category target và không có book target');
-    return {name,code,description,discountType:dto.discountType,discountValue:dto.discountValue,maximumDiscount:dto.maximumDiscount??null,minimumOrderAmount:dto.minimumOrderAmount??0,scope:dto.scope,startAt,endAt,isActive:dto.isActive??false,bookIds,categoryIds};
+    return {name,code,description,discountType:dto.discountType,discountValue:dto.discountValue,maximumDiscount:dto.maximumDiscount??null,minimumOrderAmount:dto.minimumOrderAmount??0,usageLimitTotal:dto.usageLimitTotal??null,usageLimitPerUser:dto.usageLimitPerUser??null,minimumVipTier:dto.minimumVipTier?.trim().toUpperCase()||null,scope:dto.scope,startAt,endAt,isActive:dto.isActive??false,bookIds,categoryIds};
   }
-  private values(v:NormalizedPromotion){return [v.name,v.code,v.description,v.discountType,v.discountValue,v.maximumDiscount,v.minimumOrderAmount,v.scope,v.startAt,v.endAt,v.isActive]}
+  private values(v:NormalizedPromotion){return [v.name,v.code,v.description,v.discountType,v.discountValue,v.maximumDiscount,v.minimumOrderAmount,v.usageLimitTotal,v.usageLimitPerUser,v.minimumVipTier,v.scope,v.startAt,v.endAt,v.isActive]}
   private async validateTargets(client:PoolClient,v:NormalizedPromotion){
+    if(v.minimumVipTier){const tier=await client.query('SELECT 1 FROM vip_tiers WHERE code=$1',[v.minimumVipTier]);if(!tier.rowCount)throw new BadRequestException('Hạng VIP tối thiểu không tồn tại')}
     if(v.bookIds.length){const found=await client.query('SELECT id FROM books WHERE id=ANY($1::int[])',[v.bookIds]);if(found.rowCount!==v.bookIds.length)throw new BadRequestException('Một hoặc nhiều book target không tồn tại')}
     if(v.categoryIds.length){const found=await client.query('SELECT id FROM categories WHERE id=ANY($1::int[])',[v.categoryIds]);if(found.rowCount!==v.categoryIds.length)throw new BadRequestException('Một hoặc nhiều category target không tồn tại')}
   }

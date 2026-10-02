@@ -9,6 +9,7 @@ import { InventoryModule } from '../inventory/inventory.module';
 import { ReportingModule } from '../reporting/reporting.module';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
+import { RefundsModule } from '../refunds/refunds.module';
 
-@Module({ imports: [AuthModule, AccountModule, AddressesModule, BooksModule, CategoriesModule, InventoryModule, OrdersModule, ReportingModule], controllers: [AdminController], providers: [AdminService] })
+@Module({ imports: [AuthModule, AccountModule, AddressesModule, BooksModule, CategoriesModule, InventoryModule, OrdersModule, ReportingModule, RefundsModule], controllers: [AdminController], providers: [AdminService] })
 export class AdminModule {}

@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, Minus, Plus, RotateCcw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
 import type { User } from '../types/app';
 import type { Book } from '../types/book';
+import { BookReviews } from './Reviews';
+import { BookCard } from './books/BookCard';
 
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 const colors = ['#dfd4c8', '#d4dfd3', '#f1dfc9', '#d5d8e4', '#e6d6d8', '#d7e2dc'];
 
-export function BookDetail({ book, user, onBack, onCategory, onLogin, onAdd }: { book: Book; user: User | null; onBack: () => void; onCategory: () => void; onLogin: () => void; onAdd: (book: Book, quantity: number, openCart: boolean) => void }) {
+export function BookDetail({ book, related, user, onBack, onCategory, onLogin, onAdd }: { book: Book; related:Book[]; user: User | null; onBack: () => void; onCategory: () => void; onLogin: () => void; onAdd: (book: Book, quantity: number, openCart: boolean) => void }) {
   const [imageIndex, setImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -33,6 +35,8 @@ export function BookDetail({ book, user, onBack, onCategory, onLogin, onAdd }: {
         </div>
       </section>
       <section className="detail-information"><span className="eyebrow">THÔNG TIN SẢN PHẨM</span><h2>Về cuốn sách này</h2><p>{book.description || 'Thông tin mô tả đang được cập nhật.'}</p><dl><div><dt>Tên sách</dt><dd>{book.title}</dd></div><div><dt>Tác giả</dt><dd>{book.author}</dd></div><div><dt>Thể loại</dt><dd>{book.category || 'Chưa phân loại'}</dd></div><div><dt>Tình trạng</dt><dd>{book.stock > 0 ? 'Còn hàng' : 'Hết hàng'}</dd></div></dl></section>
+      <BookReviews bookId={book.id} user={user}/>
+      {related.length>0&&<section className="related-books"><span className="eyebrow">GỢI Ý ĐỌC TIẾP</span><h2>Có thể bạn cũng thích</h2><div className="related-book-grid">{related.map(item=><BookCard key={item.id} book={item}/>)}</div></section>}
     </div>
   </main>;
 }

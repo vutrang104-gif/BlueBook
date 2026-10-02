@@ -15,6 +15,7 @@ export function BooksPage() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [query, setQuery] = useState({ q: '', category: '', status: '', stock: '', sort: 'newest', page: 1 });
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
   const [editing, setEditing] = useState<BookDraft | null>(null);
   const [confirm, setConfirm] = useState<AdminBook | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -27,20 +28,21 @@ export function BooksPage() {
   useEffect(() => { load(); }, [query.q, query.category, query.status, query.stock, query.sort, query.page]);
 
   const update = (key: string, value: string | number) => setQuery(current => ({ ...current, [key]: value, page: key === 'page' ? Number(value) : 1 }));
-  const openNew = () => setEditing({ ...blank, images: [], category_slug: categories.find(category => category.is_active)?.slug || '' });
-  const openEdit = (book: AdminBook) => setEditing({ ...book, author_ids: book.author_ids || book.authors?.map(author => author.id) || [], authors: book.authors || [], images: book.images?.length ? [...book.images] : book.image_url ? [book.image_url] : [] });
+  const openNew = () => { setFormError(''); setEditing({ ...blank, images: [], category_slug: categories.find(category => category.is_active)?.slug || '' }); };
+  const openEdit = (book: AdminBook) => { setFormError(''); setEditing({ ...book, author_ids: book.author_ids || book.authors?.map(author => author.id) || [], authors: book.authors || [], images: book.images?.length ? [...book.images] : book.image_url ? [book.image_url] : [] }); };
+  const closeEditor = () => { setFormError(''); setEditing(null); };
 
   const uploadImages = async (files: FileList | null) => {
     if (!files?.length || !editing) return;
     const remaining = 12 - editing.images.length;
-    if (remaining <= 0) { setError('Mỗi cuốn sách được tải tối đa 12 ảnh.'); return; }
+    if (remaining <= 0) { setFormError('Mỗi cuốn sách được tải tối đa 12 ảnh.'); return; }
     setUploading(true);
-    setError('');
+    setFormError('');
     try {
       const result = await adminApi.uploadImages(Array.from(files).slice(0, remaining));
       setEditing(current => current ? { ...current, images: [...current.images, ...result.files.map(file => file.url)] } : current);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể tải ảnh sách.');
+      setFormError(cause instanceof Error ? cause.message : 'Không thể tải ảnh sách.');
     } finally { setUploading(false); }
   };
 
@@ -55,15 +57,15 @@ export function BooksPage() {
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!editing || uploading) return;
-    if (!editing.author_ids.length) { setError('Vui lòng chọn ít nhất một tác giả.'); return; }
+    if (!editing.author_ids.length) { setFormError('Vui lòng chọn ít nhất một tác giả.'); return; }
     setSaving(true);
-    setError('');
+    setFormError('');
     try {
       await adminApi.saveBook({title:editing.title,author_ids:editing.author_ids,description:editing.description,price:editing.price,category_slug:editing.category_slug||'',images:editing.images}, 'id' in editing ? editing.id : undefined);
-      setEditing(null);
+      closeEditor();
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể lưu sách.');
+      setFormError(cause instanceof Error ? cause.message : 'Không thể lưu sách.');
     } finally { setSaving(false); }
   };
 
@@ -93,10 +95,10 @@ export function BooksPage() {
       <Pagination page={data.page} total={data.total} limit={data.limit} onChange={page => update('page', page)}/>
     </section>}
 
-    {editing && <Modal title={'id' in editing ? 'Cập nhật sách' : 'Thêm sách mới'} onClose={() => !uploading && !saving && setEditing(null)}>
+    {editing && <Modal title={'id' in editing ? 'Cập nhật sách' : 'Thêm sách mới'} onClose={() => !uploading && !saving && closeEditor()}>
       <form className="bo-form bo-book-editor" onSubmit={save}>
         <label>Tên sách<input required value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })}/></label>
-        <AuthorMultiSelect disabled={uploading||saving} value={editing.authors} onChange={authors=>setEditing({...editing,authors,author_ids:authors.map(author=>author.id),author:authors.map(author=>author.name).join(', ')})}/>
+        <AuthorMultiSelect disabled={uploading||saving} value={editing.authors} onChange={authors=>{setFormError('');setEditing({...editing,authors,author_ids:authors.map(author=>author.id),author:authors.map(author=>author.name).join(', ')})}}/>
         <div className="bo-form-grid"><label>Giá bán<input type="number" min="0" required value={editing.price} onChange={event => setEditing({ ...editing, price: Number(event.target.value) })}/></label><div className="bo-field"><span>Tồn kho</span><b>{editing.stock} cuốn</b>{'id' in editing&&<Link className="bo-link" to={`/admin/inventory?q=${encodeURIComponent(editing.title)}`}>Quản lý tồn kho</Link>}</div></div>
         <label>Thể loại<select required value={editing.category_slug} onChange={event => setEditing({ ...editing, category_slug: event.target.value })}>{categories.filter(category => category.is_active).map(category => <option key={category.id} value={category.slug}>{category.name}</option>)}</select></label>
         <label>Mô tả<textarea required value={editing.description} onChange={event => setEditing({ ...editing, description: event.target.value })}/></label>
@@ -112,7 +114,8 @@ export function BooksPage() {
           </label>
           {editing.images.length > 0 && <p className="bo-image-note">Thay đổi ảnh bìa hoặc xóa ảnh chỉ được áp dụng khi bạn nhấn “Lưu sách”.</p>}
         </section>
-        <div className="bo-modal-actions"><button type="button" disabled={uploading || saving} onClick={() => setEditing(null)}>Hủy</button><button className="bo-primary" disabled={uploading || saving}>{saving ? <><LoaderCircle className="bo-spinner"/>Đang lưu…</> : 'Lưu sách'}</button></div>
+        {formError&&<div className="bo-form-error" role="alert">{formError}</div>}
+        <div className="bo-modal-actions"><button type="button" disabled={uploading || saving} onClick={closeEditor}>Hủy</button><button className="bo-primary" disabled={uploading || saving}>{saving ? <><LoaderCircle className="bo-spinner"/>Đang lưu…</> : 'Lưu sách'}</button></div>
       </form>
     </Modal>}
 

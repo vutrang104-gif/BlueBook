@@ -1,0 +1,63 @@
+import 'reflect-metadata';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Pool } from 'pg';
+import { BooksService } from './books.service';
+
+test('Related Books V1 scoring and deterministic ranking',async t=>{
+  const db=new Pool({connectionString:process.env.DATABASE_URL});
+  const uploads={removeOrphaned:async()=>undefined} as never;
+  const service=new BooksService(db,uploads);
+  const key=`related-test-${Date.now()}`;
+  const categories:number[]=[],authors:number[]=[],books:number[]=[],orders:number[]=[],users:number[]=[];
+  const category=async(suffix:string)=>{const id=(await db.query('INSERT INTO categories(name,slug) VALUES($1,$2) RETURNING id',[`${key}-${suffix}`,`${key}-${suffix}`])).rows[0].id;categories.push(id);return id};
+  const author=async(suffix:string)=>{const id=(await db.query('INSERT INTO authors(name,normalized_name,slug) VALUES($1,$2,$3) RETURNING id',[`${key}-${suffix}`,`${key}-${suffix}`,`${key}-${suffix}`])).rows[0].id;authors.push(id);return id};
+  const book=async(suffix:string,categoryId:number,authorId:number,active=true,stock=10)=>{const id=(await db.query(`INSERT INTO books(title,author,description,price,stock,category_id,is_active) VALUES($1,$2,'',100,$3,$4,$5) RETURNING id`,[`${key}-${suffix}`,`${key}-author`,stock,categoryId,active])).rows[0].id;books.push(id);await db.query('INSERT INTO book_authors(book_id,author_id) VALUES($1,$2)',[id,authorId]);return id};
+  const sale=async(bookId:number,status:string,quantity:number)=>{const userId=(await db.query(`INSERT INTO users(email,name,role,status) VALUES($1,'Related buyer','customer','active') RETURNING id`,[`${key}-${users.length}@test.local`])).rows[0].id;users.push(userId);const orderId=(await db.query(`INSERT INTO orders(user_id,customer_name,phone,address,note,total,status,gross_subtotal,total_discount,promotion_discount_amount,vip_discount_amount) VALUES($1,'Test','0','Test','',100,$2,100,0,0,0) RETURNING id`,[userId,status])).rows[0].id;orders.push(orderId);await db.query(`INSERT INTO order_items(order_id,book_id,title,price,quantity,gross_line_total,discount_amount,net_line_total,promotion_discount_amount,vip_discount_amount) VALUES($1,$2,'Related',100,$3,100,0,100,0,0)`,[orderId,bookId,quantity]);return userId};
+  const rating=async(bookId:number,value:number)=>{const userId=(await db.query(`INSERT INTO users(email,name,role,status) VALUES($1,'Related reviewer','customer','active') RETURNING id`,[`${key}-r-${users.length}@test.local`])).rows[0].id;users.push(userId);await db.query('INSERT INTO reviews(user_id,book_id,rating) VALUES($1,$2,$3)',[userId,bookId,value])};
+  try{
+    const catA=await category('cat-a'),catB=await category('cat-b');
+    const authorA=await author('author-a'),authorB=await author('author-b');
+    const current=await book('current',catA,authorA);
+    const bothSales=await book('both-sales',catA,authorA);
+    const bothRating=await book('both-rating',catA,authorA);
+    const bothStable=await book('both-stable',catA,authorA, true,0);
+    const authorOnly=await book('author-only',catB,authorA);
+    const categoryPopular=await book('category-popular',catA,authorB);
+    const categoryExtra=await book('category-extra',catA,authorB);
+    const hidden=await book('hidden',catA,authorA,false);
+    const unrelated=await book('unrelated',catB,authorB);
+    await sale(bothSales,'completed',4);await sale(bothSales,'pending',100);
+    await sale(bothRating,'completed',1);await sale(bothStable,'completed',1);
+    await rating(bothRating,5);await rating(bothStable,3);
+    await sale(categoryPopular,'completed',999);
+    const result=await service.related(current);
+    await t.test('returns at most five',()=>assert.equal(result.length,5));
+    await t.test('excludes current book',()=>assert.ok(!result.some(row=>row.id===current)));
+    await t.test('excludes hidden books',()=>assert.ok(!result.some(row=>row.id===hidden)));
+    await t.test('does not backfill unrelated books',()=>assert.ok(!result.some(row=>row.id===unrelated)));
+    await t.test('same author and category scores three',()=>assert.equal(result.find(row=>row.id===bothSales)?.relevance_score,3));
+    await t.test('same author scores two',()=>assert.equal(result.find(row=>row.id===authorOnly)?.relevance_score,2));
+    await t.test('same category scores one',()=>assert.equal(result.find(row=>row.id===categoryPopular)?.relevance_score,1));
+    await t.test('relevance dominates popularity',()=>assert.ok(result.findIndex(row=>row.id===authorOnly)<result.findIndex(row=>row.id===categoryPopular)));
+    await t.test('completed sales exclude pending quantity',()=>assert.equal(result.find(row=>row.id===bothSales)?.completed_sales_count,4));
+    await t.test('higher completed sales wins within score',()=>assert.equal(result[0].id,bothSales));
+    await t.test('higher rating wins when score and sales tie',()=>assert.ok(result.findIndex(row=>row.id===bothRating)<result.findIndex(row=>row.id===bothStable)));
+    await t.test('out-of-stock active books remain eligible',()=>assert.ok(result.some(row=>row.id===bothStable&&row.stock===0)));
+    await t.test('unrated and unsold books use zero aggregates',()=>{const row=result.find(item=>item.id===authorOnly);assert.equal(row.average_rating,0);assert.equal(row.completed_sales_count,0)});
+    const again=await service.related(current);
+    await t.test('ordering is deterministic',()=>assert.deepEqual(again.map(row=>row.id),result.map(row=>row.id)));
+    const lonely=await book('lonely',await category('cat-c'),await author('author-c'));
+    await t.test('zero-related book returns an empty list',async()=>assert.deepEqual(await service.related(lonely),[]));
+    assert.ok(categoryExtra);
+  }finally{
+    if(books.length)await db.query('DELETE FROM reviews WHERE book_id=ANY($1::int[])',[books]).catch(()=>undefined);
+    if(orders.length)await db.query('DELETE FROM orders WHERE id=ANY($1::int[])',[orders]).catch(()=>undefined);
+    if(books.length)await db.query('DELETE FROM book_authors WHERE book_id=ANY($1::int[])',[books]).catch(()=>undefined);
+    if(books.length)await db.query('DELETE FROM books WHERE id=ANY($1::int[])',[books]).catch(()=>undefined);
+    if(users.length)await db.query('DELETE FROM users WHERE id=ANY($1::int[])',[users]).catch(()=>undefined);
+    if(authors.length)await db.query('DELETE FROM authors WHERE id=ANY($1::int[])',[authors]).catch(()=>undefined);
+    if(categories.length)await db.query('DELETE FROM categories WHERE id=ANY($1::int[])',[categories]).catch(()=>undefined);
+    await db.end();
+  }
+});

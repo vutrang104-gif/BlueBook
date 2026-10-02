@@ -7,9 +7,9 @@
   --admin-warning-soft:#f8efdf;--admin-info:#3f6f94;--admin-info-soft:#e8f0f6;
   --admin-shadow:0 1px 2px rgba(20,38,50,.025),0 4px 14px rgba(20,38,50,.035)
 }
-.bo-shell,.bo-shell *{box-sizing:border-box}.bo-shell button,.bo-shell input,.bo-shell select,.bo-shell textarea{font-family:Inter,system-ui,sans-serif}
+.bo-shell,.bo-shell *{box-sizing:border-box}.bo-shell button,.bo-shell input,.bo-shell select,.bo-shell textarea{font-family:var(--font-ui)}
 html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-width:100%;overflow:hidden}
-.bo-shell{height:100dvh;display:grid;grid-template-columns:248px minmax(0,1fr);overflow:hidden;color:var(--admin-text);background:var(--admin-bg);font:400 13px/1.5 Inter,system-ui,sans-serif}
+.bo-shell{height:100dvh;display:grid;grid-template-columns:248px minmax(0,1fr);overflow:hidden;color:var(--admin-text);background:var(--admin-bg);font:400 13px/1.5 var(--font-ui)}
 
 /* Shell and navigation */
 .bo-sidebar{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:20px 14px 16px;color:#eaf0f4;background:#102f49}
@@ -121,8 +121,12 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 }
 .bo-brand{gap:11px;padding:2px 9px 18px;border-bottom:1px solid var(--admin-border)}
 .bo-brand-mark{width:36px;height:38px;border:1px solid #d8e2eb;border-radius:10px;color:#fff;background:var(--admin-navy);box-shadow:0 4px 10px rgba(23,59,92,.12)}
-.bo-brand-mark span{font:700 17px/1 Inter,system-ui,sans-serif}
-.bo-brand b{color:var(--admin-navy);font:750 16px/1.2 Inter,system-ui,sans-serif;letter-spacing:.65px}
+.bo-brand-mark span{font:700 17px/1 var(--font-ui)}
+.bo-brand b{color:var(--admin-navy);font:650 16px/1.2 var(--font-ui);letter-spacing:.35px}
+.bo-shell,.bo-shell button,.bo-shell input,.bo-shell select,.bo-shell textarea,.bo-shell table{font-family:var(--font-ui)}
+.bo-page-head h1,.bo-detail-title h1,.bo-panel h2,.bo-stat-card strong,.bo-kpis>article:not(.bo-stat-card) strong,.bo-chart text,.bo-form input[type=file]::file-selector-button,.bo-modal>h2,.bo-promotion-table code{font-family:var(--font-ui)}
+.bo-overline,.bo-panel-head>div>span,.bo-section-title>div>span,.bo-sidebar nav small{font-weight:600;letter-spacing:.06em}
+.bo-table-wrap th{font-weight:600;letter-spacing:.01em}
 .bo-brand>div:last-child>span{margin-top:3px;color:var(--admin-text-muted);font-size:9.5px;font-weight:700;letter-spacing:.85px}
 .bo-sidebar nav{padding:10px 0 14px}
 .bo-sidebar nav small{padding:14px 11px 5px;color:#a2acb9;font-size:9.5px;font-weight:700;letter-spacing:.65px}
@@ -333,3 +337,8 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 
 .bo-shell[data-admin-theme="dark"] .bo-overlay-scrollbar{background:rgba(174,188,204,.38)}
 .bo-shell[data-admin-theme="dark"] .bo-overlay-scrollbar:hover,.bo-shell[data-admin-theme="dark"] .bo-overlay-scrollbar.is-active,.bo-shell[data-admin-theme="dark"] .bo-sidebar-scroll-region:hover~.bo-overlay-scrollbar,.bo-shell[data-admin-theme="dark"] .bo-main-scroll-region:hover>.bo-overlay-scrollbar{background:rgba(203,213,225,.58)}
+.bo-vip-tier{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:.72rem;font-style:normal;font-weight:800;letter-spacing:.04em;background:#ece9e4;color:#605b55}.bo-vip-tier.silver{background:#e9edf0;color:#52616d}.bo-vip-tier.gold{background:#fff1c8;color:#7e5b00}.bo-vip-tier.platinum{background:#e4f1ed;color:#245b4d}
+.bo-review-rating{display:inline-flex;align-items:center;gap:5px;color:#9a701e;font-weight:700}.bo-review-rating svg{width:15px;fill:#d5a83f}.bo-review-comment{max-width:360px;white-space:normal;line-height:1.45}.bo-icon-danger{display:grid;width:34px;height:34px;place-items:center;border:1px solid #e3c8c4;border-radius:7px;background:#fff7f5;color:#9b4038;cursor:pointer}.bo-icon-danger svg{width:15px}.bo-table td>small{display:block;margin-top:3px;color:var(--bo-muted)}
+.bo-withdrawal-list{display:grid;gap:14px}.bo-withdrawal-card{overflow:hidden;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface);box-shadow:var(--admin-shadow)}.bo-withdrawal-card>header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;border-bottom:1px solid var(--admin-border)}.bo-withdrawal-card h2{margin:3px 0 0;font-size:18px}.bo-withdrawal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.bo-withdrawal-grid>div{display:grid;min-width:0;gap:5px;padding:17px 20px;border-right:1px solid var(--admin-border);border-bottom:1px solid var(--admin-border)}.bo-withdrawal-grid>div:nth-child(3n){border-right:0}.bo-withdrawal-grid span{color:var(--admin-text-muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.bo-withdrawal-grid b,.bo-withdrawal-grid strong{min-width:0;overflow-wrap:anywhere;color:var(--admin-text)}.bo-withdrawal-grid small{color:var(--admin-text-muted);overflow-wrap:anywhere}.bo-withdrawal-bank>div{display:flex;align-items:center;gap:10px}.bo-bank-fallback{display:grid;width:34px;height:26px;place-items:center;border-radius:6px;background:var(--admin-surface-subtle);color:var(--admin-text-muted)}.bo-bank-fallback svg{width:16px}.bo-account-number b{font:700 16px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}.bo-withdrawal-card>footer{display:flex;justify-content:flex-end;gap:9px;padding:14px 20px}.bo-withdrawal-card .bank-logo{flex:0 0 auto}.bo-shell[data-admin-theme="dark"] .bo-withdrawal-card{border-color:var(--admin-border);background:var(--admin-surface);box-shadow:none}.bo-shell[data-admin-theme="dark"] .bank-logo{background:#f7fafc}
+@media(max-width:900px){.bo-withdrawal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bo-withdrawal-grid>div:nth-child(3n){border-right:1px solid var(--admin-border)}.bo-withdrawal-grid>div:nth-child(2n){border-right:0}}
+@media(max-width:560px){.bo-withdrawal-card>header,.bo-withdrawal-card>footer{padding:14px}.bo-withdrawal-grid{grid-template-columns:1fr}.bo-withdrawal-grid>div,.bo-withdrawal-grid>div:nth-child(3n){padding:14px;border-right:0}.bo-withdrawal-card>footer{display:grid;grid-template-columns:1fr 1fr}.bo-withdrawal-card>footer button{width:100%}}
