@@ -7,7 +7,10 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
-    "test": "node --test -r ts-node/register -r dotenv/config src/modules/orders/orders.address-validation.spec.ts src/modules/reviews/reviews.integration.spec.ts src/modules/books/books.related.integration.spec.ts src/modules/payments/payments.integration.spec.ts"
+    "test:rewards": "node --test -r ts-node/register src/modules/rewards/rewards.rules.spec.ts src/modules/rewards/rewards.postgres.spec.ts",
+    "test": "node --test -r ts-node/register -r dotenv/config src/modules/orders/orders.address-validation.spec.ts src/modules/reviews/reviews.integration.spec.ts src/modules/books/books.related.integration.spec.ts src/modules/payments/payments.integration.spec.ts",
+    "test:notifications": "node --test -r ts-node/register -r dotenv/config src/modules/notifications/notifications.postgres.spec.ts",
+    "test:campaigns": "node -r ts-node/register -r dotenv/config -e \"require('./src/modules/campaigns/campaigns.rules.spec.ts'); require('./src/modules/campaigns/campaigns.postgres.spec.ts')\""
   },
   "dependencies": {
     "@nestjs/common": "^10.4.0",

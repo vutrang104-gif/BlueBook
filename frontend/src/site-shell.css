@@ -1,0 +1,142 @@
+/* All customer routes share one grid and one blue-white page family. */
+:root {
+  --page-max-width: 1400px;
+  --page-gutter: 24px;
+  --page-width: min(var(--page-max-width), calc(100% - 2 * var(--page-gutter)));
+  --header-top: 16px;
+  --header-height: 64px;
+  --page-content-gap: 24px;
+  --page-base: #f5f9ff;
+  --page-ice: #eef5ff;
+  --page-blue: #e8f2ff;
+  --page-edge: #ddebff;
+  --surface: #fff;
+  --surface-ice: #fafcff;
+  --surface-soft: #f8fbff;
+  --surface-border: #d7e5f7;
+  --surface-border-soft: #dce8f8;
+  --surface-shadow: 0 10px 28px rgba(70, 120, 180, .08);
+  --bluebook-ink: #0e3268;
+  --bluebook-secondary: #163a76;
+  --bluebook-accent-ink: #1c3f7d;
+  --fg-primary: var(--bluebook-ink);
+  --fg-secondary: #435a78;
+  --fg-muted: #536987;
+  --fg-placeholder: var(--fg-muted);
+  --control-border: #6b7f9d;
+  --action-primary-bg: var(--bluebook-ink);
+  --action-primary-hover: #0b2745;
+  --action-primary-fg: #fff;
+  --action-selected-bg: #2467d4;
+  --action-selected-fg: #fff;
+  --focus-ring: #2467d4;
+  --focus-ring-inverse: #fff;
+  --focus-ring-gap: #fff;
+  --status-success-fg: #246344;
+  --status-warning-fg: #805313;
+  --status-danger-fg: #a52f3f;
+  --status-info-fg: #1d56a6;
+  --counter-bg: #945331;
+  --bluebook-muted: var(--fg-muted);
+  --page-ink: #183b6b;
+}
+.site-shell {
+  --page-haze: rgba(120, 170, 255, .18);
+  --page-soft-haze: rgba(170, 210, 255, .16);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: var(--page-ink);
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, .72), transparent 65%),
+    radial-gradient(ellipse at 90% 0%, var(--page-haze), transparent 55%),
+    radial-gradient(ellipse at 6% 15%, var(--page-soft-haze), transparent 48%),
+    linear-gradient(135deg, var(--page-ice), var(--page-base) 55%, var(--page-blue));
+}
+.site-shell[data-area="account"] {
+  --page-haze: rgba(120, 170, 255, .09);
+  --page-soft-haze: rgba(170, 210, 255, .08);
+}
+.page-container,
+.site-shell .site-page-content .wrap,
+.site-shell .rewards-wrap {
+  width: var(--page-width);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+.site-page-content {
+  flex: 1 0 auto;
+  min-width: 0;
+  padding-top: calc(var(--header-top) + var(--header-height) + var(--page-content-gap));
+}
+.site-shell[data-area="home"] .site-page-content { padding-top: 0; }
+.site-shell .site-page-content > .customer-page,
+.site-shell .rewards-page {
+  padding: 0 0 32px;
+  min-height: 0;
+  background: transparent;
+}
+.site-shell .site-page-content > .customer-page::before,
+.site-shell .site-page-content > .customer-page::after { display: none; }
+/* Keep the Home composition and atmosphere; only align its outer edges. */
+.site-shell .scene-one {
+  padding-inline: max(var(--page-gutter), calc((100% - var(--page-max-width)) / 2));
+}
+.site-shell .account-page > .account-layout {
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 0;
+  border-color: var(--surface-border);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+.site-shell .account-page .account-nav {
+  border-color: var(--surface-border);
+  background: var(--surface-ice);
+}
+.site-shell .account-page { --account-border: var(--surface-border); }
+.site-footer { background: #07284a; }
+.site-shell .site-footer > .footer {
+  width: var(--page-width);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: 24px 0;
+  min-height: 80px;
+  border: 0;
+  background: transparent;
+  color: #dce8f8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.site-footer .brand, .site-footer .brand-dot { color: #fff; }
+/* Shared customer controls; exclude Admin and preserve module anatomy. */
+.site-shell :is(button, a, input, select, textarea, [tabindex]):focus-visible,
+:is(.account-modal, .login-modal, .cart-drawer, .voucher-picker) :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--focus-ring-gap);
+}
+.site-shell :is(input, textarea)::placeholder,
+:is(.account-modal, .login-modal, .cart-drawer, .voucher-picker) :is(input, textarea)::placeholder {
+  color: var(--fg-placeholder);
+  opacity: 1;
+}
+.site-shell .catalog-page .search { border-color: var(--control-border); }
+.site-shell .catalog-page .search:focus-within { border-color: var(--focus-ring); }
+/* A named inverse focus role is limited to the dark cinematic zone. */
+.cinematic-home .scene-two { --focus-ring: var(--focus-ring-inverse); --focus-ring-gap: #07284a; }
+.site-shell[data-area="home"]:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="1"], [data-cinematic-state="to-1"])) .site-header {
+  --focus-ring: var(--focus-ring-inverse);
+  --focus-ring-gap: #07284a;
+}
+@media (max-width: 900px) {
+  .site-shell .account-page > .account-layout { grid-template-columns: 200px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .site-shell .account-page > .account-layout { display: flex; flex-direction: column; }
+}
+@media (max-width: 600px) {
+  :root { --page-gutter: 12px; --header-top: 9px; --header-height: 56px; --page-content-gap: 16px; }
+  .site-shell .site-footer > .footer { flex-wrap: wrap; }
+}

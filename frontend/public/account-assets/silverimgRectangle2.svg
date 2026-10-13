@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="950" height="221.256" viewBox="0 0 950 221.256" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Rectangle 2" d="M29.0273 0.543945H920.973C936.703 0.543945 949.456 13.2967 949.456 29.0273V192.229C949.456 207.96 936.703 220.712 920.973 220.712H29.0273C13.2968 220.712 0.54413 207.96 0.543945 192.229V29.0273C0.543945 13.2967 13.2967 0.543945 29.0273 0.543945Z" fill="url(#paint0_radial_0_38)" stroke="url(#paint1_linear_0_38)" stroke-width="1.08852"/>
+<defs>
+<radialGradient id="paint0_radial_0_38" cx="0" cy="0" r="1" gradientTransform="matrix(891.829 132.812 -246.753 480.019 58.1707 88.4438)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FCFCFE" stop-opacity="0.964706"/>
+<stop offset="0.47903" stop-color="#ECEEF6"/>
+<stop offset="1" stop-color="#D8DDEA"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_38" x1="63.7696" y1="86.2913" x2="813.711" y2="480.52" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="0.0001" stop-color="#D6DCEA"/>
+<stop offset="0.480769" stop-color="#AAB4C8"/>
+</linearGradient>
+</defs>
+</svg>

@@ -14,7 +14,6 @@
   --cart-summary-divider: #c8d7e4;
   --cart-danger: #a65f59;
 }
-body:has(.cart-page) .customer-header { background: rgba(250, 252, 254, .96); border-color: var(--cart-border); box-shadow: 0 4px 18px rgba(16,45,79,.035); }
 .cart-page { min-height: calc(100vh - 146px); padding: 36px 0 140px; background: linear-gradient(180deg, var(--cart-page-top) 0%, var(--cart-page-bottom) 100%); color: var(--cart-navy); }
 .cart-page::before, .cart-page::after { display: none; }
 .cart-page .cart-header-wrap { margin-bottom: 18px; }
@@ -71,8 +70,6 @@ body:has(.cart-page) .customer-header { background: rgba(250, 252, 254, .96); bo
 .cart-page .cart-empty-cta { gap: 8px; margin-top: 10px; background: #102f50; }
 
 /* Keep customer account and order surfaces in the same cool commerce family as Cart. */
-body:has(.account-page) .customer-header,
-body:has(.orders-page) .customer-header { background: rgba(250, 252, 254, .96); border-color: var(--cart-border); box-shadow: 0 4px 18px rgba(16,45,79,.035); }
 .account-page,
 .orders-page.orders-page { background: linear-gradient(180deg, var(--cart-page-top) 0%, var(--cart-page-bottom) 100%); color: var(--cart-navy); }
 .account-page::before,

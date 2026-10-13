@@ -1,47 +1,33 @@
-import {
-  Crown,
-  KeyRound,
-  MapPin,
-  PackageCheck,
-  TicketPercent,
-  UserRound,
-  WalletCards,
-} from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
+
+const sections = [
+  ["/account/profile", "Thông tin cá nhân"],
+  ["/account/addresses", "Sổ địa chỉ"],
+  ["/account/membership", "Hạng thành viên"],
+  ["/account/vouchers", "Ví voucher"],
+  ["/account/refunds", "Hoàn tiền"],
+  ["/account/security", "Bảo mật"],
+  ["/orders", "Đơn hàng"],
+];
 
 export function AccountLayout() {
   return (
     <main className="customer-page account-page">
-      <div className="wrap account-layout">
+      <div className="page-container wrap account-layout">
         <nav className="account-nav" aria-label="Tài khoản">
-          <NavLink to="/account/profile">
-            <UserRound />
-            Thông tin cá nhân
-          </NavLink>
-          <NavLink to="/account/addresses">
-            <MapPin />
-            Sổ địa chỉ
-          </NavLink>
-          <NavLink to="/account/membership">
-            <Crown />
-            Hạng thành viên
-          </NavLink>
-          <NavLink to="/account/vouchers">
-            <TicketPercent />
-            Ví voucher
-          </NavLink>
-          <NavLink to="/account/refunds">
-            <WalletCards />
-            Hoàn tiền
-          </NavLink>
-          <NavLink to="/account/security">
-            <KeyRound />
-            Bảo mật
-          </NavLink>
-          <NavLink to="/orders">
-            <PackageCheck />
-            Đơn hàng
-          </NavLink>
+          {sections.map(([to, label], index) => (
+            <NavLink key={to} to={to}>
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={`/account-assets/${isActive ? "activeIcon" : index ? "imgIcon" : "inactiveimgIcon"}${index || ""}.svg`}
+                    alt=""
+                  />
+                  {label}
+                </>
+              )}
+            </NavLink>
+          ))}
         </nav>
         <section className="account-content">
           <Outlet />

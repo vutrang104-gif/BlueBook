@@ -1,9 +1,17 @@
+import { useToast } from '../components/Toast';
+import { ApiError } from '../services/ApiError';
+import { createQuoteSequence, currentQuote } from '../features/store/checkoutQuoteState';
+import { checkoutVoucherCandidates, createVoucherModalSession, emptyVoucherModal, voucherCodeValidation, voucherModalReducer } from '../features/store/voucherPickerState';
+import { voucherAllowanceLabel } from '../features/store/voucherAllowance';
+import type { VoucherCandidate } from '../types/app';
 import { Check, MapPin, Plus, TicketPercent, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from "react-router-dom";
 import { AddressForm } from "../features/addresses/AddressForm";
 import { VoucherCard } from "../components/VoucherCard";
 import { useStore } from "../features/store/StoreContext";
+import { cartLineAvailability } from "../features/store/cartState";
 import { api } from "../services/api";
 import type {
   Address,
@@ -16,11 +24,11 @@ const money = new Intl.NumberFormat("vi-VN", {
   style: "currency",
   currency: "VND",
 });
-const voucherBenefit = (voucher: SavedVoucher) =>
+const voucherBenefit = (voucher: Pick<SavedVoucher,"discountType"|"discountValue"|"status"|"scope">) =>
   voucher.discountType === "percentage"
     ? `${voucher.discountValue}%`
     : money.format(voucher.discountValue);
-const voucherStatus = (voucher: SavedVoucher) =>
+const voucherStatus = (voucher: Pick<SavedVoucher,"discountType"|"discountValue"|"status"|"scope">) =>
   voucher.status === "active"
     ? "Đang diễn ra"
     : voucher.status === "scheduled"
@@ -32,7 +40,7 @@ const voucherStatus = (voucher: SavedVoucher) =>
           : voucher.status === "user_exhausted"
             ? "Bạn đã dùng hết lượt"
             : "Đã tắt";
-const voucherScope = (voucher: SavedVoucher) =>
+const voucherScope = (voucher: Pick<SavedVoucher,"discountType"|"discountValue"|"status"|"scope">) =>
   voucher.scope === "order"
     ? "Toàn đơn"
     : voucher.scope === "book"
@@ -55,6 +63,7 @@ const readAddressDraft = (key: string): StoredAddressDraft | null => {
 };
 
 export function CheckoutPage() {
+  const toast=useToast();
   const navigate = useNavigate();
   const { cart, changeCart, user, reconcileCart, cartReconciliation } =
     useStore();
@@ -93,11 +102,59 @@ export function CheckoutPage() {
   const [error, setError] = useState("");
   const [addressError, setAddressError] = useState("");
   const addressSectionRef = useRef<HTMLDivElement>(null);
-  const [voucherDraft, setVoucherDraft] = useState("");
+  const [voucherModal,dispatchVoucher]=useReducer(voucherModalReducer,emptyVoucherModal);
+  const {draft:voucherDraft,codeError:voucherError,actionError:pickerActionError,checking:checkingCode}=voucherModal;
+  const setVoucherError=(value:string)=>dispatchVoucher({type:'codeError',value});
+  const setPickerActionError=(value:string)=>dispatchVoucher({type:'actionError',value});
+  const setCheckingCode=(value:boolean)=>dispatchVoucher({type:'checking',value});
+  const modalSession=useRef(createVoucherModalSession());
+  const [quoteRefresh,setQuoteRefresh]=useState(0);
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') setQuoteRefresh(value => value + 1); };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+  }, []);
+  const [useBluk, setUseBluk] = useState(false);
+  const submitting = useRef(false);
   const [appliedCode, setAppliedCode] = useState("");
-  const [quote, setQuote] = useState<PricingQuote | null>(null);
+  const quoteKey=cartSignature+'|'+appliedCode+'|'+cartReconciliation+'|'+useBluk;
+  const [quoteState,setQuoteState]=useState<{key:string;value:PricingQuote}|null>(null);
+  const quote=currentQuote(quoteState,quoteKey);
+  const setQuote=(value:PricingQuote|null)=>setQuoteState(value?{key:quoteKey,value}:null);
+  const quoteSequence=useRef(createQuoteSequence());quoteSequence.current.setInput(quoteKey);
+  const candidateSequence=useRef(createQuoteSequence());candidateSequence.current.setInput(cartSignature+'|'+cartReconciliation);
+  const [candidates,setCandidates]=useState<VoucherCandidate[]>([]),[candidateKey,setCandidateKey]=useState(''),[candidateError,setCandidateError]=useState(''),[candidateLoading,setCandidateLoading]=useState(false),[candidateRefresh,setCandidateRefresh]=useState(0);
+  const refreshCandidates=()=>setCandidateRefresh(current=>current+1);
+  const candidateInput=cartSignature+'|'+cartReconciliation;
+  const pickerCandidates=checkoutVoucherCandidates(candidates);
+  useEffect(()=>{setCandidateLoading(true);setCandidateError('');setCandidates([]);if(!cart.length||cartReconciliation!=='valid'){setCandidateLoading(false);return}const request=candidateSequence.current.begin();api.voucherCandidates(quoteItems()).then(next=>{if(request.isCurrent()){setCandidates(next);setCandidateKey(candidateInput)}}).catch(cause=>{if(request.isCurrent())setCandidateError((cause as Error).message)}).finally(()=>{if(request.isCurrent())setCandidateLoading(false)});return()=>candidateSequence.current.invalidate()},[candidateInput,candidateRefresh]);
   const [savedVouchers, setSavedVouchers] = useState<SavedVoucher[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerDialog=useRef<HTMLElement>(null),pickerInput=useRef<HTMLInputElement>(null),pickerTrigger=useRef<HTMLButtonElement>(null);
+  const openPicker=()=>{modalSession.current.reset();dispatchVoucher({type:'reset'});setPickerOpen(true);refreshCandidates()};
+  const closePicker=()=>{
+    modalSession.current.reset();dispatchVoucher({type:'reset'});setPickerOpen(false);
+    quoteSequence.current.invalidate();setBusy(false);setQuoteRefresh(current=>current+1);
+  };
+  useEffect(()=>{
+    if(!pickerOpen)return;
+    const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
+    pickerInput.current?.focus();
+    const keyboard=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){event.preventDefault();closePicker()}
+      if(event.key==='Tab'){
+        const controls=pickerDialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),[tabindex="0"]');
+        if(!controls?.length)return;
+        const first=controls[0],last=controls[controls.length-1];
+        if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+      }
+    };
+    document.addEventListener('keydown',keyboard);
+    return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',keyboard);pickerTrigger.current?.focus()};
+  },[pickerOpen]);
+  useEffect(()=>()=>{modalSession.current.reset();quoteSequence.current.invalidate()},[]);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "payos">("cod");
   useEffect(() => {
     api
@@ -135,27 +192,15 @@ export function CheckoutPage() {
         ),
       );
   }, []);
-  useEffect(() => {
-    if (!cart.length || cartReconciliation !== "valid") return;
-    let active = true;
-    api
-      .quoteOrder({
-        items: quoteItems(),
-        voucherCode: appliedCode || undefined,
-      })
-      .then((next) => {
-        if (active) setQuote(next);
-      })
-      .catch((reason) => {
-        if (active)
-          setError(
-            reason instanceof Error ? reason.message : "Không thể cập nhật giá",
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, [cartSignature, cartReconciliation, appliedCode]);
+  useEffect(()=>{
+    setQuote(null);setError('');if(!cart.length||cartReconciliation!=='valid')return;
+    const request=quoteSequence.current.begin();
+    api.quoteOrder({useBluk,items:quoteItems(),voucherCode:appliedCode||undefined}).then(next=>{if(request.isCurrent())setQuote(next)}).catch(cause=>{
+      if(!request.isCurrent())return;
+      if(appliedCode&&cause instanceof ApiError&&cause.code?.startsWith('PROMOTION_')){setAppliedCode('');dispatchVoucher({type:'clearAppliedDraft',code:appliedCode});setQuote(null);refreshCandidates();toast.error('Voucher đã được gỡ vì không còn phù hợp với đơn hàng hiện tại.');}
+      else setError((cause as Error).message);
+    });return()=>quoteSequence.current.invalidate();
+  },[quoteKey,quoteRefresh]);
   const rememberDraft = (value: AddressInput) => {
     sessionStorage.setItem(
       draftKey,
@@ -197,87 +242,46 @@ export function CheckoutPage() {
   );
   const quoteItems = () =>
     cart.map((line) => ({ bookId: line.book.id, quantity: line.quantity }));
-  const applyVoucher = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const next = await api.quoteOrder({
-        items: quoteItems(),
-        voucherCode: voucherDraft,
-      });
-      setQuote(next);
-      setAppliedCode(next.promotion?.code || "");
-      setVoucherDraft(
-        next.promotion?.code || voucherDraft.trim().toUpperCase(),
-      );
-      setPickerOpen(false);
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Không thể áp dụng mã khuyến mãi",
-      );
-    } finally {
-      setBusy(false);
-    }
+  const applyCode=async(code:string,fromInput=false)=>{
+    if(busy)return;
+    const validation=voucherCodeValidation(code);if(validation){if(fromInput)setVoucherError(validation);return}
+    setBusy(true);setCheckingCode(fromInput);setPickerActionError('');setQuote(null);const request=quoteSequence.current.begin();
+    const inSession=modalSession.current.capture();
+    try{const next=await api.quoteOrder({useBluk,items:quoteItems(),voucherCode:code});if(!request.isCurrent()||!inSession())return;const normalized=next.promotion?.code||'';setAppliedCode(normalized);setVoucherError('');setQuoteState({key:cartSignature+'|'+normalized+'|'+cartReconciliation+'|'+useBluk,value:next});closePicker();refreshCandidates();}
+    catch(cause){
+      if(!request.isCurrent()||!inSession())return;
+      if(fromInput)setVoucherError((cause as Error).message);else setPickerActionError((cause as Error).message);refreshCandidates();
+      try{const previous=await api.quoteOrder({useBluk,items:quoteItems(),voucherCode:appliedCode||undefined});if(request.isCurrent())setQuote(previous)}
+      catch(previousError){if(!request.isCurrent())return;if(appliedCode&&previousError instanceof ApiError&&previousError.code?.startsWith('PROMOTION_')){setAppliedCode('');setQuote(null)}else setError((previousError as Error).message)}
+    }finally{if(inSession()){setBusy(false);setCheckingCode(false)}}
   };
-  const applySavedVoucher = async (voucher: SavedVoucher) => {
-    setBusy(true);
-    setError("");
-    try {
-      const next = await api.quoteOrder({
-        items: quoteItems(),
-        voucherCode: voucher.code,
-      });
-      setQuote(next);
-      setAppliedCode(voucher.code);
-      setVoucherDraft(voucher.code);
-      setPickerOpen(false);
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Không thể áp dụng mã khuyến mãi",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
+  const applyVoucher=()=>applyCode(voucherDraft,true);
+  const applySavedVoucher=(voucher:VoucherCandidate)=>{if(voucher.eligible)return applyCode(voucher.code)};
   const saveAppliedVoucher = async () => {
-    if (!appliedCode) return;
+    if (!appliedCode||busy) return;
     setBusy(true);
-    setError("");
+    setCheckingCode(true);
+    setPickerActionError('');
+    const inSession=modalSession.current.capture();
     try {
       await api.saveVoucher(appliedCode);
-      setSavedVouchers(await api.savedVouchers());
+      const wallet=await api.savedVouchers();if(!inSession())return;
+      setSavedVouchers(wallet);refreshCandidates();toast.success('Đã lưu voucher vào ví.');
     } catch (reason) {
-      setError(
+      if(inSession())setPickerActionError(
         reason instanceof Error ? reason.message : "Không thể lưu voucher",
       );
     } finally {
-      setBusy(false);
+      if(inSession()){setBusy(false);setCheckingCode(false)}
     }
   };
-  const removeVoucher = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      setQuote(await api.quoteOrder({ items: quoteItems() }));
-      setAppliedCode("");
-      setVoucherDraft("");
-    } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Không thể cập nhật giá",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
+  const removeVoucher=()=>{if(busy)return;quoteSequence.current.invalidate();setQuote(null);setAppliedCode('');dispatchVoucher({type:'reset'});setError('');refreshCandidates()};
   const hasStockIssue =
     cartReconciliation !== "valid" ||
-    cart.some((line) => line.book.stock < line.quantity || line.book.stock < 1);
+    cart.some((line) => cartLineAvailability(line) !== "available");
   const selected = addresses.find((item) => item.id === selectedId) || null;
   const placeOrder = async () => {
+    if(busy||submitting.current||!quote)return;
     if (!selected || adding) {
       setAddressError("Vui lòng chọn hoặc thêm địa chỉ giao hàng.");
       requestAnimationFrame(() => {
@@ -288,6 +292,7 @@ export function CheckoutPage() {
     }
     if (!cart.length || cartReconciliation !== "valid")
       return;
+    submitting.current = true;
     setBusy(true);
     setError("");
     try {
@@ -300,6 +305,7 @@ export function CheckoutPage() {
       const checkoutIntent = getCheckoutIntent();
       const order = await api.checkout({
         idempotencyKey: checkoutIntent.key,
+        useBluk,
         paymentMethod,
         addressId,
         voucherCode: appliedCode || undefined,
@@ -309,6 +315,10 @@ export function CheckoutPage() {
           quantity: line.quantity,
         })),
       });
+      if (order.status === 'cancelled' || order.status === 'rejected') {
+        sessionStorage.removeItem(intentKey);
+        throw new Error('Đơn thanh toán trước đã hủy và Bluk đã được hoàn. Vui lòng đặt lại đơn.');
+      }
       sessionStorage.removeItem(intentKey);
       clearDraft();
       changeCart([]);
@@ -320,12 +330,13 @@ export function CheckoutPage() {
     } catch (reason) {
       const message =
         reason instanceof Error ? reason.message : "Không thể tạo đơn hàng";
-      setError(message);
-      if (message.includes("hết lượt")) {
+      if (reason instanceof ApiError && reason.code?.startsWith('PROMOTION_')) {
+        setError('');toast.error(message);
         setQuote(null);
-        setAppliedCode("");
-      }
+        setAppliedCode("");dispatchVoucher({type:'reset'});refreshCandidates();
+      } else setError(message);
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -515,13 +526,22 @@ export function CheckoutPage() {
                   </span>
                 </span>
                 <span>
-                  <button onClick={() => setPickerOpen(true)}>
+                  <button ref={pickerTrigger} onClick={openPicker}>
                     {appliedCode ? "Thay đổi" : "Chọn mã"}
                   </button>
                   {appliedCode && (
                     <button onClick={() => void removeVoucher()}>Gỡ mã</button>
                   )}
                 </span>
+              </div>
+              <div className="checkout-bluk-row">
+                <img src="/rewards-assets/bluk-coin.png" alt="" width="30" height="30"/>
+                <div><b>Sử dụng Bluk</b><small>Số dư: {quote ? quote.blukBalance.toLocaleString('vi-VN') : '…'} Bluk</small>
+                  {useBluk && !!quote?.blukUsed && <small className="bluk-applied">Đã áp dụng {quote.blukUsed.toLocaleString('vi-VN')} Bluk</small>}
+                </div>
+                <button type="button" role="switch" aria-label="Sử dụng Bluk" aria-checked={useBluk}
+                  disabled={busy || !quote || (!useBluk && (quote.blukBalance === 0 || quote.amountBeforeBluk === 0))}
+                  onClick={() => setUseBluk(value => !value)}><span/></button>
               </div>
               <dl>
                 <div>
@@ -553,6 +573,7 @@ export function CheckoutPage() {
                   <dt>Giao hàng</dt>
                   <dd>Xác nhận sau</dd>
                 </div>
+                {!!quote?.blukUsed && <div className="checkout-bluk-summary"><dt>Bluk</dt><dd>-{money.format(quote.blukUsed)}</dd></div>}
               </dl>
               <div className="checkout-total-row">
                 <span>Thành tiền</span>
@@ -560,7 +581,7 @@ export function CheckoutPage() {
               </div>
               {hasStockIssue && (
                 <div className="form-error">
-                  Một sản phẩm không còn đủ tồn kho.
+                  Một hoặc nhiều sản phẩm không còn khả dụng hoặc không đủ tồn kho. Vui lòng kiểm tra lại giỏ hàng.
                 </div>
               )}
               {error && <div className="form-error">{error}</div>}
@@ -586,20 +607,21 @@ export function CheckoutPage() {
                       ? `Đặt hàng & thanh toán · ${money.format(quote?.finalTotal ?? total)}`
                       : `Đặt đơn · ${money.format(quote?.finalTotal ?? total)}`}
                 </button>
-                <small>{paymentMethod === "payos" ? "Bạn sẽ được chuyển tới payOS để thanh toán VietQR." : "Thanh toán khi nhận hàng."}</small>
+                <small>{quote?.cashPayable === 0 ? "Đơn hàng không còn tiền cần thanh toán." : paymentMethod === "payos" ? "Bạn sẽ được chuyển tới payOS để thanh toán VietQR." : "Thanh toán khi nhận hàng."}</small>
               </div>
             </div>
           </div>
         </section>
       </div>
-      {pickerOpen && (
+      {pickerOpen && createPortal(
         <div
           className="modal-backdrop voucher-picker-backdrop"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setPickerOpen(false);
+            if (event.target === event.currentTarget) closePicker();
           }}
         >
           <section
+            ref={pickerDialog}
             className="voucher-picker"
             role="dialog"
             aria-modal="true"
@@ -610,28 +632,32 @@ export function CheckoutPage() {
                 <span>VOUCHER BLUEBOOK</span>
                 <h2>Chọn mã giảm giá</h2>
               </div>
-              <button onClick={() => setPickerOpen(false)} aria-label="Đóng">
+              <button onClick={closePicker} aria-label="Đóng">
                 <X />
               </button>
             </header>
-            <div className="voucher-picker-body">
-              <section>
-                <label>NHẬP MÃ</label>
-                <div className="voucher-entry">
+              <section className="voucher-picker-code">
+                <label htmlFor="checkout-voucher-code">NHẬP MÃ</label>
+                <form className="voucher-entry" onSubmit={event=>{event.preventDefault();void applyVoucher()}}>
                   <input
+                    id="checkout-voucher-code"
+                    ref={pickerInput}
+                    disabled={busy}
+                    aria-invalid={!!voucherError}
+                    aria-describedby={voucherError?'checkout-voucher-error':undefined}
                     value={voucherDraft}
-                    onChange={(event) =>
-                      setVoucherDraft(event.target.value.toUpperCase())
-                    }
+                    onChange={event=>dispatchVoucher({type:'edit',value:event.target.value.toUpperCase()})}
                     placeholder="Nhập mã khuyến mãi..."
                   />
                   <button
-                    disabled={busy || !voucherDraft.trim()}
-                    onClick={() => void applyVoucher()}
+                    type="submit"
+                    disabled={busy}
                   >
                     Áp dụng
                   </button>
-                </div>
+                </form>
+                {checkingCode&&<p className="voucher-entry-loading" role="status">Đang kiểm tra voucher…</p>}
+                {voucherError&&<p id="checkout-voucher-error" className="voucher-entry-error" role="alert">{voucherError}</p>}
                 {appliedCode && quote?.promotion && (
                   <div className="picker-save-action">
                     {savedVouchers.some((item) => item.code === appliedCode) ? (
@@ -640,71 +666,29 @@ export function CheckoutPage() {
                         Đã lưu
                       </span>
                     ) : (
-                      <button onClick={() => void saveAppliedVoucher()}>
-                        Lưu vào ví
+                      <button disabled={busy} onClick={() => void saveAppliedVoucher()}>
+                        Lưu {appliedCode} vào ví
                       </button>
                     )}
                   </div>
                 )}
+                {pickerActionError && <div className="form-error" role="alert">{pickerActionError}</div>}
               </section>
+            <div className="voucher-picker-body">
               <section>
                 <label>VOUCHER CỦA BẠN</label>
                 <div className="picker-voucher-list">
-                  {savedVouchers.length ? (
-                    savedVouchers.map((voucher) => (
-                      <VoucherCard
-                        key={voucher.id}
-                        variant="picker"
-                        benefit={voucherBenefit(voucher)}
-                        code={voucher.code}
-                        name={voucher.name}
-                        status={voucherStatus(voucher)}
-                        tone={voucher.status}
-                        selected={appliedCode === voucher.code}
-                        unavailable={voucher.status !== "active"}
-                        details={
-                          <>
-                            {voucherScope(voucher)}
-                            {voucher.minimumOrderAmount > 0 &&
-                              ` · Đơn từ ${money.format(voucher.minimumOrderAmount)}`}
-                            {voucher.maximumDiscount &&
-                              ` · Tối đa ${money.format(voucher.maximumDiscount)}`}
-                          </>
-                        }
-                        footer={`${voucher.status === "scheduled" ? "Bắt đầu" : "HSD"} ${new Date(voucher.status === "scheduled" ? voucher.startAt : voucher.endAt).toLocaleDateString("vi-VN")}`}
-                        action={
-                          <button
-                            disabled={
-                              busy ||
-                              voucher.status !== "active" ||
-                              appliedCode === voucher.code
-                            }
-                            onClick={() => void applySavedVoucher(voucher)}
-                          >
-                            {appliedCode === voucher.code ? (
-                              <>
-                                <Check />
-                                Đang áp dụng
-                              </>
-                            ) : (
-                              "Áp dụng"
-                            )}
-                          </button>
-                        }
-                      />
-                    ))
-                  ) : (
-                    <p className="picker-empty">Bạn chưa lưu voucher nào.</p>
-                  )}
+                  {candidateLoading?<p>Đang kiểm tra voucher…</p>:candidateError?<div className="form-error" role="alert">{candidateError}</div>:candidateKey!==candidateInput?<p>Đang kiểm tra voucher…</p>:!pickerCandidates.length?<p className="picker-empty">Chưa có voucher còn hiệu lực trong ví.</p>:[true,false].map(eligible=>{
+                    const group=pickerCandidates.filter(voucher=>voucher.eligible===eligible);return group.length>0&&<div key={String(eligible)}><h3 className="voucher-group-heading">{eligible?'Voucher khả dụng':'Voucher chưa đủ điều kiện'}</h3>{group.map(voucher=><div key={voucher.promotionId}><VoucherCard variant="picker" allowance={voucherAllowanceLabel(voucher)} benefit={voucherBenefit(voucher)} code={voucher.code} name={voucher.name} status={voucherStatus(voucher)} tone={voucher.status} selected={appliedCode===voucher.code} unavailable={!voucher.eligible} details={<>{voucherScope(voucher)}{voucher.minimumOrderAmount>0&&` · Đơn từ ${money.format(voucher.minimumOrderAmount)}`}{voucher.eligible&&<p>Đơn này tiết kiệm {money.format(voucher.estimatedSavings)}</p>}</>} footer={`HSD ${new Date(voucher.endAt).toLocaleDateString('vi-VN')}`} action={<button disabled={busy||!voucher.eligible||appliedCode===voucher.code} onClick={()=>void applySavedVoucher(voucher)}>{appliedCode===voucher.code?'Đang áp dụng':'Áp dụng'}</button>}/>{!voucher.eligible&&<p className="voucher-ineligible-reason">{voucher.reasonMessage}</p>}</div>)}</div>
+                  })}
                 </div>
               </section>
-              {error && <div className="form-error">{error}</div>}
             </div>
             <footer>
-              <button onClick={() => setPickerOpen(false)}>Hủy</button>
+              <button onClick={closePicker}>Hủy</button>
             </footer>
           </section>
-        </div>
+        </div>,document.body
       )}
     </main>
   );

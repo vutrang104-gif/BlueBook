@@ -1,0 +1,68 @@
+/* Color only: shared shell, gentle area tint, and shared surfaces.
+   Keep header styling, layout, typography metrics and artwork untouched. */
+.site-shell[data-area="catalog"],
+.site-shell[data-area="book-detail"],
+.site-shell[data-area="account"] {
+  --area-middle: #edf5fd;
+  --area-bottom: #eaf3fc;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, .72), transparent 65%),
+    radial-gradient(ellipse at 90% 0%, var(--page-haze), transparent 55%),
+    radial-gradient(ellipse at 6% 15%, var(--page-soft-haze), transparent 48%),
+    linear-gradient(180deg, var(--page-base) 0px, var(--page-base) 160px, var(--area-middle) 55%, var(--area-bottom) 100%);
+}
+.site-shell[data-area="book-detail"] { --area-middle: #eef4fb; --area-bottom: #e9f1fa; }
+.site-shell[data-area="account"] { --area-middle: #f5f9ff; --area-bottom: #f0f6ff; }
+
+.site-shell .catalog-page {
+  --cart-navy: var(--bluebook-ink);
+  --cart-slate: var(--bluebook-muted);
+  --cart-border: var(--surface-border);
+  --cart-surface: var(--surface-ice);
+  --customer-navy: var(--bluebook-ink);
+  --customer-muted: var(--bluebook-muted);
+}
+.site-shell .catalog-page .categories button:not(.active) { background: var(--page-ice); color: var(--bluebook-secondary); }
+.site-shell .catalog-page :is(.search, .toolbar select) { border-color: var(--control-border); background: var(--surface-ice); }
+
+.site-shell .book-detail-page {
+  --book-detail-navy: var(--bluebook-ink);
+  --book-detail-muted: #607594;
+  background: transparent;
+}
+.site-shell .book-detail-page .detail-category { background: var(--page-blue); color: var(--bluebook-secondary); }
+.site-shell .book-detail-page :is(.detail-purchase-card, .detail-description-card, .detail-quantity > div) { border-color: var(--surface-border); }
+.site-shell .book-detail-page :is(.detail-breadcrumb button, .detail-breadcrumb span, .detail-information dt, .book-reviews > header p, .review-empty, .review-eligibility, .review-summary-card small, .review-reader) { color: var(--bluebook-muted); }
+.site-shell .book-detail-page :is(.detail-author b, .detail-description-card button, .review-expand, .review-pagination button) { color: var(--bluebook-secondary); }
+.site-shell .book-detail-page :is(.review-summary-card, .review-list > article) { background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--surface-border-soft); }
+
+.site-shell .recommendations {
+  color: var(--bluebook-ink);
+  border-bottom-color: var(--surface-border-soft);
+  background:
+    radial-gradient(circle at 80% 35%, rgba(187, 207, 180, .22), transparent 42%),
+    linear-gradient(180deg, #f2f7fd 0px, #f2f7fd 160px, #eef4ef 55%, #eaf1e7 100%);
+}
+.site-shell .recommendation-heading h2,
+.site-shell .recommendation-card h3,
+.site-shell .recommendation-card strong { color: var(--bluebook-ink); }
+.site-shell .recommendation-heading p,
+.site-shell .recommendation-card p,
+.site-shell .recommendation-arrow { color: var(--bluebook-muted); }
+.site-shell .recommendation-heading .eyebrow,
+.site-shell .recommendation-card span { color: #8e7b68; }
+.site-shell .recommendation-badge { color: var(--bluebook-secondary); background: var(--surface-ice); border-color: var(--surface-border); }
+
+.site-shell .account-page {
+  --account-ink: var(--bluebook-ink);
+  --account-muted: var(--bluebook-muted);
+  --account-border: var(--surface-border);
+}
+.site-shell .site-page-content :is(.book-card, .recommendation-card, .detail-gallery, .detail-content, .detail-information, .book-reviews, .account-layout) {
+  background: var(--surface);
+  border-color: var(--surface-border);
+  box-shadow: var(--surface-shadow);
+}
+.site-shell .site-page-content .recommendation-card { background: var(--surface-ice); }
+.site-shell .site-page-content .rewards-card { border-color: var(--surface-border); box-shadow: var(--surface-shadow); }
+.site-shell .site-page-content :is(.book-card, .recommendation-card):hover { border-color: #bdd4ef; box-shadow: 0 12px 28px rgba(70, 120, 180, .12); }

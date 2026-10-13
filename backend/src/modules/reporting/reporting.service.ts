@@ -13,6 +13,7 @@ export class ReportingService{
         (SELECT COUNT(*)::int FROM books WHERE is_active) active_books,(SELECT COUNT(*)::int FROM orders WHERE status='pending') pending_orders,
         (SELECT COUNT(*)::int FROM orders WHERE status='approved') approved_orders,
         (SELECT COUNT(*)::int FROM books WHERE is_active AND stock<=low_stock_threshold) low_stock_books,
+        (SELECT COUNT(*)::int FROM withdrawal_requests WHERE status='pending') pending_withdrawals,
         (SELECT COALESCE(SUM(total),0)::float8 FROM orders WHERE status='completed') realized_revenue,
         (SELECT COALESCE(SUM(total),0)::float8 FROM orders WHERE status='approved') approved_value`),
       this.db.query(`WITH d AS(SELECT generate_series((NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-($1::int-1),(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,'1 day')::date AS date_key), completed AS (SELECT DISTINCT ON (order_id) order_id,created_at FROM order_status_history WHERE to_status='completed' ORDER BY order_id,created_at,id) SELECT d.date_key AS day,COALESCE(SUM(o.total),0)::float8 value FROM d LEFT JOIN completed c ON (c.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date=d.date_key LEFT JOIN orders o ON o.id=c.order_id AND o.status='completed' GROUP BY d.date_key ORDER BY d.date_key`,[safeDays]),

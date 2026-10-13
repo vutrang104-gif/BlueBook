@@ -14,3 +14,17 @@ qa-*.png
 backend/uploads/*
 !backend/uploads/.gitkeep
 *.rar
+.tmp/
+tmp/
+**/.env.*
+!**/.env.example
+/uploads/
+*.dump
+*.backup
+*.zip
+*.7z
+*.pem
+*.key
+*.p12
+*.pfx
+**/qa-*.txt

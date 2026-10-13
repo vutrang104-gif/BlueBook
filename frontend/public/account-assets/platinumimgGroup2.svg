@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="70.2123" height="43.913" viewBox="0 0 70.2123 43.913" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 2" filter="url(#filter0_f_0_21)">
+<g id="Star 1" filter="url(#filter1_f_0_21)">
+<path d="M30.9345 12.5635L32.0302 18.8817L42.8544 19.5213L32.0302 20.1609L30.9345 26.479L29.8388 20.1609L19.0146 19.5213L29.8388 18.8817L30.9345 12.5635Z" fill="url(#paint0_linear_0_21)"/>
+</g>
+<g id="Star 2" filter="url(#filter2_f_0_21)">
+<path d="M35.1061 3.51845L38.0098 20.2616L66.6939 21.9565L38.0098 23.6514L35.1061 40.3945L32.2025 23.6514L3.51845 21.9565L32.2025 20.2616L35.1061 3.51845Z" fill="white"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_21" x="0" y="0" width="70.2123" height="43.913" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.75922" result="effect1_foregroundBlur_0_21"/>
+</filter>
+<filter id="filter1_f_0_21" x="14.6165" y="8.16546" width="32.6359" height="22.7116" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2.19903" result="effect1_foregroundBlur_0_21"/>
+</filter>
+<filter id="filter2_f_0_21" x="3.07864" y="3.07864" width="64.055" height="37.7557" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="0.219903" result="effect1_foregroundBlur_0_21"/>
+</filter>
+<linearGradient id="paint0_linear_0_21" x1="30.9345" y1="12.5635" x2="30.9345" y2="26.479" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>

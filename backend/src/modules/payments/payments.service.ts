@@ -1,3 +1,4 @@
+import { settleOrderBluk } from '../rewards/bluk-checkout';
 import {
   BadRequestException,
   BadGatewayException,
@@ -59,6 +60,10 @@ export class PaymentsService
       method: "cod" | "payos";
     },
   ) {
+    if (order.total === 0) {
+      await client.query(`INSERT INTO payments(order_id,provider,method,amount,status,paid_at) VALUES($1,'manual',$2,0,'paid',NOW())`, [order.id, order.method]);
+      return;
+    }
     if (order.method === "cod") {
       await client.query(
         `INSERT INTO payments(order_id,provider,method,amount,status) VALUES($1,'manual','cod',$2,'unpaid')`,
@@ -79,11 +84,12 @@ export class PaymentsService
     try {
       await client.query("BEGIN");
       const result = await client.query(
-        `SELECT o.id,o.user_id,o.total::int,o.status,o.payment_method,o.payment_deadline_at,u.email,u.name FROM orders o JOIN users u ON u.id=o.user_id WHERE o.id=$1 AND o.user_id=$2 FOR UPDATE OF o`,
+        `SELECT o.id,o.user_id,o.cash_payable::int total,o.status,o.payment_method,o.payment_deadline_at,u.email,u.name FROM orders o JOIN users u ON u.id=o.user_id WHERE o.id=$1 AND o.user_id=$2 FOR UPDATE OF o`,
         [orderId, user.id],
       );
       const o = result.rows[0];
       if (!o) throw new NotFoundException("Không tìm thấy đơn hàng");
+      if (Number(o.total) <= 0) throw new BadRequestException("Đơn không còn tiền cần thanh toán");
       if (o.payment_method !== "payos" || o.status !== "pending")
         throw new BadRequestException("Đơn hàng không thể thanh toán lại");
       if (await this.hasPaid(client, orderId))
@@ -120,12 +126,12 @@ export class PaymentsService
     } finally {
       client.release();
     }
-    const returnUrl = this.orderUrl(
+    try {
+      const returnUrl = this.orderUrl(
         this.requiredUrl("PAYOS_RETURN_URL"),
         orderId,
       ),
       cancelUrl = this.orderUrl(this.requiredUrl("PAYOS_CANCEL_URL"), orderId);
-    try {
       const link = await this.provider.create({
         orderCode: Number(attempt.provider_order_code),
         amount: Number(attempt.amount),
@@ -151,6 +157,8 @@ export class PaymentsService
         `UPDATE payments SET status='failed',failed_at=NOW(),updated_at=NOW() WHERE id=$1 AND status='pending'`,
         [attempt.id],
       );
+      // Failed Bluk checkouts terminate, so released value cannot fund a retry or late payment.
+      await this.failBlukOrder(orderId);
       throw e;
     }
   }
@@ -212,6 +220,12 @@ export class PaymentsService
         await client.query("COMMIT");
         return { success: true, duplicate: true };
       }
+      if (data.code && data.code !== "00") {
+        await client.query("UPDATE payments SET status='failed',failed_at=NOW(),updated_at=NOW() WHERE id=$1 AND status='pending'", [p.id]);
+        await client.query("COMMIT");
+        await this.failBlukOrder(p.order_id);
+        return { success: true };
+      }
       await client.query(
         `UPDATE payments SET status='paid',paid_at=NOW(),provider_reference=$2,provider_payment_link_id=COALESCE(provider_payment_link_id,$3),updated_at=NOW() WHERE id=$1`,
         [
@@ -220,6 +234,8 @@ export class PaymentsService
           String(data.paymentLinkId || "") || null,
         ],
       );
+      if (!["cancelled", "rejected"].includes(p.order_status))
+        await settleOrderBluk(client, p.order_id, "spend");
       if (["cancelled", "rejected"].includes(p.order_status))
         await this.refunds.creditForOrder(
           client,
@@ -259,20 +275,22 @@ export class PaymentsService
     );
     for (const row of ids.rows) await this.expireOrderIfDue(Number(row.id));
   }
-  async expireOrderIfDue(orderId: number) {
+  private async failBlukOrder(orderId: number) {
+    await this.expireOrderIfDue(orderId, true);
+  }
+  async expireOrderIfDue(orderId: number, failedBlukPayment = false) {
     const client = await this.db.connect();
     try {
       await client.query("BEGIN");
       const result = await client.query(
-        `SELECT id,user_id,status,payment_deadline_at,inventory_reserved FROM orders WHERE id=$1 FOR UPDATE`,
+        `SELECT id,user_id,status,payment_deadline_at,inventory_reserved,bluk_used FROM orders WHERE id=$1 FOR UPDATE`,
         [orderId],
       );
       const o = result.rows[0];
       if (
         !o ||
         o.status !== "pending" ||
-        !o.payment_deadline_at ||
-        new Date(o.payment_deadline_at).getTime() > Date.now() ||
+        (failedBlukPayment ? !Number(o.bluk_used) : (!o.payment_deadline_at || new Date(o.payment_deadline_at).getTime() > Date.now())) ||
         (await this.hasPaid(client, orderId))
       ) {
         await client.query("COMMIT");
@@ -282,6 +300,8 @@ export class PaymentsService
         `UPDATE payments SET status='expired',updated_at=NOW() WHERE order_id=$1 AND status='pending'`,
         [orderId],
       );
+      const reason = failedBlukPayment ? 'Thanh toán không thành công. Bluk đã được giải phóng.' : 'Đơn hàng đã hết thời gian thanh toán.';
+      await settleOrderBluk(client, orderId, "return");
       if (o.inventory_reserved) {
         const items = (
           await client.query(
@@ -294,16 +314,16 @@ export class PaymentsService
           items,
           orderId,
           undefined,
-          "Hết thời gian thanh toán",
+          reason,
         );
       }
       await client.query(
-        `UPDATE orders SET status='cancelled',inventory_reserved=FALSE,cancelled_at=NOW(),cancel_reason='Đơn hàng đã hết thời gian thanh toán.',updated_at=NOW() WHERE id=$1`,
-        [orderId],
+        `UPDATE orders SET status='cancelled',inventory_reserved=FALSE,cancelled_at=NOW(),cancel_reason=$2,updated_at=NOW() WHERE id=$1`,
+        [orderId, reason],
       );
       await client.query(
-        `INSERT INTO order_status_history(order_id,from_status,to_status,reason) VALUES($1,'pending','cancelled','Đơn hàng đã hết thời gian thanh toán.')`,
-        [orderId],
+        `INSERT INTO order_status_history(order_id,from_status,to_status,reason) VALUES($1,'pending','cancelled',$2)`,
+        [orderId, reason],
       );
       await client.query("COMMIT");
     } catch (e) {

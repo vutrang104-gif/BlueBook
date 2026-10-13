@@ -1,3 +1,4 @@
+import { quoteBluk, reserveOrderBluk, settleOrderBluk } from '../rewards/bluk-checkout';
 import {
   BadRequestException,
   ConflictException,
@@ -75,12 +76,29 @@ export class OrdersService {
       dto.voucherCode,
       user.id,
     );
-    return this.toQuote(
-      pricing.result,
-      pricing.promotion,
-      books,
-      pricing.vipRule,
-    );
+    const bluk = await quoteBluk(this.db, user.id, pricing.result.finalTotal, dto.useBluk);
+    return { ...this.toQuote(pricing.result, pricing.promotion, books, pricing.vipRule), ...bluk, finalTotal: bluk.cashPayable };
+  }
+
+  async voucherCandidates(user:SessionUser,dto:QuoteOrderDto){
+    const quantities=this.normalizeItems(dto.items),books=await this.loadBooks(this.db,[...quantities.keys()].sort((a,b)=>a-b),false);
+    for(const book of books)if(quantities.get(book.id)!>book.stock)throw new BadRequestException(`Sách “${book.title}” chỉ còn ${book.stock} cuốn`);
+    const base=await this.price(this.db,books,quantities,undefined,user.id);
+    const saved=await this.db.query(`SELECT p.id AS "promotionId",p.code,p.name,p.description,p.discount_type AS "discountType",p.discount_value::float8 AS "discountValue",p.maximum_discount::float8 AS "maximumDiscount",p.minimum_order_amount::float8 AS "minimumOrderAmount",p.scope,p.start_at AS "startAt",p.end_at AS "endAt",p.is_active AS "isActive",p.usage_limit_per_user AS "perUserLimit",p.usage_limit_total AS "totalLimit",vt.name AS "requiredTierName",(SELECT COUNT(*)::int FROM promotion_usages pu WHERE pu.promotion_id=p.id AND pu.user_id=$1) AS "usedByUser",(SELECT COUNT(*)::int FROM promotion_usages pu WHERE pu.promotion_id=p.id) AS "usedTotal" FROM user_vouchers uv JOIN promotions p ON p.id=uv.promotion_id LEFT JOIN vip_tiers vt ON vt.id=p.minimum_vip_tier_id WHERE uv.user_id=$1 ORDER BY p.id`,[user.id]);
+    const candidates=[];
+    for(const row of saved.rows){
+      const remainingByUser=row.perUserLimit===null?null:Math.max(0,row.perUserLimit-row.usedByUser);
+      let eligible=true,reasonCode:string|null=null,reasonMessage:string|null=null,estimatedSavings=0;
+      try{const candidate=await this.price(this.db,books,quantities,row.code,user.id);estimatedSavings=base.result.finalTotal-candidate.result.finalTotal}
+      catch(error){if(!(error instanceof BadRequestException))throw error;eligible=false;const response=error.getResponse();reasonCode=typeof response==='object'?(response as {code?:string}).code||'PROMOTION_INVALID':'PROMOTION_INVALID';
+       const shortfall=Math.max(0,row.minimumOrderAmount-base.result.grossSubtotal);
+       const messages:Record<string,string>={PROMOTION_SCOPE_MISMATCH:'Voucher này không khả dụng đối với một số sản phẩm trong đơn hàng.',PROMOTION_MINIMUM_NOT_MET:`Đơn hàng cần thêm ${new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(shortfall)} để đủ điều kiện sử dụng voucher này.`,PROMOTION_VIP_TIER_REQUIRED:`Voucher yêu cầu hạng ${row.requiredTierName} trở lên.`,PROMOTION_USER_LIMIT_REACHED:`Bạn đã sử dụng hết ${row.usedByUser}/${row.perUserLimit} lượt của voucher này.`,PROMOTION_USAGE_LIMIT_REACHED:'Voucher đã hết lượt sử dụng.',PROMOTION_EXPIRED:'Voucher đã hết hạn.',PROMOTION_NOT_STARTED:'Voucher chưa đến thời gian sử dụng.',PROMOTION_INACTIVE:'Voucher hiện không hoạt động.'};
+       reasonMessage=messages[reasonCode]||'Voucher không khả dụng cho đơn hàng này.';
+      }
+      const status=!row.isActive?'disabled':Date.now()>=new Date(row.endAt).getTime()?'expired':row.totalLimit!==null&&row.usedTotal>=row.totalLimit?'exhausted':remainingByUser===0?'user_exhausted':Date.now()<new Date(row.startAt).getTime()?'scheduled':'active';
+      candidates.push({...row,status,eligible,reasonCode,reasonMessage,estimatedSavings,remainingByUser});
+    }
+    return candidates.sort((a,b)=>Number(b.eligible)-Number(a.eligible)||b.estimatedSavings-a.estimatedSavings||new Date(a.endAt).getTime()-new Date(b.endAt).getTime()||a.promotionId-b.promotionId);
   }
 
   async create(user: SessionUser, dto: CreateOrderDto) {
@@ -88,6 +106,7 @@ export class OrdersService {
       requestHash = this.checkoutHash(dto);
     try {
       await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(84202,$1)", [user.id]);
       const previous = await client.query(
         "SELECT id,idempotency_hash FROM orders WHERE user_id=$1 AND idempotency_key=$2",
         [user.id, dto.idempotencyKey],
@@ -146,6 +165,7 @@ export class OrdersService {
         ]
           .filter(Boolean)
           .join(", ");
+      const bluk = await quoteBluk(client, user.id, pricing.result.finalTotal, dto.useBluk, Boolean(dto.useBluk));
       const paymentDeadline =
         dto.paymentMethod === "payos"
           ? new Date(Date.now() + this.payments.reservationMinutes() * 60000)
@@ -231,10 +251,13 @@ export class OrdersService {
         order.rows[0].id,
         user.id,
       );
+      await reserveOrderBluk(client, Number(order.rows[0].id), user.id, bluk.blukUsed);
+      if (dto.paymentMethod === "cod" || bluk.cashPayable === 0)
+        await settleOrderBluk(client, Number(order.rows[0].id), "spend");
       await this.payments.createInitial(client, {
         id: Number(order.rows[0].id),
         userId: user.id,
-        total: pricing.result.finalTotal,
+        total: bluk.cashPayable,
         method: dto.paymentMethod,
       });
       await this.appendHistory(
@@ -246,7 +269,7 @@ export class OrdersService {
         user.id,
       );
       await client.query("COMMIT");
-      if (dto.paymentMethod === "payos") {
+      if (dto.paymentMethod === "payos" && bluk.cashPayable > 0) {
         const payment = await this.payments.startPayOS(
           user,
           Number(order.rows[0].id),
@@ -291,6 +314,7 @@ export class OrdersService {
       note: dto.note?.trim() || "",
       voucherCode: this.normalizeCode(dto.voucherCode) || null,
       paymentMethod: dto.paymentMethod,
+      ...(dto.useBluk ? { useBluk: true } : {}),
       items,
     };
     return createHash("sha256")
@@ -311,7 +335,7 @@ export class OrdersService {
   }
   private async loadBooks(db: Pool | PoolClient, ids: number[], lock: boolean) {
     const result = await db.query(
-      `SELECT b.id,b.title,b.price::text price,b.stock,c.id category_id,c.name category_name FROM books b JOIN categories c ON c.id=b.category_id WHERE b.id=ANY($1::int[]) AND b.is_active=TRUE AND c.is_active=TRUE ORDER BY b.id${lock ? " FOR SHARE OF b,c" : ""}`,
+      `SELECT b.id,b.title,b.price::text price,b.stock,c.id category_id,c.name category_name FROM books b JOIN categories c ON c.id=b.category_id WHERE b.id=ANY($1::int[]) AND b.is_active=TRUE AND c.is_active=TRUE AND b.release_status<>'cancelled' AND (b.release_status<>'scheduled' OR b.release_at<=NOW()) ORDER BY b.id${lock ? " FOR SHARE OF b,c" : ""}`,
       [ids],
     );
     if (result.rowCount !== ids.length)
@@ -326,11 +350,12 @@ export class OrdersService {
     userId: number,
   ) {
     const code = this.normalizeCode(voucherCode);
-    if (code) await this.vip.assertPromotionEligibility(db, userId, code);
+
     const [promotion, vipRule] = await Promise.all([
       code ? this.loadPromotion(db, code, userId) : undefined,
       this.vip.pricingRule(db, userId),
     ]);
+    if(code)await this.vip.assertPromotionEligibility(db,userId,code);
     const lines: PricingInputLine[] = books.map((book) => ({
       bookId: book.id,
       categoryId: book.category_id,
@@ -344,6 +369,7 @@ export class OrdersService {
         vipRule,
       };
     } catch (error) {
+      if ((error as Error).message === 'PROMOTION_SCOPE_MISMATCH') throw new BadRequestException({code:'PROMOTION_SCOPE_MISMATCH',message:'Voucher này không khả dụng đối với một số sản phẩm trong đơn hàng.'});
       if ((error as Error).message === "PROMOTION_MINIMUM_NOT_MET")
         throw new BadRequestException({
           code: "PROMOTION_MINIMUM_NOT_MET",
@@ -625,7 +651,7 @@ export class OrdersService {
     try {
       await client.query("BEGIN");
       const result = await client.query(
-        `SELECT id,user_id,status,inventory_reserved,payment_method FROM orders WHERE id=$1${ownerId ? " AND user_id=$2" : ""} FOR UPDATE`,
+        `SELECT id,user_id,status,inventory_reserved,payment_method,bluk_status FROM orders WHERE id=$1${ownerId ? " AND user_id=$2" : ""} FOR UPDATE`,
         ownerId ? [id, ownerId] : [id],
       );
       const order = result.rows[0];
@@ -643,6 +669,8 @@ export class OrdersService {
           "Đơn đã duyệt chỉ có thể gửi yêu cầu hủy",
         );
       if (status === "approved") {
+        if (order.bluk_status === 'reserved')
+          throw new BadRequestException('Cần hoàn tất thanh toán trước khi duyệt đơn dùng Bluk.');
         if (order.status !== "pending")
           throw new BadRequestException("Chỉ có thể duyệt đơn đang chờ");
       } else if (status === "rejected") {
@@ -736,6 +764,7 @@ export class OrdersService {
         [id],
       );
     }
+    await settleOrderBluk(client, id, "return");
     await this.payments.cancelActive(client, id, reason);
     await this.refunds.creditForOrder(client, id, order.user_id, reason);
   }
@@ -793,7 +822,7 @@ export class OrdersService {
     suffix = "ORDER BY o.created_at DESC",
   ) {
     const result = await this.db.query(
-      `SELECT o.id,o.user_id,o.customer_name,o.phone,o.address,o.note,o.gross_subtotal::float8 gross_subtotal,o.promotion_discount_amount::float8 promotion_discount,o.vip_discount_amount::float8 vip_discount,o.total_discount::float8 total_discount,o.total::float8 total,CASE WHEN o.vip_tier_code_snapshot IS NULL THEN NULL ELSE json_build_object('tierCode',o.vip_tier_code_snapshot,'tierName',o.vip_tier_name_snapshot,'tierLevel',o.vip_tier_level_snapshot,'discountPercent',o.vip_discount_percent_snapshot::float8,'discountAmount',o.vip_discount_amount::float8) END vip,o.status,o.payment_method,o.payment_deadline_at,o.created_at,o.updated_at,o.shipping_recipient_name,o.shipping_phone,o.shipping_address_line,o.shipping_ward,o.shipping_district,o.shipping_province,o.shipping_note,o.cancelled_at,o.cancel_reason,u.email,u.name user_name,(SELECT json_build_object('id',p.id,'provider',p.provider,'method',p.method,'amount',p.amount::int,'status',p.status,'paidAt',p.paid_at,'expiresAt',p.expires_at) FROM payments p WHERE p.order_id=o.id ORDER BY (p.status='paid') DESC,p.created_at DESC,p.id DESC LIMIT 1) payment,(SELECT row_to_json(cr) FROM (SELECT r.id,r.reason,r.status,r.review_note,r.created_at,r.reviewed_at FROM order_cancellation_requests r WHERE r.order_id=o.id ORDER BY r.created_at DESC LIMIT 1) cr) cancellation_request,(SELECT row_to_json(rr) FROM (SELECT r.id,r.amount::int,r.reason,r.status,r.created_at FROM refunds r WHERE r.order_id=o.id) rr) refund,COALESCE(json_agg(json_build_object('bookId',oi.book_id,'title',oi.title,'price',oi.price::float8,'quantity',oi.quantity,'grossLineTotal',oi.gross_line_total::float8,'promotionDiscountAmount',oi.promotion_discount_amount::float8,'vipDiscountAmount',oi.vip_discount_amount::float8,'discountAmount',oi.discount_amount::float8,'netLineTotal',oi.net_line_total::float8,'imageUrl',COALESCE((SELECT bi.url FROM book_images bi WHERE bi.book_id=oi.book_id ORDER BY bi.sort_order,bi.id LIMIT 1),b.image_url),'review',(SELECT json_build_object('id',r.id,'rating',r.rating,'comment',r.comment,'createdAt',r.created_at,'updatedAt',r.updated_at) FROM reviews r WHERE r.user_id=o.user_id AND r.book_id=oi.book_id)) ORDER BY oi.id) FILTER(WHERE oi.id IS NOT NULL),'[]') items,CASE WHEN op.id IS NULL THEN NULL ELSE json_build_object('code',op.code_snapshot,'name',op.name_snapshot,'discountType',op.discount_type_snapshot,'discountValue',op.discount_value_snapshot::float8,'maximumDiscount',op.maximum_discount_snapshot::float8,'minimumOrderAmount',op.minimum_order_amount_snapshot::float8,'scope',op.scope_snapshot,'eligibleAmount',op.eligible_amount::float8,'discountAmount',op.discount_amount::float8,'evaluatedAt',op.evaluated_at) END promotion FROM orders o JOIN users u ON u.id=o.user_id LEFT JOIN order_items oi ON oi.order_id=o.id LEFT JOIN books b ON b.id=oi.book_id LEFT JOIN order_promotions op ON op.order_id=o.id ${where} GROUP BY o.id,u.email,u.name,op.id ${suffix}`,
+      `SELECT o.id,o.user_id,o.customer_name,o.phone,o.address,o.note,o.gross_subtotal::float8 gross_subtotal,o.promotion_discount_amount::float8 promotion_discount,o.vip_discount_amount::float8 vip_discount,o.total_discount::float8 total_discount,o.total::float8 total,o.total::float8 amount_before_bluk,o.bluk_used::float8 bluk_used,o.bluk_status,o.cash_payable::float8 cash_payable,COALESCE((SELECT p.amount::float8 FROM payments p WHERE p.order_id=o.id AND p.status='paid'),0) cash_paid,CASE WHEN o.vip_tier_code_snapshot IS NULL THEN NULL ELSE json_build_object('tierCode',o.vip_tier_code_snapshot,'tierName',o.vip_tier_name_snapshot,'tierLevel',o.vip_tier_level_snapshot,'discountPercent',o.vip_discount_percent_snapshot::float8,'discountAmount',o.vip_discount_amount::float8) END vip,o.status,o.payment_method,o.payment_deadline_at,o.created_at,o.updated_at,o.shipping_recipient_name,o.shipping_phone,o.shipping_address_line,o.shipping_ward,o.shipping_district,o.shipping_province,o.shipping_note,o.cancelled_at,o.cancel_reason,u.email,u.name user_name,(SELECT json_build_object('id',p.id,'provider',p.provider,'method',p.method,'amount',p.amount::int,'status',p.status,'paidAt',p.paid_at,'expiresAt',p.expires_at) FROM payments p WHERE p.order_id=o.id ORDER BY (p.status='paid') DESC,p.created_at DESC,p.id DESC LIMIT 1) payment,(SELECT row_to_json(cr) FROM (SELECT r.id,r.reason,r.status,r.review_note,r.created_at,r.reviewed_at FROM order_cancellation_requests r WHERE r.order_id=o.id ORDER BY r.created_at DESC LIMIT 1) cr) cancellation_request,(SELECT row_to_json(rr) FROM (SELECT r.id,r.amount::int,r.reason,r.status,r.created_at FROM refunds r WHERE r.order_id=o.id) rr) refund,COALESCE(json_agg(json_build_object('bookId',oi.book_id,'title',oi.title,'price',oi.price::float8,'quantity',oi.quantity,'grossLineTotal',oi.gross_line_total::float8,'promotionDiscountAmount',oi.promotion_discount_amount::float8,'vipDiscountAmount',oi.vip_discount_amount::float8,'discountAmount',oi.discount_amount::float8,'netLineTotal',oi.net_line_total::float8,'imageUrl',COALESCE((SELECT bi.url FROM book_images bi WHERE bi.book_id=oi.book_id ORDER BY bi.sort_order,bi.id LIMIT 1),b.image_url),'review',(SELECT json_build_object('id',r.id,'rating',r.rating,'comment',r.comment,'createdAt',r.created_at,'updatedAt',r.updated_at,'editCount',r.edit_count,'canEdit',r.edit_count=0,'editedAt',r.edited_at) FROM reviews r WHERE r.user_id=o.user_id AND r.book_id=oi.book_id)) ORDER BY oi.id) FILTER(WHERE oi.id IS NOT NULL),'[]') items,CASE WHEN op.id IS NULL THEN NULL ELSE json_build_object('code',op.code_snapshot,'name',op.name_snapshot,'discountType',op.discount_type_snapshot,'discountValue',op.discount_value_snapshot::float8,'maximumDiscount',op.maximum_discount_snapshot::float8,'minimumOrderAmount',op.minimum_order_amount_snapshot::float8,'scope',op.scope_snapshot,'eligibleAmount',op.eligible_amount::float8,'discountAmount',op.discount_amount::float8,'evaluatedAt',op.evaluated_at) END promotion FROM orders o JOIN users u ON u.id=o.user_id LEFT JOIN order_items oi ON oi.order_id=o.id LEFT JOIN books b ON b.id=oi.book_id LEFT JOIN order_promotions op ON op.order_id=o.id ${where} GROUP BY o.id,u.email,u.name,op.id ${suffix}`,
       params,
     );
     return result.rows;

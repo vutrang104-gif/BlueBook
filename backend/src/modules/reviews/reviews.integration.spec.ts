@@ -38,7 +38,8 @@ test('Review / Rating V1 database and service rules', async t => {
     await t.test('non-owner cannot update',async()=>assert.rejects(()=>service.update(own1.id,{rating:2},u2)));
     await t.test('average updates after edit',async()=>{const page=await service.listBook(ids.book!);assert.equal(page.average,3.5)});
     await t.test('non-owner cannot delete',async()=>assert.rejects(()=>service.remove(own1.id,u2)));
-    await t.test('owner can delete',async()=>assert.deepEqual(await service.remove(own1.id,u1),{success:true}));
+    await t.test('owner cannot delete',async()=>assert.rejects(()=>service.remove(own1.id,u1),(error:any)=>error.getResponse().code==='REVIEW_DELETE_NOT_ALLOWED'));
+    await service.adminRemove(own1.id);
     await t.test('average and count update after delete',async()=>{const page=await service.listBook(ids.book!);assert.equal(page.count,1);assert.equal(page.average,4)});
     const own2=(await service.state(ids.book!,u2)).review!;
     await t.test('admin can delete',async()=>assert.deepEqual(await service.adminRemove(own2.id),{success:true}));

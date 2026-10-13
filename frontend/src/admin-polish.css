@@ -172,6 +172,10 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 
 .bo-stat-card,.bo-kpis>article:not(.bo-stat-card){min-height:110px;border-color:var(--admin-border);border-radius:14px;box-shadow:var(--admin-shadow)}
 .bo-stat-card{padding:18px}.bo-stat-icon{width:38px;height:38px;border-radius:10px}.bo-stat-card span,.bo-kpis>article:not(.bo-stat-card) span{color:var(--admin-text-secondary);font-size:11.5px}.bo-stat-card strong,.bo-kpis>article:not(.bo-stat-card) strong{margin-top:6px;color:var(--admin-text);font-size:28px}.bo-stat-card small{color:var(--admin-text-muted)}
+/* Scope primary Dashboard values independently of other admin statistics. */
+.bo-dashboard-kpis .bo-stat-card>div:last-child{flex:1;min-width:0}
+/* Preserve the original value slot; tighter tracking keeps currency inside the column. */
+.bo-dashboard-kpis .bo-stat-card strong{font-size:24px;line-height:28px;text-align:center;letter-spacing:-1.25px;white-space:nowrap;min-height:calc(28px * 1.15)}
 .bo-chart-wrap{border-color:#e8edf2;border-radius:11px;background:#fbfcfe}.bo-chart-grid{stroke:rgba(102,112,133,.12)}
 
 .bo-table-panel{border-radius:14px}.bo-table-wrap{border-radius:14px 14px 0 0}.bo-table-wrap thead{background:#f8fafc}.bo-table-wrap th{height:45px;padding-inline:16px;border-color:var(--admin-border);color:#667085;font-size:11px;font-weight:650;letter-spacing:.1px;text-transform:none}.bo-table-wrap td{height:61px;padding:10px 16px;border-color:#edf0f3;color:#273548}.bo-table-wrap tbody tr:hover{background:#fafcff}
@@ -342,3 +346,41 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 .bo-withdrawal-list{display:grid;gap:14px}.bo-withdrawal-card{overflow:hidden;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface);box-shadow:var(--admin-shadow)}.bo-withdrawal-card>header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;border-bottom:1px solid var(--admin-border)}.bo-withdrawal-card h2{margin:3px 0 0;font-size:18px}.bo-withdrawal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.bo-withdrawal-grid>div{display:grid;min-width:0;gap:5px;padding:17px 20px;border-right:1px solid var(--admin-border);border-bottom:1px solid var(--admin-border)}.bo-withdrawal-grid>div:nth-child(3n){border-right:0}.bo-withdrawal-grid span{color:var(--admin-text-muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.bo-withdrawal-grid b,.bo-withdrawal-grid strong{min-width:0;overflow-wrap:anywhere;color:var(--admin-text)}.bo-withdrawal-grid small{color:var(--admin-text-muted);overflow-wrap:anywhere}.bo-withdrawal-bank>div{display:flex;align-items:center;gap:10px}.bo-bank-fallback{display:grid;width:34px;height:26px;place-items:center;border-radius:6px;background:var(--admin-surface-subtle);color:var(--admin-text-muted)}.bo-bank-fallback svg{width:16px}.bo-account-number b{font:700 16px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}.bo-withdrawal-card>footer{display:flex;justify-content:flex-end;gap:9px;padding:14px 20px}.bo-withdrawal-card .bank-logo{flex:0 0 auto}.bo-shell[data-admin-theme="dark"] .bo-withdrawal-card{border-color:var(--admin-border);background:var(--admin-surface);box-shadow:none}.bo-shell[data-admin-theme="dark"] .bank-logo{background:#f7fafc}
 @media(max-width:900px){.bo-withdrawal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bo-withdrawal-grid>div:nth-child(3n){border-right:1px solid var(--admin-border)}.bo-withdrawal-grid>div:nth-child(2n){border-right:0}}
 @media(max-width:560px){.bo-withdrawal-card>header,.bo-withdrawal-card>footer{padding:14px}.bo-withdrawal-grid{grid-template-columns:1fr}.bo-withdrawal-grid>div,.bo-withdrawal-grid>div:nth-child(3n){padding:14px;border-right:0}.bo-withdrawal-card>footer{display:grid;grid-template-columns:1fr 1fr}.bo-withdrawal-card>footer button{width:100%}}
+
+.bo-moderation-toolbar {display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px; padding:12px; border:1px solid var(--admin-border); border-radius:10px; background:var(--admin-surface)}
+.bo-moderation-toolbar .bo-search {display:flex; flex:1 1 250px; align-items:center; gap:8px; min-width:0; min-height:40px; padding:0 10px; border:1px solid var(--admin-border); border-radius:8px; background:var(--admin-surface-subtle)}
+.bo-search svg {flex:none; width:16px; color:var(--admin-text-muted)}
+.bo-moderation-toolbar input {min-width:0; width:100%; border:0; outline:none; background:transparent; color:var(--admin-text); font-size:12px}
+.bo-moderation-toolbar select {height:40px; padding:0 10px; border:1px solid var(--admin-border); border-radius:8px; color:var(--admin-text); background:var(--admin-surface-subtle); font:inherit; font-size:12px}
+.bo-moderation-toolbar .bo-search:focus-within,.bo-book-filter:focus-within {outline:2px solid var(--admin-info); outline-offset:1px}
+.bo-book-filter {flex:1 1 240px; min-width:0; flex-wrap:nowrap; min-height:40px}
+.bo-book-filter .bo-author-search {min-width:0}
+.bo-book-filter input {text-overflow:ellipsis}
+.bo-book-filter .bo-author-options > button.is-active {background:var(--admin-surface-subtle)}
+.bo-shell .bo-filter-clear {width:22px; min-height:22px; padding:0; border:0; flex:none; background:transparent}
+.bo-table .bo-icon-button {display:inline-grid; place-items:center; width:32px; min-height:32px; padding:0}
+.bo-table .bo-icon-button svg {width:16px; height:16px}
+.bo-withdrawal-tabs {display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+.bo-shell .bo-withdrawal-tabs button {padding:8px 12px; border:1px solid var(--admin-border); color:var(--admin-text-secondary); background:var(--admin-surface)}
+.bo-shell .bo-withdrawal-tabs button.active {border-color:var(--admin-info); background:var(--admin-navy-soft); color:var(--admin-text)}
+.bo-withdrawal-toolbar .bo-search {flex:1 1 300px}
+.bo-withdrawal-table tr[tabindex] {cursor:pointer}
+.bo-withdrawal-table tr[tabindex]:focus-visible {outline:2px solid var(--admin-info); outline-offset:-2px}
+.bo-nowrap {white-space:nowrap}
+.bo-withdrawal-detail {grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:14px; border:1px solid var(--admin-border); border-radius:8px; overflow:hidden}
+.bo-withdrawal-detail > div {padding:12px; font-size:12px; border-right:0}
+.bo-withdrawal-detail span {font-size:10px}
+.bo-withdrawal-detail .bank-logo {flex:none}
+.bo-withdrawal-confirm {margin-top:16px}
+.bo-shell .bo-date-filter {min-height:40px; gap:7px; padding:0 12px; border:1px solid var(--admin-border); color:var(--admin-text); background:var(--admin-surface-subtle); white-space:nowrap}
+.bo-stat-card.is-actionable {cursor:pointer; text-decoration:none; transition:border-color .16s,box-shadow .16s}
+.bo-stat-card.is-actionable:hover {border-color:var(--admin-info); box-shadow:0 3px 12px #0001}
+.bo-stat-card.is-actionable:focus-visible {outline:2px solid var(--admin-info); outline-offset:3px}
+.bo-work-queue {margin-bottom:20px}
+.bo-work-item {display:flex; align-items:center; gap:12px; min-height:44px; padding:10px 4px; border-bottom:1px solid var(--admin-border); color:var(--admin-text-secondary); font-size:13px}
+.bo-work-item:last-child {border-bottom:0}
+.bo-work-item strong {min-width:30px; color:var(--admin-text); font-size:17px; text-align:center}
+.bo-work-item span {flex:1}
+.bo-work-item:hover {color:var(--admin-info); background:var(--admin-surface-subtle)}
+.bo-work-item:focus-visible {outline:2px solid var(--admin-info); outline-offset:2px; border-radius:4px}
+@media(max-width:720px){.bo-moderation-toolbar > * {flex-basis:100%; width:100%}.bo-withdrawal-detail {grid-template-columns:1fr}.bo-withdrawal-detail > div:nth-child(3n) {border-right:0}}

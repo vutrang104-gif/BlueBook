@@ -1,41 +1,51 @@
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowDown, ArrowRight, MoveDown } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
 import { Observer } from 'gsap/Observer';
 import { AliceBook, PromoRotor } from './PromoRotor';
 import { ALICE_CAMPAIGN, PROMO_CAMPAIGNS } from './campaigns';
+import type { PublicCampaign } from '../../types/campaign';
+import { ProductLaunchActions } from './ProductLaunchActions';
 
 gsap.registerPlugin(Observer);
 
 const scrollTo = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
 
-export function CinematicHome() {
+export function CinematicHome({ campaign, placementStatus }: { campaign: PublicCampaign | null; placementStatus: 'loading' | 'active' | 'none' | 'error' }) {
+  const alice = Boolean(campaign);
   const root = useRef<HTMLElement>(null);
+  const introRevealed = useRef(false);
   const navigateToState = useRef<(state: number) => void>(() => undefined);
 
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.dataset.cinematicState = '0';
+    element.dataset.cinematicActive = 'false';
     const context = gsap.context(() => {
       if (reduced) {
         gsap.set(['.cinematic-scene', '.story-copy', '.story-book-shell'], { clearProps: 'all' });
         gsap.set('.scene-one h1 .hero-mask', { overflow: 'visible' });
+        navigateToState.current = state => scrollTo(alice ? ['.scene-one', '.scene-two', '.scene-three'][state] : '#books');
         return;
       }
 
-      gsap.from('.hero-reveal', {
-        yPercent: 105,
-        duration: .68,
-        stagger: .055,
-        ease: 'power3.out',
-        onComplete: () => {
-          gsap.set('.scene-one h1 .hero-mask', { overflow: 'visible' });
-          gsap.set('.scene-one h1 .hero-reveal', { clearProps: 'transform' });
-        },
-      });
-      gsap.from('.brand-book-object', { scale: .76, z: -280, rotateX: 11, rotateY: -22, opacity: 0, duration: .82, ease: 'power3.out' });
-      gsap.from('.brand-book-page', { rotateY: 0, duration: .7, stagger: .045, delay: .12, ease: 'power2.out' });
+      if (!introRevealed.current) {
+        introRevealed.current = true;
+        gsap.from('.hero-reveal', {
+          yPercent: 105,
+          duration: .68,
+          stagger: .055,
+          ease: 'power3.out',
+          onComplete: () => {
+            gsap.set('.scene-one h1 .hero-mask', { overflow: 'visible' });
+            gsap.set('.scene-one h1 .hero-reveal', { clearProps: 'transform' });
+          },
+        });
+        gsap.from('.brand-book-object', { scale: .76, z: -280, rotateX: 11, rotateY: -22, opacity: 0, duration: .82, ease: 'power3.out' });
+        gsap.from('.brand-book-page', { rotateY: 0, duration: .7, stagger: .045, delay: .12, ease: 'power2.out' });
+      }
       const compactStage = window.matchMedia('(max-width: 600px)').matches;
       const idleTween = gsap.timeline({ repeat: -1, yoyo: true, delay: 1.05, defaults: { ease: 'sine.inOut' } })
         .to('.brand-book-wrap', { y: -8, rotationZ: .18, duration: 4.6 }, 0)
@@ -46,9 +56,18 @@ export function CinematicHome() {
         .to('.page-one', { rotateY: -34, duration: 4.4 }, 0);
 
       const siteHeader = document.querySelector('.site-header');
-      const featuredNavButton = siteHeader?.querySelectorAll<HTMLButtonElement>('nav button')[1];
+      // Native snap/focus restoration can settle a few pixels into the hero after an async placement fetch.
+      // Treat the area covered by the existing header as the opening, without changing its geometry or animation timing.
+      const openingTolerance = Math.max(2, (siteHeader?.querySelector('.header-inner')?.getBoundingClientRect().bottom ?? 0) + 2);
+      const atOpening = () => window.scrollY <= element.offsetTop + openingTolerance;
+      const featuredNavButton = siteHeader?.querySelector<HTMLAnchorElement>('nav a[href="/#featured-stage"]');
       const status = element.querySelector<HTMLElement>('.cinematic-sr-status');
       siteHeader?.classList.remove('header-on-paper');
+      if (!alice) {
+        // The opening is a standalone hero: native scrolling, no Alice timelines or input interception.
+        navigateToState.current = () => scrollTo('#books');
+        return;
+      }
 
       const introToFeatured = gsap.timeline({ paused: true })
         .to('.scene-one-copy', { y: -68, opacity: 0, duration: .2, ease: 'power3.in' }, 0)
@@ -91,7 +110,7 @@ export function CinematicHome() {
       let currentStateIndex = 0;
       let targetStateIndex = 0;
       let isAnimating = false;
-      let cinematicInputEnabled = window.scrollY <= element.offsetTop + 2;
+      let cinematicInputEnabled = atOpening();
       let gestureReady = true;
       let gestureStopped = true;
       let gestureDelta = 0;
@@ -225,7 +244,7 @@ export function CinematicHome() {
 
       navigateToState.current = state => {
         if (state < 0 || state >= stateNames.length) return;
-        if (window.scrollY > element.offsetTop + 2) {
+        if (!atOpening()) {
           setImmediateState(state);
           returnPrepared = false;
           window.scrollTo({ top: element.offsetTop, behavior: 'smooth' });
@@ -250,7 +269,7 @@ export function CinematicHome() {
       const onFeaturedNavClick = () => navigateToState.current(1);
 
       const onScroll = () => {
-        const atCinematicTop = window.scrollY <= element.offsetTop + 2;
+        const atCinematicTop = atOpening();
         if (atCinematicTop && !cinematicInputEnabled && !isAnimating) {
           if (returnPrepared) setImmediateState(stateNames.length - 1);
           returnPrepared = false;
@@ -267,7 +286,7 @@ export function CinematicHome() {
         }
       };
 
-      setImmediateState(window.scrollY <= element.offsetTop + 2 ? 0 : stateNames.length - 1);
+      setImmediateState(atOpening() ? 0 : stateNames.length - 1);
       element.dataset.cinematicActive = String(cinematicInputEnabled);
       if (!cinematicInputEnabled) observer.disable();
       window.addEventListener('keydown', onKeyDown);
@@ -286,15 +305,16 @@ export function CinematicHome() {
 
     }, element);
     return () => {
+      navigateToState.current = () => undefined;
       document.querySelector('.site-header')?.classList.remove('header-on-paper');
       context.revert();
     };
-  }, []);
+  }, [alice, campaign?.id]);
 
-  return <section className="cinematic-home" ref={root} aria-label="Chiến dịch giới thiệu sách của BlueBook">
+  return <section className="cinematic-home" ref={root} data-campaign-mode={alice ? 'alice' : 'baseline'} data-placement-status={placementStatus} aria-label="Chiến dịch giới thiệu sách của BlueBook">
     <span className="featured-scroll-anchor" id="featured-stage" aria-hidden="true"/>
     <div className="cinematic-stage">
-      <AliceBook className="alice-shared-book"/>
+      {alice && <AliceBook className="alice-shared-book"/>}
       <section className="cinematic-scene scene-one" aria-label="Giới thiệu BlueBook">
         <div className="scene-one-grain"/>
         <div className="scene-one-copy">
@@ -303,7 +323,7 @@ export function CinematicHome() {
           <div className="hero-mask"><p className="hero-reveal">Khám phá những cuốn sách đáng đọc, tìm cảm hứng mới và để BlueBook dẫn bạn đến câu chuyện tiếp theo.</p></div>
           <div className="hero-actions hero-reveal">
             <button className="cinematic-primary" onClick={() => scrollTo('#books')}>Khám phá tủ sách <ArrowRight/></button>
-            <button className="cinematic-secondary" onClick={() => navigateToState.current(1)}>Xem chiến dịch mới <ArrowDown/></button>
+            {alice && <button className="cinematic-secondary" onClick={() => navigateToState.current(1)}>Xem chiến dịch mới <ArrowDown/></button>}
           </div>
         </div>
         <div className="brand-book-wrap" aria-hidden="true">
@@ -312,7 +332,7 @@ export function CinematicHome() {
           <div className="brand-book-object">
             <span className="brand-book-back"/>
             <span className="brand-book-page page-three"/><span className="brand-book-page page-two"/><span className="brand-book-page page-one"/>
-            <span className="brand-book-front"><span className="brand-book-monogram">B</span><i>BLUE</i><b>BOOK</b><small>Stories live here</small><em>BB / 26</em></span>
+            <span className="brand-book-front"><img className="brand-book-cover" src="/home-assets/bluebook-horizons-cover.svg" alt="" width="300" height="430"/></span>
             <span className="brand-book-spine">BLUEBOOK</span>
             <span className="brand-book-ribbon"/>
           </div>
@@ -320,7 +340,7 @@ export function CinematicHome() {
         <div className="hero-index"><span>01</span><i/><small>CUỘN ĐỂ KHÁM PHÁ</small></div>
       </section>
 
-      <section className="cinematic-scene scene-two" aria-label="BlueBook giới thiệu Alice's Adventures in Wonderland">
+      {alice && <><section className="cinematic-scene scene-two" aria-label="BlueBook giới thiệu Alice's Adventures in Wonderland">
         <div className="promo-atmosphere" aria-hidden="true"><span className="promo-arch"/><span className="promo-linework"/></div>
         <div className="promo-heading"><span>BLUEBOOK PRESENTS</span><small>A CURATED PROMOTIONAL INSTALLATION</small></div>
         <PromoRotor campaigns={PROMO_CAMPAIGNS}/>
@@ -344,12 +364,12 @@ export function CinematicHome() {
             <p className="alice-world-author">Lewis Carroll</p>
             <p className="alice-world-description">Theo Alice qua một cánh cửa rất nhỏ để bước vào thế giới nơi logic đổi chiều, thời gian dừng lại và trí tò mò dẫn đường.</p>
             <div className="alice-world-rule"><span>1865</span><i/><small>THE CURIOUS EDITION</small></div>
-            <div className="story-actions"><button className="cinematic-primary" onClick={() => scrollTo('#books')}>Đến tủ sách <ArrowRight/></button><button className="cinematic-text-button" onClick={() => navigateToState.current(1)}>Trở lại trưng bày <MoveDown/></button></div>
+            {campaign && <ProductLaunchActions campaign={campaign}/>}
           </div>
         </div>
-      </section>
+      </section></>}
       <div className="cinematic-progress" aria-hidden="true"><span/></div>
-      <span className="cinematic-sr-status" aria-live="polite">Chương 1 trên 3: Giới thiệu BlueBook</span>
+      <span className="cinematic-sr-status" aria-live="polite">Chương 1 trên {alice ? 3 : 1}: Giới thiệu BlueBook</span>
     </div>
   </section>;
 }

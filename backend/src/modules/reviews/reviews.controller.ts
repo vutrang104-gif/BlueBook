@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query,
 import { AuthGuard, AdminGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { SessionUser } from '../auth/auth.types';
-import { ReviewPageDto, SaveReviewDto } from './dto/review.dto';
+import { AdminReviewPageDto, ReviewPageDto, ReviewVisibilityDto, SaveReviewDto } from './dto/review.dto';
 import { ReviewsService } from './reviews.service';
 
 @Controller('reviews')
@@ -18,6 +18,7 @@ export class ReviewsController {
 @Controller('admin/reviews') @UseGuards(AdminGuard)
 export class AdminReviewsController {
   constructor(private readonly reviews:ReviewsService) {}
-  @Get() list(@Query() query:ReviewPageDto){return this.reviews.adminList(query.page,query.limit)}
+  @Get() list(@Query() query:AdminReviewPageDto){return this.reviews.adminList(query.page,query.limit,query)}
+  @Patch(':id/visibility') visibility(@Param('id',ParseIntPipe) id:number,@Body() dto:ReviewVisibilityDto){return this.reviews.adminSetVisibility(id,dto.isHidden)}
   @Delete(':id') remove(@Param('id',ParseIntPipe) id:number){return this.reviews.adminRemove(id)}
 }

@@ -1,3 +1,7 @@
+import { campaignsMigration } from './campaigns.migration';
+import { blukCheckoutMigration } from './bluk-checkout.migration';
+import { notificationsMigration } from './notifications.migration';
+import { rewardsMigration } from './rewards.migration';
 export type Migration = { id: string; sql: string };
 
 export const migrations: Migration[] = [{
@@ -432,4 +436,18 @@ export const migrations: Migration[] = [{
     CREATE UNIQUE INDEX idx_ledger_withdrawal_event ON refund_wallet_transactions(withdrawal_id,type) WHERE withdrawal_id IS NOT NULL;
     CREATE INDEX idx_ledger_user ON refund_wallet_transactions(user_id,created_at DESC,id DESC);
   `,
-}];
+} ,{
+ id:'013_review_one_edit',
+ sql:`ALTER TABLE reviews ADD COLUMN edit_count INTEGER NOT NULL DEFAULT 0;
+ ALTER TABLE reviews ADD CONSTRAINT reviews_edit_count_check CHECK(edit_count BETWEEN 0 AND 1);
+ ALTER TABLE reviews ADD COLUMN edited_at TIMESTAMPTZ;`
+},
+{
+ id:'014_review_visibility',
+ sql:`ALTER TABLE reviews ADD COLUMN is_hidden BOOLEAN NOT NULL DEFAULT FALSE;`
+},
+rewardsMigration,
+blukCheckoutMigration,
+notificationsMigration,
+campaignsMigration
+];

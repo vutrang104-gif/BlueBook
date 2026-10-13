@@ -1,3 +1,4 @@
+import { useToast } from '../../components/Toast';
 import { ArrowLeft, MapPin, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -12,12 +13,14 @@ import {
 import type { Order } from "../../types/app";
 
 export function OrderDetailPage() {
+  const toast=useToast();
   const { id } = useParams(),
     orderId = Number(id),
     [order, setOrder] = useState<Order | null>(null),
     [action, setAction] = useState<string | null>(null),
     [reason, setReason] = useState(""),
     [error, setError] = useState("");
+  const [formError,setFormError]=useState(''),[busy,setBusy]=useState(false);
   const load = () =>
     adminApi
       .order(orderId)
@@ -28,16 +31,18 @@ export function OrderDetailPage() {
     else setError("Mã đơn không hợp lệ");
   }, [orderId]);
   const submit = async () => {
-    if (!action) return;
+    if (!action || busy) return;
+    setBusy(true);setFormError('');
     try {
       await adminApi.updateOrder(orderId, action, reason);
       setAction(null);
       setReason("");
-      load();
+      toast.success('Đã cập nhật đơn hàng.');load();
     } catch (cause) {
-      setError((cause as Error).message);
-    }
+      setFormError((cause as Error).message);
+    } finally {setBusy(false)}
   };
+  const reviewCancellation=async(approve:boolean)=>{if(!order?.cancellation_request||busy)return;const note=approve?'':prompt('Phản hồi cho khách hàng');if(note===null)return;setBusy(true);try{await adminApi.reviewCancellation(order.cancellation_request.id,approve,note);toast.success('Đã xử lý yêu cầu hủy.');await load()}catch(cause){toast.error((cause as Error).message)}finally{setBusy(false)}};
   if (!order)
     return <>{error ? <ErrorState message={error} /> : <Loading />}</>;
   const address =
@@ -184,9 +189,11 @@ export function OrderDetailPage() {
             </div>
           )}
           <div className="bo-order-total">
-            <span>Thành tiền</span>
-            <strong>{money.format(order.total)}</strong>
+            <span>Tiền cần thanh toán</span>
+            <strong>{money.format(order.cash_payable ?? order.total)}</strong>
           </div>
+          {!!order.bluk_used && <div className="bo-order-total"><span>Bluk đã dùng</span><strong>-{money.format(order.bluk_used)}</strong></div>}
+          <div className="bo-order-total"><span>Tiền đã thanh toán</span><strong>{money.format(order.cash_paid ?? 0)}</strong></div>
           <p className="bo-muted">
             Hạng khi đặt hàng:{" "}
             {order.vip
@@ -196,7 +203,7 @@ export function OrderDetailPage() {
         <div className="bo-order-section-divider" />
         <div className="bo-panel-head"><div><span>THANH TOÁN</span><h2>{order.payment?.status === 'paid' ? 'Đã thanh toán' : order.payment ? 'Chưa thanh toán' : 'Legacy / Không có dữ liệu'}</h2></div></div>
         <dl><div><dt>Phương thức</dt><dd>{order.payment_method === 'payos' ? 'payOS / VietQR' : order.payment_method === 'cod' ? 'COD' : 'Không xác định'}</dd></div><div><dt>Số tiền</dt><dd>{order.payment ? money.format(order.payment.amount) : '—'}</dd></div><div><dt>Thời điểm trả</dt><dd>{order.payment?.paidAt ? new Date(order.payment.paidAt).toLocaleString('vi-VN') : '—'}</dd></div><div><dt>Hoàn tiền</dt><dd>{order.refund ? `${money.format(order.refund.amount)} · ${order.refund.status}` : 'Không'}</dd></div></dl>
-        {order.cancellation_request&&<div className="bo-panel"><b>Yêu cầu hủy: {order.cancellation_request.status}</b><p>{order.cancellation_request.reason}</p>{order.cancellation_request.status==='pending'&&<div className="bo-order-actions"><button className="bo-primary" onClick={async()=>{await adminApi.reviewCancellation(order.cancellation_request!.id,true);load()}}>Chấp nhận</button><button className="bo-danger-outline" onClick={async()=>{await adminApi.reviewCancellation(order.cancellation_request!.id,false,prompt('Phản hồi cho khách hàng')||'');load()}}>Từ chối</button></div>}</div>}
+        {order.cancellation_request&&<div className="bo-panel"><b>Yêu cầu hủy: {order.cancellation_request.status}</b><p>{order.cancellation_request.reason}</p>{order.cancellation_request.status==='pending'&&<div className="bo-order-actions"><button className="bo-primary" disabled={busy} onClick={()=>void reviewCancellation(true)}>Chấp nhận</button><button className="bo-danger-outline" disabled={busy} onClick={()=>void reviewCancellation(false)}>Từ chối</button></div>}</div>}
         <div className="bo-order-section-divider" />
         <div className="bo-panel-head bo-order-history-head">
             <div>
@@ -239,19 +246,19 @@ export function OrderDetailPage() {
                   <>
                     <button
                       className="bo-primary"
-                      onClick={() => setAction("approved")}
+                      onClick={() => (setFormError(''),setAction("approved"))}
                     >
                       Xác nhận
                     </button>
                     <button
                       className="bo-danger-outline"
-                      onClick={() => setAction("rejected")}
+                      onClick={() => (setFormError(''),setAction("rejected"))}
                     >
                       Từ chối
                     </button>
                     <button
                       className="bo-danger-ghost"
-                      onClick={() => setAction("cancelled")}
+                      onClick={() => (setFormError(''),setAction("cancelled"))}
                     >
                       Hủy đơn
                     </button>
@@ -261,13 +268,13 @@ export function OrderDetailPage() {
                   <>
                     <button
                       className="bo-primary"
-                      onClick={() => setAction("completed")}
+                      onClick={() => (setFormError(''),setAction("completed"))}
                     >
                       Hoàn tất
                     </button>
                     <button
                       className="bo-danger-outline"
-                      onClick={() => setAction("cancelled")}
+                      onClick={() => (setFormError(''),setAction("cancelled"))}
                     >
                       Hủy đơn
                     </button>
@@ -279,29 +286,29 @@ export function OrderDetailPage() {
         </section>
       </div>
       {action && (
-        <Modal
+        <Modal busy={busy}
           title={`${statusLabel[action]} đơn #${String(order.id).padStart(4, "0")}?`}
-          onClose={() => setAction(null)}
+          onClose={() => {if(!busy){setAction(null);setFormError('')}}}
         >
           {["rejected", "cancelled"].includes(action) && (
             <label className="bo-field">
               Lý do
               <textarea
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={(e) => {setReason(e.target.value);setFormError('')}}
                 placeholder="Nhập lý do xử lý"
               />
             </label>
           )}
-          <div className="bo-modal-actions">
-            <button onClick={() => setAction(null)}>Quay lại</button>
+          {formError&&<div className="bo-form-error" role="alert">{formError}</div>}<div className="bo-modal-actions">
+            <button disabled={busy} onClick={() => (setFormError(''),setAction(null))}>Quay lại</button>
             <button
               className={
                 ["rejected", "cancelled"].includes(action)
                   ? "bo-warn-button"
                   : "bo-primary"
               }
-              onClick={submit}
+              disabled={busy} onClick={submit}
             >
               Xác nhận
             </button>

@@ -1,3 +1,4 @@
+import { bookAvailabilitySelect } from './book-availability';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { DB_POOL } from '../../database/database.module';
@@ -12,7 +13,7 @@ const authorSelect = `
 const bookSelect = `SELECT b.id,b.title,${authorSelect},b.description,b.price::float8 AS price,b.stock,b.low_stock_threshold,
   COALESCE((SELECT bi.url FROM book_images bi WHERE bi.book_id=b.id ORDER BY bi.sort_order,bi.id LIMIT 1),b.image_url) AS image_url,
   COALESCE((SELECT json_agg(bi.url ORDER BY bi.sort_order,bi.id) FROM book_images bi WHERE bi.book_id=b.id),'[]'::json) AS images,
-  c.name AS category,c.slug AS category_slug,b.is_active,b.created_at
+  c.name AS category,c.slug AS category_slug,b.created_at,${bookAvailabilitySelect}
   FROM books b LEFT JOIN categories c ON c.id=b.category_id`;
 
 @Injectable()
@@ -67,7 +68,7 @@ export class BooksService {
         WHERE o.status='completed' AND oi.book_id IS NOT NULL GROUP BY oi.book_id
       ), ratings AS (
         SELECT book_id,AVG(rating)::float8 average_rating,COUNT(*)::int review_count
-        FROM reviews GROUP BY book_id
+        FROM reviews WHERE NOT is_hidden GROUP BY book_id
       ), candidates AS (
         SELECT b.id,
           (CASE WHEN EXISTS(SELECT 1 FROM book_authors ba JOIN reference_authors ra ON ra.author_id=ba.author_id WHERE ba.book_id=b.id) THEN 2 ELSE 0 END
@@ -78,7 +79,7 @@ export class BooksService {
       SELECT b.id,b.title,${authorSelect},b.description,b.price::float8 price,b.stock,b.low_stock_threshold,
         COALESCE((SELECT bi.url FROM book_images bi WHERE bi.book_id=b.id ORDER BY bi.sort_order,bi.id LIMIT 1),b.image_url) image_url,
         COALESCE((SELECT json_agg(bi.url ORDER BY bi.sort_order,bi.id) FROM book_images bi WHERE bi.book_id=b.id),'[]'::json) images,
-        c.name category,c.slug category_slug,b.is_active,b.created_at,x.relevance_score,
+        c.name category,c.slug category_slug,b.created_at,${bookAvailabilitySelect},x.relevance_score,
         COALESCE(s.completed_sales_count,0) completed_sales_count,COALESCE(rt.average_rating,0) average_rating,COALESCE(rt.review_count,0) review_count
       FROM candidates x JOIN books b ON b.id=x.id JOIN categories c ON c.id=b.category_id
       LEFT JOIN sales s ON s.book_id=b.id LEFT JOIN ratings rt ON rt.book_id=b.id

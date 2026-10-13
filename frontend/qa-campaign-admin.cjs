@@ -1,0 +1,248 @@
+// Browser QA against the real API in a disposable local PostgreSQL schema.
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const {randomBytes}=require('node:crypto');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs');
+const path=require('node:path');
+const {Pool}=require('../backend/node_modules/pg');
+const dotenv=require('../backend/node_modules/dotenv');
+const base=process.env.BLUEBOOK_QA_URL||'http://127.0.0.1:5173',apiBase='http://127.0.0.1:3004';
+const out=path.join(__dirname,'../.tmp/campaign-phase2c-admin');
+const env=dotenv.parse(fs.readFileSync(path.join(__dirname,'../backend/.env')));
+const dbUrl=new URL(process.env.TEST_DATABASE_URL||env.DATABASE_URL);
+assert(['localhost','127.0.0.1','::1'].includes(dbUrl.hostname),'QA requires a local database');
+const schema=`bb_campaign_ui_${randomBytes(8).toString('hex')}`;
+const owner=new Pool({connectionString:dbUrl.toString()});
+dbUrl.searchParams.set('options',`-c search_path=${schema}`);
+const db=new Pool({connectionString:dbUrl.toString()});
+let server,browser,lastPage,log='';const checks=[];
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const local=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value)).replace(' ','T');
+(async()=>{
+  fs.mkdirSync(out,{recursive:true});await owner.query(`CREATE SCHEMA ${schema}`);
+  server=spawn(process.execPath,['dist/main.js'],{cwd:path.join(__dirname,'../backend'),windowsHide:true,
+    env:{...process.env,...env,NODE_ENV:'test',DATABASE_URL:dbUrl.toString(),PORT:'3004',SESSION_SECRET:randomBytes(32).toString('hex'),PAYOS_CLIENT_ID:'',PAYOS_API_KEY:'',PAYOS_CHECKSUM_KEY:''},stdio:['ignore','pipe','pipe']});
+  server.stdout.on('data',data=>{log+=data;});server.stderr.on('data',data=>{log+=data;});
+  for(let i=0;i<100;i++){
+    if(server.exitCode!==null)throw new Error('QA API stopped: '+log.slice(-3000));
+    try{if((await fetch(`${apiBase}/api/health`)).ok)break;}catch{}
+    if(i===99)throw new Error('QA API startup timeout');await sleep(300);
+  }
+  browser=await chromium.launch({headless:true,executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'});
+  const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'America/Los_Angeles'});
+  const writes=[],requests=[],errors=[];let createError=false,listError=false,listDelay=false,incompatibleCatalog=false;
+  await context.route('**/api/**',async route=>{
+    const url=new URL(route.request().url()),method=route.request().method();requests.push({path:url.pathname,query:url.search,method});
+    if(method==='POST'||method==='PATCH')writes.push({path:url.pathname,body:route.request().postDataJSON()});
+    if(url.pathname==='/api/admin/campaign-creatives'&&incompatibleCatalog) {
+      const response=await route.fetch({url:`${apiBase}${url.pathname}${url.search}`});
+      return route.fulfill({status:200,json:(await response.json()).map(item=>({...item,compatible:false,compatibilityStatus:'INCOMPATIBLE',incompatibilityReason:'Creative không tương thích với sản phẩm đã chọn.'}))});
+    }
+    if(url.pathname==='/api/admin/campaigns'&&method==='POST'&&createError){createError=false;return route.fulfill({status:503,json:{message:'Không thể lưu chiến dịch. Vui lòng thử lại.'}});}
+    if(url.pathname==='/api/admin/campaigns'&&method==='GET'&&listError){listError=false;return route.fulfill({status:503,json:{message:'Không thể tải danh sách chiến dịch.'}});}
+    if(url.pathname==='/api/admin/campaigns'&&method==='GET'&&listDelay){listDelay=false;await sleep(800);}
+    const response=await route.fetch({url:`${apiBase}${url.pathname}${url.search}`});await route.fulfill({response});
+  });
+  const api=async(url,method='GET',data)=>{
+    const response=await context.request.fetch(`${apiBase}/api${url}`,{method,data});
+    assert(response.ok(),`${method} ${url}: ${response.status()} ${await response.text()}`);return response.json();
+  };
+  await api('/auth/register','POST',{name:'Campaign QA Admin',email:`campaign-${randomBytes(6).toString('hex')}@qa.local`,password:`Qa!${randomBytes(12).toString('hex')}`});
+  const user=await api('/auth/me');await db.query("UPDATE users SET role='admin' WHERE id=$1",[user.id]);
+  const rows=(await db.query('SELECT id,title FROM books ORDER BY id LIMIT 2')).rows;
+  assert.equal(rows.length,2);const [future,sale]=rows;
+  await db.query("UPDATE books SET release_status='scheduled',release_at=NOW()+INTERVAL '10 days',stock=20 WHERE id=$1",[future.id]);
+  const customer=(await db.query("INSERT INTO users(name,email,role) VALUES('Lifecycle QA Customer','lifecycle@qa.local','customer') RETURNING id")).rows[0];
+  await db.query('INSERT INTO product_release_reminders(user_id,book_id) VALUES($1,$2)',[customer.id,future.id]);
+  await db.query("INSERT INTO notifications(user_id,category,type,title,message,target_url,event_key) VALUES($1,'PRODUCT','QA','Lifecycle QA','Unchanged notification',$2,'lifecycle-qa')",[customer.id,`/books/${future.id}`]);
+  const page=lastPage=await context.newPage();page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(60000);page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(`${base}/admin/campaigns`);
+  await page.getByRole('heading',{name:'Quản lý chiến dịch',exact:true}).waitFor();
+  await page.getByText('Chưa có chiến dịch nào.',{exact:false}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'Quản lý chiến dịch',exact:true}).count(),1);
+  await page.screenshot({path:path.join(out,'desktop-empty.png')});checks.push('Sidebar + empty state use existing Admin shell');
+  const openCreate=async()=>{
+    await page.getByRole('button',{name:'Tạo chiến dịch',exact:true}).click();
+    const chooser=page.getByRole('dialog',{name:'Bạn muốn tạo loại chiến dịch nào?'});await chooser.waitFor();
+    assert(await chooser.getByRole('button',{name:/Mini game/}).isDisabled());
+    await chooser.getByRole('button',{name:/Ra mắt sản phẩm/}).click();
+    return page.getByRole('dialog',{name:'Tạo chiến dịch ra mắt sản phẩm'});
+  };
+  const form=await openCreate();await form.waitFor();
+  await form.getByText('Creative chuyên biệt cho ấn bản Alice tương ứng.',{exact:false}).waitFor();
+  assert.equal(await form.locator('input[name=creativeKey]').count(),0);
+  assert(await form.getByLabel('Creative *').isDisabled());
+  await form.locator('form').evaluate(element=>element.requestSubmit());
+  await form.getByRole('alert').getByText('Vui lòng nhập tên chiến dịch.').waitFor();
+  await form.getByLabel('Tên chiến dịch *',{exact:true}).fill('Alice Launch Test');
+  await form.getByLabel('Mã chiến dịch *',{exact:true}).fill('ALICE_LAUNCH_TEST');
+  await form.locator('form').evaluate(element=>element.requestSubmit());
+  await form.getByRole('alert').getByText('Vui lòng chọn sách.').waitFor();
+  incompatibleCatalog=true;
+  await form.locator('.bo-campaign-book-options button').filter({hasText:sale.title}).click();
+  await form.locator('.bo-campaign-note').filter({hasText:'Creative không tương thích với sản phẩm đã chọn.'}).waitFor();
+  assert(await form.getByRole('option',{name:/Alice Cinematic/}).evaluate(option=>option.disabled));
+  assert(await form.getByRole('button',{name:'Lưu bản nháp',exact:true}).isDisabled());
+  await form.getByText('Cuốn sách này hiện đã mở bán.',{exact:true}).waitFor();
+  assert(await form.getByRole('checkbox').isDisabled());
+  incompatibleCatalog=false;
+  await form.locator('.bo-campaign-book-options button').filter({hasText:future.title}).click();
+  await form.getByLabel('Creative *').selectOption('ALICE_CINEMATIC');
+  assert(requests.some(item=>item.path==='/api/admin/campaign-creatives'&&item.query.includes(`bookId=${future.id}`)));
+  await form.getByText('Chưa xác minh tương thích tự động.',{exact:false}).waitFor();
+  checks.push('Creative options load from authenticated API with type/placement/book filters; incompatible option disabled with reason; identity pending shown explicitly');
+  await form.locator('.bo-toggle').click();assert(await form.getByRole('checkbox').isChecked());
+  const start=local(Date.now()+86400000),end=local(Date.now()+2*86400000);
+  await form.getByLabel('Thời gian bắt đầu *').fill(start);
+  await form.getByLabel('Thời gian kết thúc *').fill(start);
+  await form.getByRole('button',{name:'Lưu bản nháp',exact:true}).click();
+  await form.getByRole('alert').getByText('Thời gian kết thúc phải sau thời gian bắt đầu.').waitFor();
+  await form.getByLabel('Thời gian kết thúc *').fill(end);
+  assert.equal(await form.locator('textarea').count(),0);assert.equal(await form.locator('input[type=datetime-local]').count(),2);
+  await page.screenshot({path:path.join(out,'desktop-create.png')});
+  createError=true;await form.getByRole('button',{name:'Lưu bản nháp',exact:true}).click();
+  await form.getByRole('alert').getByText('Không thể lưu chiến dịch. Vui lòng thử lại.').waitFor();
+  await form.getByRole('button',{name:'Lưu bản nháp',exact:true}).click();
+  await page.waitForURL(/\/admin\/campaigns\/\d+$/);const first=Number(page.url().split('/').pop());
+  await page.locator('.bo-status').getByText('Bản nháp',{exact:true}).waitFor();
+  await page.getByText('Alice Cinematic',{exact:true}).waitFor();
+  const createBody=writes.filter(write=>write.path==='/api/admin/campaigns').at(-1).body;
+  assert.equal(createBody.startAt,new Date(`${start}:00+07:00`).toISOString());assert.equal(createBody.bookId,future.id);
+  assert.equal(createBody.reminderEnabled,true);assert.equal(createBody.creativeKey,'ALICE_CINEMATIC');
+  assert.equal('releaseAt' in createBody,false);assert.equal('displayConfig' in createBody,false);
+  checks.push('Create draft: required/range/API errors; real Book picker; on-sale/reminder states; Vietnam time in US browser');
+  await page.getByRole('button',{name:'Sửa chiến dịch',exact:true}).click();
+  const edit=page.getByRole('dialog',{name:'Chỉnh sửa chiến dịch'});
+  assert(await edit.getByLabel('Mã chiến dịch *',{exact:true}).isEnabled());
+  await edit.getByLabel('Tên chiến dịch *',{exact:true}).fill('Alice Launch Test — cập nhật');
+  await edit.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await edit.waitFor({state:'hidden'});
+  const publish=async()=>{
+    await page.getByRole('button',{name:'Xuất bản / Lên lịch',exact:true}).click();
+    const modal=page.getByRole('dialog',{name:'Xuất bản chiến dịch?'});await modal.waitFor();
+    await modal.getByRole('button',{name:'Xuất bản / Lên lịch',exact:true}).evaluate(button=>{button.click();button.click();});
+    return modal;
+  };
+  const publishCount=writes.filter(write=>write.path.endsWith('/publish')).length;
+  await (await publish()).waitFor({state:'hidden'});
+  await page.locator('.bo-status').getByText('Sắp diễn ra',{exact:true}).waitFor();
+  assert.equal(writes.filter(write=>write.path.endsWith('/publish')).length,publishCount+1);
+  await page.goto(`${base}/admin/campaigns`);await page.locator('.bo-campaign-table tbody tr').waitFor();
+  await page.locator('.bo-campaign-table tbody tr').getByRole('button',{name:'Hủy chiến dịch',exact:true}).click();
+  const rowCancel=page.getByRole('dialog',{name:'Hủy chiến dịch?'});await rowCancel.waitFor();
+  await rowCancel.getByRole('button',{name:'Giữ chiến dịch',exact:true}).click();
+  await page.goto(`${base}/admin/campaigns/${first}`);await page.getByRole('button',{name:'Sửa chiến dịch',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Sửa chiến dịch',exact:true}).click();
+  assert(await edit.getByLabel('Mã chiến dịch *',{exact:true}).isDisabled());
+  const activeStart=local(Date.now()-3600000),activeEnd=local(Date.now()+3600000);
+  await edit.getByLabel('Thời gian bắt đầu *').fill(activeStart);
+  await edit.getByLabel('Thời gian kết thúc *').fill(activeEnd);
+  await edit.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await edit.waitFor({state:'hidden'});
+  await page.locator('.bo-status').getByText('Đang diễn ra',{exact:true}).waitFor();
+  await page.screenshot({path:path.join(out,'desktop-detail-active.png')});
+  await page.getByRole('button',{name:'Sửa chiến dịch',exact:true}).click();
+  assert(await edit.getByLabel('Thời gian bắt đầu *').isDisabled());
+  assert(await edit.getByLabel('Creative *').isDisabled());assert.equal(await edit.getByLabel('Tìm sách cho chiến dịch').count(),0);
+  await page.screenshot({path:path.join(out,'desktop-edit-active.png')});
+  await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(out,'mobile-edit-active.png')});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.setViewportSize({width:1440,height:1000});
+  await edit.getByLabel('Tên chiến dịch *',{exact:true}).fill('Alice Launch Test Active');
+  await edit.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await edit.waitFor({state:'hidden'});
+  const activePatch=writes.filter(write=>write.path===`/api/admin/campaigns/${first}`).at(-1).body;
+  assert.deepEqual(Object.keys(activePatch),['name']);checks.push('Draft/scheduled edit and publish; duplicate submit prevented; ACTIVE cannot change Book/start/creative');
+
+  await page.goto(`${base}/admin/campaigns`);await page.locator('.bo-campaign-table tbody tr').waitFor();
+  const secondForm=await openCreate();await secondForm.waitFor();
+  await secondForm.getByLabel('Tên chiến dịch *',{exact:true}).fill('Overlap Launch');await secondForm.getByLabel('Mã chiến dịch *',{exact:true}).fill('OVERLAP_LAUNCH');
+  await secondForm.getByLabel('Thời gian bắt đầu *').fill(activeStart);await secondForm.getByLabel('Thời gian kết thúc *').fill(activeEnd);
+  await secondForm.locator('.bo-campaign-book-options button').filter({hasText:sale.title}).click();
+  await secondForm.getByLabel('Creative *').selectOption('ALICE_CINEMATIC');
+  await secondForm.getByRole('button',{name:'Lưu bản nháp',exact:true}).click();await page.waitForURL(/\/admin\/campaigns\/\d+$/);
+  const second=Number(page.url().split('/').pop());await page.getByRole('button',{name:'Xuất bản / Lên lịch',exact:true}).waitFor();
+  const overlapModal=await publish();await overlapModal.getByRole('alert').getByText(/Khoảng thời gian này đã có/).waitFor();
+  await page.screenshot({path:path.join(out,'desktop-overlap.png')});await overlapModal.getByRole('button',{name:'Quay lại',exact:true}).click();
+  assert.equal((await api(`/admin/campaigns/${second}`)).effectiveStatus,'DRAFT');checks.push('Overlap publish stays DRAFT and shows readable conflict in confirmation');
+
+  await page.goto(`${base}/admin/campaigns`);await page.locator('.bo-campaign-table tbody tr').first().waitFor();
+  const status=page.getByLabel('Trạng thái chiến dịch'),type=page.getByLabel('Loại chiến dịch');
+  await status.selectOption('ACTIVE');await page.locator('.bo-campaign-table tbody tr').getByText('Alice Launch Test Active',{exact:true}).waitFor();
+  assert.equal(await page.locator('.bo-campaign-table tbody tr').count(),1);assert(requests.some(request=>request.query.includes('effectiveStatus=ACTIVE')));
+  await status.selectOption('DRAFT');await page.locator('.bo-campaign-table tbody tr').getByText('Overlap Launch',{exact:true}).waitFor();
+  await type.selectOption('MINIGAME');await page.getByText('Không tìm thấy chiến dịch phù hợp.',{exact:true}).waitFor();
+  await type.selectOption('');await status.selectOption('');await page.locator('.bo-campaign-table tbody tr').first().waitFor();
+  await page.screenshot({path:path.join(out,'desktop-list.png')});
+  await page.getByRole('button',{name:'Bật giao diện tối',exact:true}).click();await page.screenshot({path:path.join(out,'desktop-dark.png')});
+  await page.getByRole('button',{name:'Bật giao diện sáng',exact:true}).click();
+  await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(out,'mobile-list.png')});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.setViewportSize({width:768,height:1024});await page.screenshot({path:path.join(out,'tablet-list.png')});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.setViewportSize({width:1440,height:1000});checks.push('Server status/type filters; real titles without per-row requests; desktop/light/dark/tablet/mobile fit');
+  listError=true;await page.reload();await page.getByText('Không thể tải danh sách chiến dịch.',{exact:true}).waitFor();
+  listDelay=true;await page.getByRole('button',{name:'Thử lại',exact:true}).click();await page.getByText('Đang tải dữ liệu',{exact:true}).waitFor();
+  await page.locator('.bo-campaign-table tbody tr').first().waitFor();checks.push('List error/retry/loading use Admin patterns');
+
+  await page.goto(`${base}/admin/campaigns/${first}`);
+  await page.getByRole('button',{name:'Kết thúc sớm',exact:true}).waitFor();
+  assert.equal((await api('/campaigns/placements/HOME_CINEMATIC')).id,first);
+  const snapshot=async()=>({books:(await db.query('SELECT * FROM books ORDER BY id')).rows,
+    reminders:(await db.query('SELECT * FROM product_release_reminders ORDER BY user_id,book_id')).rows,
+    notifications:(await db.query('SELECT * FROM notifications ORDER BY id')).rows});
+  const beforeEnd=await snapshot();
+  assert.ok(beforeEnd.reminders.length);assert.ok(beforeEnd.notifications.length);
+  await page.screenshot({path:path.join(out,'desktop-before-end.png')});
+  await page.getByRole('button',{name:'Kết thúc sớm',exact:true}).click();
+  const endModal=page.getByRole('dialog',{name:'Kết thúc chiến dịch sớm?'});
+  await endModal.getByText(/Nội dung quảng bá sẽ ngừng xuất hiện ngay/).waitFor();
+  await page.screenshot({path:path.join(out,'desktop-confirm-end.png')});
+  await endModal.getByRole('button',{name:'Giữ chiến dịch',exact:true}).click();
+  assert.equal((await api(`/admin/campaigns/${first}`)).effectiveStatus,'ACTIVE');
+  await page.getByRole('button',{name:'Kết thúc sớm',exact:true}).click();
+  await endModal.getByRole('button',{name:'Kết thúc chiến dịch',exact:true}).evaluate(button=>{button.click();button.click();});
+  await endModal.waitFor({state:'hidden'});
+  await page.locator('.bo-status').getByText('Đã kết thúc',{exact:true}).waitFor();
+  await page.screenshot({path:path.join(out,'desktop-after-end.png')});
+  assert.equal(await api('/campaigns/placements/HOME_CINEMATIC'),null);
+  assert.deepEqual(await snapshot(),beforeEnd);
+  assert.equal(writes.filter(write=>write.path===`/api/admin/campaigns/${first}/end`).length,1);
+  assert.equal(writes.filter(write=>write.path===`/api/admin/campaigns/${first}/cancel`).length,0);
+  await page.goto(`${base}/admin/campaigns`);
+  await page.locator('.bo-campaign-table tbody tr').filter({hasText:'Alice Launch Test Active'}).getByText('Đã kết thúc',{exact:true}).waitFor();
+  await page.goto(`${base}/admin/campaigns/${first}`);
+  await page.getByRole('button',{name:'Lưu trữ',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Sửa chiến dịch',exact:true}).count(),0);
+  await page.getByRole('button',{name:'Lưu trữ',exact:true}).click();
+  const archive=page.getByRole('dialog',{name:'Lưu trữ chiến dịch?'});await archive.getByRole('button',{name:'Lưu trữ',exact:true}).click();await archive.waitFor({state:'hidden'});
+  await page.locator('.bo-status').getByText('Đã lưu trữ',{exact:true}).waitFor();await page.screenshot({path:path.join(out,'desktop-archived.png')});
+  assert.equal(await page.getByRole('button',{name:'Sửa chiến dịch',exact:true}).count(),0);checks.push('End early uses dedicated API, updates detail/list immediately, preserves Book/reminders/notifications; archive becomes read-only');
+  await page.goto(`${base}/admin/campaigns/${second}`);await page.getByRole('button',{name:'Xuất bản / Lên lịch',exact:true}).waitFor();
+  await (await publish()).waitFor({state:'hidden'});await page.locator('.bo-status').getByText('Đang diễn ra',{exact:true}).waitFor();
+  assert.equal((await api('/campaigns/placements/HOME_CINEMATIC')).id,second);
+  await page.getByRole('button',{name:'Hủy chiến dịch',exact:true}).click();
+  const cancel=page.getByRole('dialog',{name:'Hủy chiến dịch?'});await cancel.getByText(/các lời nhắc đã đăng ký không bị thay đổi/).waitFor();
+  await cancel.getByRole('button',{name:'Hủy chiến dịch',exact:true}).click();await cancel.waitFor({state:'hidden'});
+  await page.locator('.bo-status').getByText('Đã hủy',{exact:true}).waitFor();
+  assert.equal(await api('/campaigns/placements/HOME_CINEMATIC'),null);
+  assert.equal((await db.query('SELECT release_status FROM books WHERE id=$1',[sale.id])).rows[0].release_status,'on_sale');
+  assert.equal((await db.query('SELECT release_status FROM books WHERE id=$1',[future.id])).rows[0].release_status,'scheduled');
+  await page.screenshot({path:path.join(out,'desktop-cancelled.png')});
+  await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(out,'mobile-detail.png'),fullPage:true});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));checks.push('Cancel removes placement immediately and preserves Book lifecycle; cancelled detail/mobile read-only');
+  const legacy=await api('/admin/campaigns','POST',{code:'LEGACY_REGISTRY_QA',name:'Legacy creative QA',type:'PRODUCT_LAUNCH',placement:'HOME_CINEMATIC',
+    startAt:new Date(Date.now()+86400000).toISOString(),endAt:new Date(Date.now()+2*86400000).toISOString(),bookId:sale.id,creativeKey:'ALICE_CINEMATIC',reminderEnabled:false});
+  await db.query("UPDATE product_launch_campaigns SET creative_key='LEGACY_UNKNOWN' WHERE campaign_id=$1",[legacy.id]);
+  await page.goto(`${base}/admin/campaigns/${legacy.id}`);
+  await page.getByText('Creative không còn được hỗ trợ',{exact:true}).waitFor();
+  assert((await page.locator('.bo-campaign-facts').textContent()).includes('LEGACY_UNKNOWN'));
+  await page.goto(`${base}/admin/campaigns`);
+  await page.locator('.bo-campaign-table tbody tr').filter({hasText:'Legacy creative QA'}).getByText('Creative không còn được hỗ trợ',{exact:true}).waitFor();
+  assert.equal((await api(`/admin/campaigns/${legacy.id}`)).creativeKey,'LEGACY_UNKNOWN');
+  checks.push('Detail/list show backend creative label; legacy unresolved key retains raw value with unsupported badge and no history rewrite');
+  assert.equal(requests.filter(request=>/release-schedule|release-reminder/.test(request.path)&&request.method!=='GET').length,0);
+  assert.deepEqual(errors,[]);checks.push('No browser errors; Admin does not write Book release/reminder data or integrate Rewards');
+  fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({passed:checks.length,checks},null,2));console.log(JSON.stringify({passed:checks.length,checks,screenshots:out},null,2));
+})().catch(async error=>{console.error(error);if(lastPage){console.error('UI alerts:',await lastPage.locator('[role=alert]').allTextContents());await lastPage.screenshot({path:path.join(out,'failure.png')});}process.exitCode=1;}).finally(async()=>{
+  if(browser)await browser.close();if(server&&server.exitCode===null){server.kill();await new Promise(resolve=>server.once('exit',resolve));}
+  fs.writeFileSync(path.join(out,'api.log'),log);await db.end();await owner.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);await owner.end();
+});

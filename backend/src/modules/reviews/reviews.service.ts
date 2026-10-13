@@ -2,9 +2,9 @@ import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundExce
 import { Pool } from 'pg';
 import { DB_POOL } from '../../database/database.module';
 import type { SessionUser } from '../auth/auth.types';
-import type { SaveReviewDto } from './dto/review.dto';
+import type { AdminReviewPageDto, SaveReviewDto } from './dto/review.dto';
 
-const publicSelect = `SELECT r.id,r.book_id "bookId",r.rating,r.comment,r.created_at "createdAt",r.updated_at "updatedAt",u.name "userName",u.avatar_url "avatarUrl"
+const publicSelect = `SELECT r.id,r.book_id "bookId",r.rating,r.comment,r.created_at "createdAt",r.updated_at "updatedAt",r.edit_count "editCount",(r.edit_count=0) "canEdit",r.edited_at "editedAt",r.is_hidden "isHidden",u.name "userName",u.avatar_url "avatarUrl"
   FROM reviews r JOIN users u ON u.id=r.user_id`;
 
 @Injectable()
@@ -14,8 +14,8 @@ export class ReviewsService {
   async listBook(bookId:number,page=1,limit=20) {
     await this.requireBook(bookId);
     const [rows,summary]=await Promise.all([
-      this.db.query(`${publicSelect} WHERE r.book_id=$1 ORDER BY r.created_at DESC,r.id DESC LIMIT $2 OFFSET $3`,[bookId,limit,(page-1)*limit]),
-      this.db.query('SELECT COUNT(*)::int count,COALESCE(AVG(rating),0)::float8 average FROM reviews WHERE book_id=$1',[bookId]),
+      this.db.query(`${publicSelect} WHERE r.book_id=$1 AND NOT r.is_hidden ORDER BY r.created_at DESC,r.id DESC LIMIT $2 OFFSET $3`,[bookId,limit,(page-1)*limit]),
+      this.db.query('SELECT COUNT(*)::int count,COALESCE(AVG(rating),0)::float8 average FROM reviews WHERE book_id=$1 AND NOT is_hidden',[bookId]),
     ]);
     return {items:rows.rows,count:summary.rows[0].count,average:summary.rows[0].average,page,limit};
   }
@@ -46,24 +46,31 @@ export class ReviewsService {
 
   async update(id:number,dto:SaveReviewDto,user:SessionUser) {
     await this.requireCustomer(user);
-    const result=await this.db.query('UPDATE reviews SET rating=$1,comment=$2,updated_at=NOW() WHERE id=$3 AND user_id=$4 RETURNING id',[dto.rating,this.comment(dto.comment),id,user.id]);
-    if(!result.rows[0]) throw new NotFoundException('Không tìm thấy đánh giá thuộc tài khoản của bạn');
+    const result=await this.db.query('UPDATE reviews SET rating=$1,comment=$2,updated_at=NOW(),edit_count=edit_count+1,edited_at=NOW() WHERE id=$3 AND user_id=$4 AND edit_count=0 RETURNING id',[dto.rating,this.comment(dto.comment),id,user.id]);
+    if(!result.rows[0]){const owned=await this.owned(id,user.id);if(owned)throw new ConflictException({code:'REVIEW_EDIT_LIMIT_REACHED',message:'Đánh giá này đã được chỉnh sửa một lần và không thể sửa thêm.'});throw new NotFoundException('Không tìm thấy đánh giá thuộc tài khoản của bạn')}
     return this.owned(id,user.id);
   }
 
   async remove(id:number,user:SessionUser) {
     await this.requireCustomer(user);
-    const result=await this.db.query('DELETE FROM reviews WHERE id=$1 AND user_id=$2 RETURNING id',[id,user.id]);
-    if(!result.rows[0]) throw new NotFoundException('Không tìm thấy đánh giá thuộc tài khoản của bạn');
-    return {success:true};
+    throw new ForbiddenException({code:'REVIEW_DELETE_NOT_ALLOWED',message:'Đánh giá đã gửi không thể xóa. Bạn có thể chỉnh sửa một lần sau khi đăng.'});
   }
 
-  async adminList(page=1,limit=20) {
+  async adminList(page=1,limit=20,filters:Pick<AdminReviewPageDto,'q'|'bookId'|'rating'|'visibility'>={}) {
+    const params=[filters.q?.trim()||null,filters.bookId||null,filters.rating||null,filters.visibility==='hidden'?true:filters.visibility==='visible'?false:null];
+    const from=`FROM reviews r JOIN books b ON b.id=r.book_id JOIN users u ON u.id=r.user_id`;
+    const where=`WHERE ($1::text IS NULL OR u.name ILIKE '%'||$1||'%' OR u.email ILIKE '%'||$1||'%' OR r.comment ILIKE '%'||$1||'%' OR b.title ILIKE '%'||$1||'%' OR b.id::text=$1) AND ($2::int IS NULL OR r.book_id=$2) AND ($3::int IS NULL OR r.rating=$3) AND ($4::boolean IS NULL OR r.is_hidden=$4)`;
     const [rows,count]=await Promise.all([
-      this.db.query(`SELECT r.id,r.rating,r.comment,r.created_at "createdAt",r.updated_at "updatedAt",b.id "bookId",b.title "bookTitle",u.id "userId",u.name "userName",u.email "userEmail" FROM reviews r JOIN books b ON b.id=r.book_id JOIN users u ON u.id=r.user_id ORDER BY r.created_at DESC,r.id DESC LIMIT $1 OFFSET $2`,[limit,(page-1)*limit]),
-      this.db.query('SELECT COUNT(*)::int total FROM reviews'),
+      this.db.query(`SELECT r.id,r.rating,r.comment,r.created_at "createdAt",r.updated_at "updatedAt",r.edit_count "editCount",(r.edit_count=0) "canEdit",r.edited_at "editedAt",r.is_hidden "isHidden",b.id "bookId",b.title "bookTitle",u.id "userId",u.name "userName",u.email "userEmail" ${from} ${where} ORDER BY r.created_at DESC,r.id DESC LIMIT $5 OFFSET $6`,[...params,limit,(page-1)*limit]),
+      this.db.query(`SELECT COUNT(*)::int total ${from} ${where}`,params),
     ]);
     return {items:rows.rows,total:count.rows[0].total,page,limit};
+  }
+
+  async adminSetVisibility(id:number,isHidden:boolean) {
+    const result=await this.db.query('UPDATE reviews SET is_hidden=$2 WHERE id=$1 RETURNING id,is_hidden "isHidden",edit_count "editCount"',[id,isHidden]);
+    if(!result.rows[0]) throw new NotFoundException('Không tìm thấy đánh giá');
+    return result.rows[0];
   }
 
   async adminRemove(id:number) {

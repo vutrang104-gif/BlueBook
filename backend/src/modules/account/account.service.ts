@@ -22,7 +22,13 @@ export class AccountService{
     return this.profile(user.id);
   }
   async savedVouchers(userId:number){
-    const result=await this.db.query(`SELECT p.id,p.code,p.name,p.description,p.discount_type AS "discountType",p.discount_value::float8 AS "discountValue",p.maximum_discount::float8 AS "maximumDiscount",p.minimum_order_amount::float8 AS "minimumOrderAmount",p.scope,p.start_at AS "startAt",p.end_at AS "endAt",p.is_active AS "isActive",uv.saved_at AS "savedAt",CASE WHEN NOT p.is_active THEN 'disabled' WHEN NOW()>=p.end_at THEN 'expired' WHEN p.usage_limit_total IS NOT NULL AND (SELECT COUNT(*) FROM promotion_usages pu WHERE pu.promotion_id=p.id)>=p.usage_limit_total THEN 'exhausted' WHEN p.usage_limit_per_user IS NOT NULL AND (SELECT COUNT(*) FROM promotion_usages pu WHERE pu.promotion_id=p.id AND pu.user_id=$1)>=p.usage_limit_per_user THEN 'user_exhausted' WHEN NOW()<p.start_at THEN 'scheduled' ELSE 'active' END status FROM user_vouchers uv JOIN promotions p ON p.id=uv.promotion_id WHERE uv.user_id=$1 ORDER BY uv.saved_at DESC,p.id DESC`,[userId]);
+    const result=await this.db.query(`SELECT p.id,p.code,p.name,p.description,p.discount_type AS "discountType",p.discount_value::float8 AS "discountValue",p.maximum_discount::float8 AS "maximumDiscount",p.minimum_order_amount::float8 AS "minimumOrderAmount",p.scope,p.start_at AS "startAt",p.end_at AS "endAt",p.is_active AS "isActive",uv.saved_at AS "savedAt",
+      p.usage_limit_per_user AS "perUserLimit",usage.used_by_user AS "usedByUser",
+      CASE WHEN p.usage_limit_per_user IS NULL THEN NULL ELSE GREATEST(0,p.usage_limit_per_user-usage.used_by_user) END AS "remainingByUser",
+      CASE WHEN NOT p.is_active THEN 'disabled' WHEN NOW()>=p.end_at THEN 'expired' WHEN p.usage_limit_total IS NOT NULL AND usage.used_total>=p.usage_limit_total THEN 'exhausted' WHEN p.usage_limit_per_user IS NOT NULL AND usage.used_by_user>=p.usage_limit_per_user THEN 'user_exhausted' WHEN NOW()<p.start_at THEN 'scheduled' ELSE 'active' END status
+      FROM user_vouchers uv JOIN promotions p ON p.id=uv.promotion_id
+      CROSS JOIN LATERAL (SELECT COUNT(*)::int used_total,COUNT(*) FILTER(WHERE pu.user_id=$1)::int used_by_user FROM promotion_usages pu WHERE pu.promotion_id=p.id) usage
+      WHERE uv.user_id=$1 ORDER BY uv.saved_at DESC,p.id DESC`,[userId]);
     return result.rows;
   }
   async usedVouchers(userId:number){const result=await this.db.query(`SELECT pu.id,pu.promotion_id AS "promotionId",op.code_snapshot AS code,op.name_snapshot AS name,pu.used_at AS "usedAt",o.id AS "orderId",o.status AS "orderStatus",op.discount_amount::float8 AS "discountAmount",o.total::float8 AS "finalTotal" FROM promotion_usages pu JOIN orders o ON o.id=pu.order_id JOIN order_promotions op ON op.order_id=o.id AND op.promotion_id=pu.promotion_id WHERE pu.user_id=$1 ORDER BY pu.used_at DESC,pu.id DESC`,[userId]);return result.rows}

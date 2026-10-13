@@ -27,7 +27,7 @@ export class RefundsService {
       `SELECT id,amount FROM payments WHERE order_id=$1 AND status='paid' ORDER BY paid_at,id LIMIT 1 FOR UPDATE`,
       [orderId],
     );
-    if (!paid.rows[0]) return null;
+    if (!paid.rows[0] || Number(paid.rows[0].amount) === 0) return null;
     const existing = await client.query(
       "SELECT * FROM refunds WHERE order_id=$1",
       [orderId],

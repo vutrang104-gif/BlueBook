@@ -1,16 +1,194 @@
-import { ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { api } from '../../services/api';
-import type { AccountProfile } from '../../types/app';
+import { ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { useEffect, useState } from "react";
+import { api } from "../../services/api";
+import type { AccountProfile } from "../../types/app";
 
 export function SecurityPage() {
   const [profile, setProfile] = useState<AccountProfile | null>(null);
-  const [form, setForm] = useState({ current: '', next: '', confirm: '' });
+  const [form, setForm] = useState({ current: "", next: "", confirm: "" });
+  const [visible, setVisible] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  useEffect(() => { api.accountProfile().then(setProfile).catch(reason => setError(reason instanceof Error ? reason.message : 'Không tải được tài khoản')); }, []);
-  const submit = async (event: React.FormEvent) => { event.preventDefault(); setError(''); setMessage(''); if (form.next !== form.confirm) return setError('Mật khẩu xác nhận không khớp'); setBusy(true); try { await api.changePassword(form.current, form.next); setForm({ current: '', next: '', confirm: '' }); setMessage('Đã đổi mật khẩu thành công.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không thể đổi mật khẩu'); } finally { setBusy(false); } };
-  if (!profile) return <div className="notice">{error || 'Đang tải thông tin bảo mật…'}</div>;
-  return <div className="security-page"><div className="account-section-heading"><h2>Bảo mật</h2></div>{profile?.authProvider === 'google' ? <div className="provider-note"><ShieldCheck/><div><b>Tài khoản được bảo vệ bởi Google</b><p>Bạn đăng nhập bằng Google nên không có mật khẩu cục bộ tại BlueBook.</p></div></div> : <form className="account-form security-form" onSubmit={submit}><h3>Đổi mật khẩu</h3><label><span>Mật khẩu hiện tại</span><input required type="password" value={form.current} onChange={event => setForm({ ...form, current: event.target.value })}/></label><label><span>Mật khẩu mới</span><input required type="password" minLength={6} maxLength={72} value={form.next} onChange={event => setForm({ ...form, next: event.target.value })}/><small>Gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</small></label><label><span>Xác nhận mật khẩu mới</span><input required type="password" value={form.confirm} onChange={event => setForm({ ...form, confirm: event.target.value })}/></label>{error && <div className="form-error">{error}</div>}{message && <div className="form-success">{message}</div>}<div className="security-form-actions"><button className="primary-button" disabled={busy}>{busy ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}</button></div></form>}</div>;
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    api
+      .accountProfile()
+      .then(setProfile)
+      .catch((reason) =>
+        setError(
+          reason instanceof Error ? reason.message : "Không tải được tài khoản",
+        ),
+      );
+  }, []);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    if (form.next !== form.confirm)
+      return setError("Mật khẩu xác nhận không khớp");
+    setBusy(true);
+    try {
+      await api.changePassword(form.current, form.next);
+      setForm({ current: "", next: "", confirm: "" });
+      setMessage("Đã đổi mật khẩu thành công.");
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "Không thể đổi mật khẩu",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!profile)
+    return (
+      <div className="notice">{error || "Đang tải thông tin bảo mật…"}</div>
+    );
+  return (
+    <div className="security-page">
+      <div className="account-section-heading">
+        <h2>Bảo mật</h2>
+        <p>Cập nhật mật khẩu để bảo vệ tài khoản BlueBook của bạn.</p>
+      </div>
+      {profile?.authProvider === "google" ? (
+        <div className="provider-note">
+          <ShieldCheck />
+          <div>
+            <b>Tài khoản được bảo vệ bởi Google</b>
+            <p>
+              Bạn đăng nhập bằng Google nên không có mật khẩu cục bộ tại
+              BlueBook.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="security-grid">
+          <form className="account-form security-form" onSubmit={submit}>
+            <div className="security-form-heading">
+              <span className="account-label">MẬT KHẨU ĐĂNG NHẬP</span>
+              <h3>Đổi mật khẩu</h3>
+              <p>Nhập mật khẩu hiện tại và tạo mật khẩu mới cho tài khoản.</p>
+            </div>
+            <label>
+              <span>Mật khẩu hiện tại</span>
+              <span className="password-input-wrap">
+                <input
+                  autoComplete="current-password"
+                  required
+                  type={visible.current ? "text" : "password"}
+                  value={form.current}
+                  onChange={(event) =>
+                    setForm({ ...form, current: event.target.value })
+                  }
+                />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  aria-label={visible.current ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  onClick={() =>
+                    setVisible({ ...visible, current: !visible.current })
+                  }
+                >
+                  {visible.current ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </span>
+            </label>
+            <label>
+              <span>Mật khẩu mới</span>
+              <span className="password-input-wrap">
+                <input
+                  autoComplete="new-password"
+                  required
+                  type={visible.next ? "text" : "password"}
+                  minLength={6}
+                  maxLength={72}
+                  value={form.next}
+                  onChange={(event) =>
+                    setForm({ ...form, next: event.target.value })
+                  }
+                />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  aria-label={visible.next ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  onClick={() =>
+                    setVisible({ ...visible, next: !visible.next })
+                  }
+                >
+                  {visible.next ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </span>
+              <small>Gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</small>
+            </label>
+            <label>
+              <span>Xác nhận mật khẩu mới</span>
+              <span className="password-input-wrap">
+                <input
+                  autoComplete="new-password"
+                  required
+                  type={visible.confirm ? "text" : "password"}
+                  value={form.confirm}
+                  onChange={(event) =>
+                    setForm({ ...form, confirm: event.target.value })
+                  }
+                />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  aria-label={visible.confirm ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  onClick={() =>
+                    setVisible({ ...visible, confirm: !visible.confirm })
+                  }
+                >
+                  {visible.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </span>
+            </label>
+            {error && <div className="form-error">{error}</div>}
+            {message && <div className="form-success">{message}</div>}
+            <div className="security-form-actions">
+              <button className="primary-button" disabled={busy}>
+                {busy ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
+              </button>
+            </div>
+          </form>
+          <aside className="security-guidance">
+            <div className="security-lock-art" aria-hidden="true">
+              <img src="/account-assets/imgLockHalo.svg" alt="" />
+              <i className="lock-body" />
+              <i className="lock-left" />
+              <i className="lock-right" />
+              <i className="lock-top" />
+              <img
+                className="lock-keyhole"
+                src="/account-assets/imgLockKeyhole.svg"
+                alt=""
+              />
+            </div>
+            <span className="security-protection">Bảo vệ bằng mật khẩu</span>
+            <h3>Tạo mật khẩu mạnh</h3>
+            <p>Mật khẩu càng khó đoán, tài khoản của bạn càng an toàn.</p>
+            <span className="account-label">MẬT KHẨU NÊN CÓ</span>
+            <ul>
+              <li>
+                <img src="/account-assets/imgCheckCircle.svg" alt="" />
+                6–72 ký tự
+              </li>
+              <li>
+                <img src="/account-assets/imgCheckCircle.svg" alt="" />
+                Chữ hoa và chữ thường
+              </li>
+              <li>
+                <img src="/account-assets/imgCheckCircle.svg" alt="" />
+                Ít nhất một chữ số
+              </li>
+              <li>
+                <img src="/account-assets/imgCheckCircle.svg" alt="" />
+                Ít nhất một ký tự đặc biệt
+              </li>
+            </ul>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
 }

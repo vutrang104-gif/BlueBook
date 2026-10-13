@@ -1,21 +1,345 @@
-import { Edit3, MapPin, Plus, Star, Trash2, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { AddressForm } from '../../features/addresses/AddressForm';
-import { api } from '../../services/api';
-import type { Address, AddressInput } from '../../types/app';
+import { Edit3, Plus, Star, Trash2 } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { AddressForm } from "../../features/addresses/AddressForm";
+import { AccountModal } from "./AccountModal";
+import { api } from "../../services/api";
+import type { Address, AddressInput } from "../../types/app";
 
-const fullAddress = (address: Address) => [address.addressLine, address.ward, address.province].filter(Boolean).join(', ');
+const fullAddress = (address: Address) =>
+  [address.addressLine, address.ward, address.province]
+    .filter(Boolean)
+    .join(", ");
 
 export function AddressesPage() {
   const [items, setItems] = useState<Address[]>([]);
-  const [editing, setEditing] = useState<Address | null | 'new'>(null);
+  const [editing, setEditing] = useState<Address | null | "new">(null);
+  const [deleting, setDeleting] = useState<Address | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const load = () => api.addresses().then(setItems).catch(reason => setError(reason instanceof Error ? reason.message : 'Không tải được địa chỉ')).finally(() => setLoading(false));
-  useEffect(() => { void load(); }, []);
-  const save = async (value: AddressInput) => { setBusy(true); setError(''); try { if (editing && editing !== 'new') await api.updateAddress(editing.id, value); else await api.createAddress(value); setEditing(null); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không thể lưu địa chỉ'); } finally { setBusy(false); } };
-  const remove = async (id: number) => { if (!window.confirm('Xóa địa chỉ này?')) return; setBusy(true); try { await api.deleteAddress(id); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không thể xóa địa chỉ'); } finally { setBusy(false); } };
-  const makeDefault = async (id: number) => { setBusy(true); try { await api.setDefaultAddress(id); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không thể đặt mặc định'); } finally { setBusy(false); } };
-  return <><div className="account-section-heading with-action"><h2>Sổ địa chỉ</h2><button className="primary-button" onClick={() => setEditing('new')}><Plus/>Thêm địa chỉ</button></div>{error && <div className="form-error">{error}</div>}{loading ? <div className="notice">Đang tải địa chỉ…</div> : items.length === 0 ? <div className="address-empty"><MapPin/><h3>Bạn chưa lưu địa chỉ giao hàng</h3><p>Thêm địa chỉ để dùng nhanh khi đặt sách.</p></div> : <div className="address-list">{items.map(address => <article className={address.isDefault ? 'default' : ''} key={address.id}><header><div><b>{address.recipientName}</b><span>{address.phone}</span></div>{address.isDefault && <i>Mặc định</i>}</header><p>{fullAddress(address)}</p>{address.note && <small>{address.note}</small>}<footer><button onClick={() => setEditing(address)}><Edit3/>Sửa</button><button onClick={() => void remove(address.id)} disabled={busy}><Trash2/>Xóa</button>{!address.isDefault && <button onClick={() => void makeDefault(address.id)} disabled={busy}><Star/>Đặt mặc định</button>}</footer></article>)}</div>}{editing && <div className="modal-backdrop"><section className="address-modal"><button className="close-button" onClick={() => setEditing(null)}><X/></button><h2>{editing === 'new' ? 'Thêm địa chỉ giao hàng' : 'Cập nhật địa chỉ'}</h2><AddressForm initial={editing === 'new' ? null : editing} busy={busy} onSubmit={save} onCancel={() => setEditing(null)}/></section></div>}</>;
+  const [error, setError] = useState("");
+  const load = () =>
+    api
+      .addresses()
+      .then(setItems)
+      .catch((reason) =>
+        setError(
+          reason instanceof Error ? reason.message : "Không tải được địa chỉ",
+        ),
+      )
+      .finally(() => setLoading(false));
+  useEffect(() => {
+    void load();
+  }, []);
+  const save = async (value: AddressInput) => {
+    setBusy(true);
+    setError("");
+    try {
+      if (editing && editing !== "new")
+        await api.updateAddress(editing.id, value);
+      else await api.createAddress(value);
+      setEditing(null);
+      await load();
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "Không thể lưu địa chỉ",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async (id: number) => {
+    setBusy(true);
+    try {
+      await api.deleteAddress(id);
+      setDeleting(null);
+      await load();
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "Không thể xóa địa chỉ",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const makeDefault = async (id: number) => {
+    setBusy(true);
+    try {
+      await api.setDefaultAddress(id);
+      await load();
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "Không thể đặt mặc định",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const sortedItems = [...items].sort(
+    (a, b) => Number(b.isDefault) - Number(a.isDefault),
+  );
+  return (
+    <>
+      <div className="account-section-heading with-action">
+        <div>
+          <h2>Sổ địa chỉ</h2>
+          <p>Quản lý địa chỉ nhận hàng của bạn.</p>
+        </div>
+        <button className="primary-button" onClick={() => setEditing("new")}>
+          <Plus />
+          Thêm địa chỉ
+        </button>
+      </div>
+      {error && <div className="form-error">{error}</div>}
+      {loading ? (
+        <div className="notice">Đang tải địa chỉ…</div>
+      ) : items.length === 0 ? (
+        <>
+          <span className="address-count">0 địa chỉ đã lưu</span>
+          <p className="address-section-label">ĐỊA CHỈ NHẬN HÀNG</p>
+          <section className="account-address-empty">
+            <div className="address-empty-art" aria-hidden="true">
+              <img
+                className="empty-pin-halo"
+                src="/account-assets/emptyimgPinHalo.svg"
+                alt=""
+              />
+              <img
+                className="empty-pin-outer"
+                src="/account-assets/emptyimgPinOuter.svg"
+                alt=""
+              />
+              <img
+                className="empty-pin-inner"
+                src="/account-assets/emptyimgPinInner.svg"
+                alt=""
+              />
+              <span>ĐỊA CHỈ ĐẦU TIÊN</span>
+            </div>
+            <div>
+              <h3>Thêm địa chỉ nhận hàng đầu tiên</h3>
+              <p>
+                Địa chỉ được dùng khi thanh toán và có thể thay đổi cho từng đơn
+                hàng.
+              </p>
+              <ul>
+                <li>Thanh toán nhanh hơn</li>
+                <li>Có thể đặt làm mặc định</li>
+                <li>Sửa hoặc xóa bất cứ lúc nào</li>
+              </ul>
+              <button
+                className="primary-button"
+                onClick={() => setEditing("new")}
+              >
+                Thêm địa chỉ đầu tiên
+              </button>
+            </div>
+          </section>
+          <p className="address-privacy">
+            Thông tin địa chỉ chỉ được sử dụng cho quá trình giao nhận đơn hàng
+            và không hiển thị công khai.
+          </p>
+        </>
+      ) : (
+        <>
+          <span className="address-count">{items.length} địa chỉ đã lưu</span>
+          <div className="address-list">
+            {sortedItems.map((address, index) => (
+              <Fragment key={address.id}>
+                {(index === 0 ||
+                  (!address.isDefault && sortedItems[index - 1].isDefault)) && (
+                  <p className="address-section-label">
+                    {address.isDefault ? "ĐỊA CHỈ MẶC ĐỊNH" : "ĐỊA CHỈ KHÁC"}
+                  </p>
+                )}
+                <article
+                  className={address.isDefault ? "default" : ""}
+                  key={address.id}
+                >
+                  {address.isDefault ? (
+                    <div className="address-art" aria-hidden="true">
+                      <img
+                        className="address-circle-one"
+                        src="/account-assets/imgDecoCircle1.svg"
+                        alt=""
+                      />
+                      <img
+                        className="address-circle-two"
+                        src="/account-assets/imgDecoCircle2.svg"
+                        alt=""
+                      />
+                      <img
+                        className="address-pin-outer"
+                        src="/account-assets/imgPinOuter.svg"
+                        alt=""
+                      />
+                      <img
+                        className="address-pin-inner"
+                        src="/account-assets/imgPinInner.svg"
+                        alt=""
+                      />
+                    </div>
+                  ) : (
+                    <div className="address-art" aria-hidden="true">
+                      <img
+                        className="address-other-halo"
+                        src="/account-assets/imgPinHalo.svg"
+                        alt=""
+                      />
+                      <img
+                        className="address-other-pin"
+                        src="/account-assets/imgPinOuter1.svg"
+                        alt=""
+                      />
+                      <img
+                        className="address-other-inner"
+                        src="/account-assets/imgPinInner1.svg"
+                        alt=""
+                      />
+                    </div>
+                  )}
+                  <header>
+                    <div>
+                      <b>{address.recipientName}</b>
+                      <span>{address.phone}</span>
+                    </div>
+                    {address.isDefault && <i>Mặc định</i>}
+                  </header>
+                  <p>{fullAddress(address)}</p>
+                  {!address.isDefault && !address.note && (
+                    <small>Địa chỉ đã lưu trong sổ địa chỉ.</small>
+                  )}
+                  {address.isDefault && (
+                    <aside className="address-delivery-note">
+                      <small>GIAO HÀNG</small>
+                      <b>Địa chỉ nhận hàng</b>
+                      <p>Bạn có thể thay đổi địa chỉ khi đặt đơn.</p>
+                    </aside>
+                  )}
+                  {address.isDefault && (
+                    <small>Địa chỉ này sẽ được ưu tiên khi thanh toán.</small>
+                  )}
+                  {address.note && <small>{address.note}</small>}
+                  <footer>
+                    <button onClick={() => setEditing(address)}>
+                      <Edit3 />
+                      Sửa
+                    </button>
+                    <button
+                      onClick={() => setDeleting(address)}
+                      disabled={busy}
+                    >
+                      <Trash2 />
+                      Xóa
+                    </button>
+                    {!address.isDefault && (
+                      <button
+                        onClick={() => void makeDefault(address.id)}
+                        disabled={busy}
+                      >
+                        <Star />
+                        Đặt mặc định
+                      </button>
+                    )}
+                  </footer>
+                </article>
+              </Fragment>
+            ))}
+          </div>
+          <button
+            className="address-add-card"
+            onClick={() => setEditing("new")}
+          >
+            <span className="address-add-icon">
+              <img src="/account-assets/imgIconCircle.svg" alt="" />
+              <i>+</i>
+            </span>
+            <span>
+              <b>Thêm địa chỉ nhận hàng khác</b>
+              <small>Lưu thêm địa chỉ để chọn nhanh khi thanh toán.</small>
+            </span>
+          </button>
+        </>
+      )}
+      {editing && (
+        <AccountModal
+          title={editing === "new" ? "Thêm địa chỉ mới" : "Sửa địa chỉ"}
+          description="Nhập thông tin người nhận và địa chỉ giao hàng."
+          busy={busy}
+          onClose={() => setEditing(null)}
+          footer={
+            <>
+              <button
+                className="outline-button"
+                disabled={busy}
+                onClick={() => setEditing(null)}
+              >
+                Hủy
+              </button>
+              <button
+                form="account-address-form"
+                type="submit"
+                className="primary-button"
+                disabled={busy}
+              >
+                {busy ? "Đang lưu…" : "Lưu địa chỉ"}
+              </button>
+            </>
+          }
+        >
+          <AddressForm
+            formId="account-address-form"
+            hideActions
+            multilineAddress
+            initial={editing === "new" ? null : editing}
+            busy={busy}
+            onSubmit={save}
+            onCancel={() => setEditing(null)}
+            extraControl={
+              <>
+                <p className="account-modal-note">
+                  Bạn vẫn có thể chọn địa chỉ khác trong bước thanh toán.
+                </p>
+                {error && (
+                  <div className="form-error" role="alert">
+                    {error}
+                  </div>
+                )}
+              </>
+            }
+          />
+        </AccountModal>
+      )}
+      {deleting && (
+        <AccountModal
+          title="Xóa địa chỉ"
+          description="Bạn có chắc muốn xóa địa chỉ nhận hàng này?"
+          width={500}
+          busy={busy}
+          onClose={() => setDeleting(null)}
+          footer={
+            <>
+              <button
+                className="outline-button"
+                disabled={busy}
+                onClick={() => setDeleting(null)}
+              >
+                Hủy
+              </button>
+              <button
+                className="primary-button"
+                disabled={busy}
+                onClick={() => void remove(deleting.id)}
+              >
+                {busy ? "Đang xóa…" : "Xóa địa chỉ"}
+              </button>
+            </>
+          }
+        >
+          <b>{deleting.recipientName}</b>
+          <p>{fullAddress(deleting)}</p>
+          {error && <div className="form-error">{error}</div>}
+        </AccountModal>
+      )}
+    </>
+  );
 }

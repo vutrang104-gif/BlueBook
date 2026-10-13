@@ -14,7 +14,7 @@ export class InventoryService {
     const params=[query.q?.trim()||null,query.category||null,query.stock||null];
     const where=`WHERE ($1::text IS NULL OR b.title ILIKE '%'||$1||'%' OR EXISTS(SELECT 1 FROM book_authors sba JOIN authors sa ON sa.id=sba.author_id WHERE sba.book_id=b.id AND sa.name ILIKE '%'||$1||'%'))
       AND ($2::text IS NULL OR c.slug=$2)
-      AND ($3::text IS NULL OR ($3='out' AND b.stock=0) OR ($3='low' AND b.stock>0 AND b.stock<=b.low_stock_threshold) OR ($3='in_stock' AND b.stock>b.low_stock_threshold))`;
+      AND ($3::text IS NULL OR ($3='out' AND b.stock=0) OR ($3='low' AND b.stock>0 AND b.stock<=b.low_stock_threshold) OR ($3='in_stock' AND b.stock>b.low_stock_threshold) OR ($3='attention' AND b.is_active AND b.stock<=b.low_stock_threshold))`;
     const order=query.sort==='stock_desc'?'b.stock DESC':query.sort==='title_asc'?'b.title COLLATE "vi-x-icu" ASC':'b.stock ASC';
     const [rows,count,summary]=await Promise.all([
       this.db.query(`SELECT b.id,b.title,b.stock,b.low_stock_threshold,b.is_active,c.name category,c.slug category_slug,

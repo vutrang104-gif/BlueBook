@@ -1,0 +1,20 @@
+/* Shared BookCard owns its functional text and compact add-to-cart action.
+   Cover artwork and page-specific grid/typography remain with their current owners. */
+.book-card .book-info p,
+.book-card .book-bottom small { color: var(--fg-muted); }
+.book-card .book-bottom .add-cart {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--action-primary-bg);
+  border-radius: 8px;
+  background: var(--action-primary-bg);
+  color: var(--action-primary-fg);
+  box-shadow: none;
+}
+.book-card .book-bottom .add-cart:hover:not(:disabled) {
+  border-color: var(--action-primary-hover);
+  background: var(--action-primary-hover);
+}
+.book-card:focus-visible,
+.book-card .add-cart:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }

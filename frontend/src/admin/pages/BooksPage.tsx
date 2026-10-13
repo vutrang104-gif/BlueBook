@@ -1,7 +1,9 @@
+import { useToast } from '../../components/Toast';
 import { useEffect, useState } from 'react';
 import { ImagePlus, LoaderCircle, Pencil, Plus, RotateCcw, Star, Store, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Book } from '../../types/book';
+import { ReleaseSchedule } from '../components/ReleaseSchedule';
 import { adminApi } from '../api';
 import { ActionMenu, Empty, ErrorState, Loading, Modal, money, PageHeader, Pagination } from '../components/Common';
 import { AuthorMultiSelect } from '../components/AuthorMultiSelect';
@@ -11,6 +13,9 @@ type BookDraft = Omit<Book, 'category'> | Omit<Book, 'id' | 'category'>;
 const blank: Omit<Book, 'id' | 'category'> = { title: '', author: '', author_ids: [], authors: [], description: '', price: 0, stock: 0, category_slug: '', image_url: '', images: [] };
 
 export function BooksPage() {
+  const [scheduledBook,setScheduledBook]=useState<AdminBook|null>(null);
+  const toast=useToast();
+  const [mutationError,setMutationError]=useState('');
   const [data, setData] = useState<Page<AdminBook> | null>(null);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [query, setQuery] = useState({ q: '', category: '', status: '', stock: '', sort: 'newest', page: 1 });
@@ -62,7 +67,7 @@ export function BooksPage() {
     setFormError('');
     try {
       await adminApi.saveBook({title:editing.title,author_ids:editing.author_ids,description:editing.description,price:editing.price,category_slug:editing.category_slug||'',images:editing.images}, 'id' in editing ? editing.id : undefined);
-      closeEditor();
+      toast.success('Đã lưu sách.');closeEditor();
       await load();
     } catch (cause) {
       setFormError(cause instanceof Error ? cause.message : 'Không thể lưu sách.');
@@ -71,11 +76,12 @@ export function BooksPage() {
 
   const toggle = async () => {
     if (!confirm) return;
-    try { await adminApi.setBookActive(confirm.id, !confirm.is_active); setConfirm(null); load(); }
-    catch (cause) { setError((cause as Error).message); }
+    try { await adminApi.setBookActive(confirm.id, !confirm.is_active); setConfirm(null); toast.success('Đã cập nhật trạng thái.');load(); }
+    catch (cause) { setMutationError((cause as Error).message); }
   };
 
   return <>
+    {scheduledBook&&<ReleaseSchedule book={scheduledBook} onClose={()=>setScheduledBook(null)} onSaved={()=>{void load()}}/>}
     <PageHeader eyebrow="SẢN PHẨM" title="Quản lý sách" description="Tìm, cập nhật và kiểm soát sách đang bán mà không làm mất lịch sử." action={<button className="bo-primary" onClick={openNew}><Plus/>Thêm sách</button>}/>
     <div className="bo-toolbar">
       <input placeholder="Tìm tên sách, tác giả" value={query.q} onChange={event => update('q', event.target.value)}/>
@@ -90,7 +96,7 @@ export function BooksPage() {
         <td><div className="bo-book"><span>{book.image_url ? <img src={book.image_url} alt=""/> : book.title[0]}</span><div><b>{book.title}</b><small>{book.authors?.length>2?`${book.authors.slice(0,2).map(author=>author.name).join(', ')} +${book.authors.length-2}`:book.author}</small></div></div></td>
         <td>{book.category}</td><td>{money.format(book.price)}</td><td>{book.stock}</td><td><span className="bo-image-count">{book.images?.length || (book.image_url ? 1 : 0)} ảnh</span></td>
         <td><em className={`bo-status ${book.is_active ? 'active' : 'inactive'}`}>{book.is_active ? 'Đang bán' : 'Ngừng bán'}</em></td>
-        <td><div className="bo-actions"><button className="bo-icon-button" onClick={() => openEdit(book)} title="Chỉnh sửa"><Pencil/></button><ActionMenu><button className={book.is_active?'is-danger':'is-success'} onClick={()=>setConfirm(book)}>{book.is_active?<><Store/>Ngừng bán</>:<><RotateCcw/>Bán lại</>}</button></ActionMenu></div></td>
+        <td><div className="bo-actions"><button className="bo-icon-button" onClick={() => openEdit(book)} title="Chỉnh sửa"><Pencil/></button><ActionMenu><button onClick={()=>setScheduledBook(book)}>Lịch mở bán</button><button className={book.is_active?'is-danger':'is-success'} onClick={()=>setConfirm(book)}>{book.is_active?<><Store/>Ngừng bán</>:<><RotateCcw/>Bán lại</>}</button></ActionMenu></div></td>
       </tr>)}</tbody></table></div>}
       <Pagination page={data.page} total={data.total} limit={data.limit} onChange={page => update('page', page)}/>
     </section>}
@@ -119,6 +125,6 @@ export function BooksPage() {
       </form>
     </Modal>}
 
-    {confirm && <Modal title={confirm.is_active ? 'Ngừng bán sách?' : 'Bán lại sách?'} onClose={() => setConfirm(null)}><p className="bo-copy">{confirm.is_active ? <>“{confirm.title}” sẽ biến mất khỏi cửa hàng và không thể được mua mới. Đơn hàng, báo cáo và dữ liệu gợi ý cũ vẫn được giữ nguyên.</> : <>“{confirm.title}” sẽ xuất hiện lại trên cửa hàng nếu thể loại còn hoạt động.</>}</p><div className="bo-modal-actions"><button onClick={() => setConfirm(null)}>Quay lại</button><button className={confirm.is_active ? 'bo-warn-button' : 'bo-primary'} onClick={toggle}>{confirm.is_active ? 'Xác nhận ngừng bán' : 'Xác nhận bán lại'}</button></div></Modal>}
+    {confirm && <Modal title={confirm.is_active ? 'Ngừng bán sách?' : 'Bán lại sách?'} onClose={() => setConfirm(null)}><p className="bo-copy">{confirm.is_active ? <>“{confirm.title}” sẽ biến mất khỏi cửa hàng và không thể được mua mới. Đơn hàng, báo cáo và dữ liệu gợi ý cũ vẫn được giữ nguyên.</> : <>“{confirm.title}” sẽ xuất hiện lại trên cửa hàng nếu thể loại còn hoạt động.</>}</p>{mutationError&&<div className="bo-form-error" role="alert">{mutationError}</div>}<div className="bo-modal-actions"><button onClick={() => setConfirm(null)}>Quay lại</button><button className={confirm.is_active ? 'bo-warn-button' : 'bo-primary'} onClick={toggle}>{confirm.is_active ? 'Xác nhận ngừng bán' : 'Xác nhận bán lại'}</button></div></Modal>}
   </>;
 }

@@ -1,0 +1,19 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccountModal } from './AccountModal';
+import { Stars } from '../../components/Reviews';
+import { useToast } from '../../components/Toast';
+import { api } from '../../services/api';
+import type { Order, Review } from '../../types/app';
+function BookEditor({bookId,review,onSaved,onCancel,onBusy}:{bookId:number;review?:Review;onSaved:(review:Review)=>void;onCancel:()=>void;onBusy:(busy:boolean)=>void}){
+ const [rating,setRating]=useState(review?.rating||0),[comment,setComment]=useState(review?.comment||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const save=async()=>{if(busy||review&&!review.canEdit)return;if(!rating){setError('Vui lòng chọn từ 1 đến 5 sao');return}setBusy(true);onBusy(true);setError('');try{onSaved(review?await api.updateReview(review.id,rating,comment):await api.createReview(bookId,rating,comment))}catch(cause){setError((cause as Error).message)}finally{setBusy(false);onBusy(false)}};
+ return <div className="review-editor"><p>{review?'Bạn chỉ có thể chỉnh sửa một lần.':'Sau khi đăng, bạn có thể chỉnh sửa một lần.'}</p><Stars value={rating} input={!busy} onChange={setRating}/><textarea autoFocus disabled={busy} maxLength={1000} value={comment} onChange={event=>{setComment(event.target.value);setError('')}} placeholder="Nhận xét (không bắt buộc)"/>{error&&<div className="form-error" role="alert">{error}</div>}<button disabled={busy} className="primary-button" onClick={()=>void save()}>{busy?'Đang lưu…':review?'Lưu thay đổi':'Gửi đánh giá'}</button><button disabled={busy} className="outline-button" onClick={onCancel}>Hủy</button></div>;
+}
+export function AccountReviews({order,initialBookId,onClose,onChanged}:{order:Order;initialBookId?:number;onClose:()=>void;onChanged:()=>void}){
+ const toast=useToast();const [busy,setBusy]=useState(false);const books=useMemo(()=>Array.from(new Map(order.items.filter(item=>item.bookId!==null).map(item=>[item.bookId!,item])).values()),[order.items]);
+ const [reviews,setReviews]=useState(()=>new Map(books.filter(item=>item.review).map(item=>[item.bookId!,item.review!])));
+ const [active,setActive]=useState<number|undefined>(()=>books.some(item=>item.bookId===initialBookId)?initialBookId:undefined);
+ const initialItem=useRef<HTMLElement|null>(null);
+ useEffect(()=>{initialItem.current?.focus();initialItem.current?.scrollIntoView({block:'nearest'})},[initialBookId]);
+ return <AccountModal title="Đánh giá sản phẩm" description={`Đơn #${String(order.id).padStart(4,'0')}`} width={680} busy={busy} onClose={onClose}><div className="account-review-items">{!books.length&&<p>Không có sản phẩm có thể đánh giá.</p>}{books.map(item=>{const review=reviews.get(item.bookId!);return <article tabIndex={-1} ref={item.bookId===initialBookId?initialItem:undefined} className="account-review-item" key={item.bookId}><header>{item.imageUrl&&<img src={item.imageUrl} alt=""/>}<b>{item.title}</b></header>{review&&<><Stars value={review.rating}/>{review.comment&&<p>{review.comment}</p>}</>}<p>{!review?'Chưa đánh giá':'Đã đánh giá'}</p>{active===item.bookId?(review&&!review.canEdit?<div className="review-readonly" role="region" aria-label="Xem đánh giá"><p className="review-readonly-note">Bạn đã dùng hết lượt chỉnh sửa đánh giá này.</p><button className="outline-button" onClick={()=>setActive(undefined)}>Thu gọn</button></div>:<BookEditor onBusy={setBusy} bookId={item.bookId!} review={review} onCancel={()=>setActive(undefined)} onSaved={next=>{setReviews(current=>new Map(current).set(item.bookId!,next));setActive(undefined);toast.success('Đã lưu đánh giá.');onChanged()}}/>):<button className="primary-button" disabled={active!==undefined} onClick={()=>setActive(item.bookId!)}>{!review?'Đánh giá':review.canEdit?'Sửa đánh giá':'Xem đánh giá'}</button>}</article>})}</div></AccountModal>;
+}

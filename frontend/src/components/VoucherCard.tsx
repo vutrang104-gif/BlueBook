@@ -15,11 +15,12 @@ type VoucherCardProps = {
   selected?: boolean;
   unavailable?: boolean;
   scopeLabel?: string;
+  allowance?: string|null;
 };
 
-export function VoucherCard({variant,benefit,code,name,status,tone,details,footer,action,selected=false,unavailable=false,scopeLabel}:VoucherCardProps){
+export function VoucherCard({variant,benefit,code,name,status,tone,details,footer,action,selected=false,unavailable=false,scopeLabel,allowance}:VoucherCardProps){
   return <article className={`voucher-ticket voucher-ticket--${variant}${selected?' is-selected':''}${unavailable?' is-unavailable':''}`}>
-    <div className="voucher-ticket-stub"><strong>{benefit}</strong><small>{scopeLabel ?? 'BLUEBOOK'}</small></div>
+    <div className="voucher-ticket-stub"><strong>{benefit}</strong><small>{scopeLabel ?? 'BLUEBOOK'}</small>{allowance&&<span className="voucher-allowance">{allowance}</span>}</div>
     <div className="voucher-ticket-body">
       {variant==='discovery'?<>
         {status&&<header className="voucher-ticket-status-row"><em className={`voucher-ticket-status ${tone}`}>{status}</em></header>}

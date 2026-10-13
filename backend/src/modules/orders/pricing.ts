@@ -57,6 +57,7 @@ export function calculatePricing(input: PricingInputLine[], promotion?: Promotio
     netLineTotal: line.unitPrice * line.quantity,
     eligible: eligibleFor(line, promotion),
   }));
+  if(promotion && promotion.scope!=='order' && lines.some(line=>!line.eligible)) throw new Error('PROMOTION_SCOPE_MISMATCH');
   const grossSubtotal = lines.reduce((sum, line) => sum + line.grossLineTotal, 0);
   const eligible = lines.filter(line => line.eligible);
   const eligibleAmount = promotion ? eligible.reduce((sum, line) => sum + line.grossLineTotal, 0) : grossSubtotal;
@@ -72,7 +73,7 @@ export function calculatePricing(input: PricingInputLine[], promotion?: Promotio
   // Largest-remainder proportional allocation; bookId is the deterministic tie-breaker.
   const allocations = eligible.map(line => {
     const numerator = promotionDiscount * line.grossLineTotal;
-    return { line, amount: Math.floor(numerator / eligibleAmount), remainder: numerator % eligibleAmount };
+    return { line, amount: eligibleAmount ? Math.floor(numerator / eligibleAmount) : 0, remainder: eligibleAmount ? numerator % eligibleAmount : 0 };
   });
   let remainder = promotionDiscount - allocations.reduce((sum, item) => sum + item.amount, 0);
   allocations.sort((a, b) => b.remainder - a.remainder || a.line.bookId - b.line.bookId);

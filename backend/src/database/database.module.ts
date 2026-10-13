@@ -1,4 +1,4 @@
-import { Global, Inject, Injectable, Module, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { Global, Inject, Injectable, Module, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
 import { migrations } from './migrations';
@@ -6,9 +6,9 @@ import { migrations } from './migrations';
 export const DB_POOL = Symbol('DB_POOL');
 
 @Injectable()
-class DatabaseMigrationService implements OnApplicationBootstrap {
+class DatabaseMigrationService implements OnModuleInit {
   constructor(@Inject(DB_POOL) private readonly pool: Pool) {}
-  async onApplicationBootstrap() {
+  async onModuleInit() {
     await this.pool.query(`CREATE TABLE IF NOT EXISTS schema_migrations(id VARCHAR(180) PRIMARY KEY,applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
     for (const migration of migrations) {
       const client = await this.pool.connect();

@@ -14,6 +14,7 @@ class CancellationRequestDto { @IsString() @IsNotEmpty() @MaxLength(500) reason!
 export class OrdersController {
   constructor(private readonly orders: OrdersService) {}
   @Get() list(@CurrentUser() user: SessionUser) { return this.orders.listForUser(user); }
+  @Post('voucher-candidates') candidates(@CurrentUser() user:SessionUser,@Body() dto:QuoteOrderDto){return this.orders.voucherCandidates(user,dto)}
   @Post('quote') quote(@CurrentUser() user: SessionUser, @Body() dto: QuoteOrderDto) { return this.orders.quote(user, dto); }
   @Post() create(@CurrentUser() user: SessionUser, @Body() dto: CreateOrderDto) { return this.orders.create(user, dto); }
   @Get(':id') detail(@CurrentUser() user: SessionUser, @Param('id', ParseIntPipe) id: number) { return this.orders.detail(id, user); }

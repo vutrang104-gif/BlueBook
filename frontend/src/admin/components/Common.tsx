@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Ellipsis, LoaderCircle } from 'lucide-react';
 import type { ChartPoint } from '../types';
 
@@ -9,8 +10,9 @@ export function PageHeader({ eyebrow, title, description, action }: { eyebrow: s
   return <header className="bo-page-head"><div className="bo-page-heading"><span className="bo-overline">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action && <div className="bo-page-action">{action}</div>}</header>;
 }
 
-export function StatCard({ label, value, icon, note, tone = 'green' }: { label: string; value: string | number; icon?: ReactNode; note?: string; tone?: 'green' | 'blue' | 'gold' | 'clay' | 'sage' }) {
-  return <article className={`bo-stat-card ${tone}`}><div className="bo-stat-icon">{icon}</div><div><span>{label}</span><strong>{value}</strong>{note && <small>{note}</small>}</div></article>;
+export function StatCard({ label, value, icon, note, tone = 'green', to }: { label: string; value: string | number; icon?: ReactNode; note?: string; tone?: 'green' | 'blue' | 'gold' | 'clay' | 'sage'; to?:string }) {
+  const content=<><div className="bo-stat-icon">{icon}</div><div><span>{label}</span><strong>{value}</strong>{note && <small>{note}</small>}</div></>;
+  return to?<Link className={`bo-stat-card ${tone} is-actionable`} to={to}>{content}</Link>:<article className={`bo-stat-card ${tone}`}>{content}</article>;
 }
 
 export function StatusBadge({ status, children }: { status: string; children?: ReactNode }) {
@@ -48,6 +50,6 @@ export function RevenueChart({ points }: { points: ChartPoint[] }) {
   </svg>{values.every(value => value === 0) && <div className="bo-chart-zero">Chưa phát sinh doanh thu hoàn tất trong kỳ này</div>}</div>;
 }
 
-export function Modal({ title, children, onClose, wide = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
-  return <div className="bo-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}><section className={`bo-modal${wide?' is-wide':''}`} role="dialog" aria-modal="true" aria-label={title}><button className="bo-close" aria-label="Đóng" onClick={onClose}>×</button><span className="bo-overline">BLUEBOOK BACK OFFICE</span><h2>{title}</h2>{children}</section></div>;
+export function Modal({ title, children, onClose, wide = false, busy = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; busy?: boolean }) {
+  return <div className="bo-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}><section className={`bo-modal${wide?' is-wide':''}`} role="dialog" aria-modal="true" aria-label={title}><button disabled={busy} className="bo-close" aria-label="Đóng" onClick={onClose}>×</button><span className="bo-overline">BLUEBOOK BACK OFFICE</span><h2>{title}</h2>{children}</section></div>;
 }

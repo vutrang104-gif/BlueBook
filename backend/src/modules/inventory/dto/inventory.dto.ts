@@ -4,7 +4,7 @@ import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } fro
 export class InventoryQueryDto {
   @IsOptional() @IsString() q?: string;
   @IsOptional() @IsString() category?: string;
-  @IsOptional() @IsIn(['in_stock','low','out']) stock?: string;
+  @IsOptional() @IsIn(['in_stock','low','out','attention']) stock?: string;
   @IsOptional() @IsIn(['stock_asc','stock_desc','title_asc']) sort?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) page = 1;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit = 20;

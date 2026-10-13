@@ -1,39 +1,24 @@
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronRight,
-  Eye,
-  MessageSquare,
-  PackageCheck,
-} from "lucide-react";
+import { PackageCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { api } from "../services/api";
 import type { Order } from "../types/app";
-import { OrderReviewModal } from "../components/Reviews";
+import { AccountModal } from "./account/AccountModal";
+import { AccountReviews } from "./account/AccountReviews";
+import { OrderDetailView } from "./account/OrderDetailView";
+import {
+  money,
+  labels,
+  orderCode,
+  orderDate,
+} from "./account/orderPresentation";
 
-const money = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-});
-const labels: Record<Order["status"], string> = {
-  pending: "Chờ duyệt",
-  approved: "Đã duyệt",
-  rejected: "Đã từ chối",
-  completed: "Hoàn tất",
-  cancelled: "Đã hủy",
-};
-const orderCode = (id: number) => `#${String(id).padStart(4, "0")}`;
-const orderDate = (value: string) => new Date(value).toLocaleString("vi-VN");
-const shippingAddress = (order: Order) =>
-  [
-    order.shipping_address_line,
-    order.shipping_ward,
-    order.shipping_district,
-    order.shipping_province,
-  ]
-    .filter(Boolean)
-    .join(", ") || order.address;
+const orderFilters = [
+  { value: "all", label: "Tất cả", statuses: [] },
+  { value: "processing", label: "Đang xử lý", statuses: ["pending", "approved"] },
+  { value: "completed", label: "Hoàn tất", statuses: ["completed"] },
+  { value: "unsuccessful", label: "Không thành công", statuses: ["rejected", "cancelled"] },
+] as const;
 
 export function OrdersPage() {
   const location = useLocation();
@@ -43,6 +28,13 @@ export function OrdersPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState<(typeof orderFilters)[number]["value"]>("all");
+  const [cancellationDialog, setCancellationDialog] = useState<
+    "cancel" | "request" | null
+  >(null);
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [cancellationOrder,setCancellationOrder]=useState<Order|null>(null);
+  const [reviewingBookId, setReviewingBookId] = useState<number>();
   const [reviewing, setReviewing] = useState<Order | null>(null);
 
   useEffect(() => {
@@ -74,21 +66,26 @@ export function OrdersPage() {
     }
   };
 
+  useEffect(() => {
+    const id=Number(new URLSearchParams(location.search).get('orderId'));
+    if(!Number.isSafeInteger(id)||id<1)return;
+    let active=true;setDetailLoading(true);
+    api.orderDetail(id).then(order=>{if(active){setSelected(order);setError('')}}).catch(cause=>{if(active)setError(cause.message)}).finally(()=>{if(active)setDetailLoading(false)});
+    return()=>{active=false};
+  },[location.search]);
   const cancel = async () => {
-    if (
-      !selected ||
-      selected.status !== "pending" ||
-      !window.confirm("Hủy đơn đang chờ xử lý này?")
-    )
-      return;
+    const target=cancellationOrder||selected;
+    if (!target || target.status !== "pending" || cancelling) return;
     setCancelling(true);
     setError("");
     try {
       const updated = await api.cancelOrder(
-        selected.id,
+        target.id,
         "Khách hàng yêu cầu hủy",
       );
-      setSelected(updated);
+      if(selected?.id===updated.id)setSelected(updated);
+      setCancellationDialog(null);
+      setCancellationOrder(null);
       setOrders((current) =>
         current.map((order) => (order.id === updated.id ? updated : order)),
       );
@@ -100,319 +97,262 @@ export function OrdersPage() {
   };
   const retryPayment = async () => {
     if (!selected) return;
-    try { const payment = await api.retryPayment(selected.id); if (payment.checkoutUrl) window.location.assign(payment.checkoutUrl); }
-    catch (reason) { setError((reason as Error).message); }
+    try {
+      const payment = await api.retryPayment(selected.id);
+      if (payment.checkoutUrl) window.location.assign(payment.checkoutUrl);
+    } catch (reason) {
+      setError((reason as Error).message);
+    }
   };
   const requestCancellation = async () => {
-    if (!selected) return; const reason = window.prompt('Lý do yêu cầu hủy đơn (tối đa 500 ký tự)')?.trim(); if (!reason) return;
-    try { await api.requestCancellation(selected.id, reason); setSelected(await api.orderDetail(selected.id)); }
-    catch (cause) { setError((cause as Error).message); }
+    if (!selected) return;
+    const reason = cancellationReason.trim();
+    if (!reason || reason.length > 500) return;
+    setCancelling(true);
+    setError("");
+    try {
+      await api.requestCancellation(selected.id, reason);
+      setSelected(await api.orderDetail(selected.id));
+      setCancellationDialog(null);
+    } catch (cause) {
+      setError((cause as Error).message);
+    } finally {
+      setCancelling(false);
+    }
   };
 
+  const reviewChanged = () => {
+    void api
+      .myOrders()
+      .then(setOrders)
+      .catch((reason) => setError((reason as Error).message));
+    if (selected)
+      void api
+        .orderDetail(selected.id)
+        .then(setSelected)
+        .catch((reason) => setError((reason as Error).message));
+  };
+  const openReview = (order: Order, bookId?: number) => {
+    setReviewingBookId(bookId);
+    setReviewing(order);
+  };
+  const cancellationModal = cancellationDialog && (
+    <AccountModal
+      title={
+        cancellationDialog === "cancel" ? "Hủy đơn hàng" : "Yêu cầu hủy đơn"
+      }
+      description={(cancellationOrder||selected) ? `Đơn ${orderCode((cancellationOrder||selected)!.id)}` : undefined}
+      busy={cancelling}
+      onClose={() => {setCancellationDialog(null);setCancellationOrder(null)}}
+      width={500}
+      footer={
+        <>
+          <button
+            className="outline-button"
+            disabled={cancelling}
+            onClick={() => {setCancellationDialog(null);setCancellationOrder(null)}}
+          >
+            Quay lại
+          </button>
+          <button
+            className="primary-button"
+            disabled={
+              cancelling ||
+              (cancellationDialog === "request" && !cancellationReason.trim())
+            }
+            onClick={() =>
+              void (cancellationDialog === "cancel"
+                ? cancel()
+                : requestCancellation())
+            }
+          >
+            {cancelling ? "Đang gửi…" : "Xác nhận"}
+          </button>
+        </>
+      }
+    >
+      {cancellationDialog === "cancel" ? (
+        <p>Bạn có chắc muốn hủy đơn đang chờ xử lý này?</p>
+      ) : (
+        <label className="account-review-comment">
+          Lý do yêu cầu hủy
+          <textarea
+            maxLength={500}
+            value={cancellationReason}
+            onChange={(event) => setCancellationReason(event.target.value)}
+          />
+        </label>
+      )}
+      {error && (
+        <div className="form-error" role="alert">
+          {error}
+        </div>
+      )}
+    </AccountModal>
+  );
+  const reviewModal = reviewing && (
+    <AccountReviews
+      order={reviewing}
+      initialBookId={reviewingBookId}
+      onClose={() => setReviewing(null)}
+      onChanged={reviewChanged}
+    />
+  );
   if (selected)
     return (
-      <main className="customer-page orders-page orders-detail-page">
-        <div className="wrap">
-          <nav className="detail-breadcrumb" aria-label="Điều hướng đơn hàng">
-            <button
-              onClick={() => {
-                setSelected(null);
-                setError("");
-              }}
-            >
-              <ArrowLeft />
-              Đơn mua sách
-            </button>
-            <ChevronRight />
-            <span>Đơn {orderCode(selected.id)}</span>
-          </nav>
-          <div className="order-detail-heading">
-            <div>
-              <span className="eyebrow">CHI TIẾT ĐƠN HÀNG</span>
-              <h1>Đơn {orderCode(selected.id)}</h1>
-              <p>Đặt lúc {orderDate(selected.created_at)}</p>
-            </div>
-            <span className={`order-status ${selected.status}`}>
-              {labels[selected.status]}
-            </span>
-          </div>
-          {error && <div className="notice error">{error}</div>}
-          {detailLoading && (
-            <div className="order-detail-loading">
-              Đang đồng bộ lịch sử đơn hàng…
-            </div>
-          )}
-          <div className="order-detail-layout">
-            <aside className="order-detail-main-card order-detail-meta">
-              <section>
-                <span className="order-section-label">THÔNG TIN NGƯỜI MUA</span>
-                <dl>
-                  <div>
-                    <dt>Họ tên</dt>
-                    <dd>{selected.user_name || selected.customer_name}</dd>
-                  </div>
-                  <div>
-                    <dt>Email</dt>
-                    <dd>{selected.email}</dd>
-                  </div>
-                  <div>
-                    <dt>Điện thoại</dt>
-                    <dd>{selected.phone || selected.shipping_phone}</dd>
-                  </div>
-                </dl>
-              </section>
-              <section>
-                <span className="order-section-label">THÔNG TIN GIAO HÀNG</span>
-                <dl>
-                  <div>
-                    <dt>Người nhận</dt>
-                    <dd>
-                      {selected.shipping_recipient_name ||
-                        selected.customer_name}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Điện thoại</dt>
-                    <dd>{selected.shipping_phone || selected.phone}</dd>
-                  </div>
-                  <div>
-                    <dt>Địa chỉ</dt>
-                    <dd>{shippingAddress(selected)}</dd>
-                  </div>
-                  {(selected.shipping_note || selected.note) && (
-                    <div>
-                      <dt>Ghi chú</dt>
-                      <dd>{selected.shipping_note || selected.note}</dd>
-                    </div>
-                  )}
-                </dl>
-              </section>
-            </aside>
-            <section className="order-detail-main-card order-detail-content">
-              <section>
-                <div className="order-section-heading">
-                  <span className="order-section-label">SẢN PHẨM</span>
-                  <small>{selected.items.length} đầu sách</small>
-                </div>
-                <div className="detail-order-products">
-                  {selected.items.map((item, index) => (
-                    <div key={`${item.bookId}-${index}`}>
-                      <div
-                        className="order-item-cover"
-                        style={{
-                          backgroundImage: item.imageUrl
-                            ? `url(${item.imageUrl})`
-                            : undefined,
-                        }}
-                      >
-                        {!item.imageUrl && item.title.slice(0, 1)}
-                      </div>
-                      <span>
-                        <b>{item.title}</b>
-                        <small>
-                          {money.format(item.price)} × {item.quantity}
-                          {item.promotionDiscountAmount > 0
-                            ? ` · voucher -${money.format(item.promotionDiscountAmount)}`
-                            : ""}
-                          {item.vipDiscountAmount > 0
-                            ? ` · VIP -${money.format(item.vipDiscountAmount)}`
-                            : ""}
-                        </small>
-                      </span>
-                      <strong>{money.format(item.netLineTotal)}</strong>
-                    </div>
-                  ))}
-                </div>
-                <div className="order-pricing-summary">
-                  <div>
-                    <span>Tạm tính</span>
-                    <strong>{money.format(selected.gross_subtotal)}</strong>
-                  </div>
-                  {selected.promotion_discount > 0 && (
-                    <div>
-                      <span>Voucher {selected.promotion?.code}</span>
-                      <strong>
-                        -{money.format(selected.promotion_discount)}
-                      </strong>
-                    </div>
-                  )}
-                  {selected.vip_discount > 0 && (
-                    <div>
-                      <span>
-                        Ưu đãi {selected.vip?.tierName}{" "}
-                        {selected.vip?.discountPercent}%
-                      </span>
-                      <strong>-{money.format(selected.vip_discount)}</strong>
-                    </div>
-                  )}
-                  {selected.total_discount > 0 && (
-                    <div>
-                      <span>Tổng giảm</span>
-                      <strong>-{money.format(selected.total_discount)}</strong>
-                    </div>
-                  )}
-                  <div className="order-total-row">
-                    <span>Thành tiền</span>
-                    <strong>{money.format(selected.total)}</strong>
-                  </div>
-                  {selected.vip && (
-                    <small>
-                      Hạng khi đặt hàng: {selected.vip.tierName} ·{" "}
-                      {selected.vip.discountPercent}%
-                    </small>
-                  )}
-                  {!selected.vip && (
-                    <small>Hạng khi đặt hàng: Legacy / Không xác định</small>
-                  )}
-                </div>
-              </section>
-              <section className="order-history-section">
-                <span className="order-section-label">LỊCH SỬ ĐƠN HÀNG</span>
-                {selected.status_history?.length ? (
-                  <ol className="order-timeline">
-                    {selected.status_history.map((event) => (
-                      <li key={event.id}>
-                        <i aria-hidden="true" />
-                        <div>
-                          <b>{labels[event.to_status]}</b>
-                          <time>{orderDate(event.created_at)}</time>
-                          {event.reason && <p>{event.reason}</p>}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="order-history-empty">
-                    Lịch sử trạng thái đang được đồng bộ.
-                  </p>
-                )}
-              </section>
-              <section className="order-detail-actions payment-status-panel">
-                <p><b>Trạng thái đơn:</b> {labels[selected.status]}</p>
-                <p><b>Thanh toán:</b> {selected.payment?.status === 'paid' ? `Đã thanh toán qua ${selected.payment.method === 'payos' ? 'payOS' : 'COD'}` : selected.payment_method === 'payos' ? 'Chưa thanh toán qua payOS' : selected.payment ? 'Chưa thanh toán (COD)' : 'Legacy / Không có dữ liệu'}</p>
-                {selected.payment_method === 'payos' && selected.status === 'pending' && selected.payment?.status !== 'paid' && <><p>Hạn thanh toán: {selected.payment_deadline_at ? orderDate(selected.payment_deadline_at) : '—'}</p><button className="primary-button" onClick={() => void retryPayment()}>Thanh toán lại</button></>}
-                {selected.refund && <p><b>Hoàn tiền:</b> {money.format(selected.refund.amount)} đã cộng vào Số dư hoàn tiền.</p>}
-              </section>
-              {selected.status === "pending" && (
-                <section className="order-detail-actions">
-                  <p>
-                    Đơn đang chờ BlueBook xác nhận. Bạn vẫn có thể hủy trong
-                    giai đoạn này.
-                  </p>
-                  <button
-                    className="secondary-button"
-                    disabled={cancelling}
-                    onClick={() => void cancel()}
-                  >
-                    {cancelling ? "Đang hủy…" : "Hủy đơn"}
-                  </button>
-                </section>
-              )}
-              {selected.status === 'approved' && !selected.cancellation_request && <section className="order-detail-actions"><button className="secondary-button" onClick={() => void requestCancellation()}>Yêu cầu hủy</button></section>}
-              {selected.cancellation_request && <section className="order-detail-actions"><p>Yêu cầu hủy: <b>{selected.cancellation_request.status}</b></p><p>{selected.cancellation_request.reason}</p>{selected.cancellation_request.review_note&&<p>Phản hồi: {selected.cancellation_request.review_note}</p>}</section>}
-            </section>
-          </div>
-        </div>
-      </main>
+      <OrderDetailView
+        selected={selected}
+        error={error}
+        detailLoading={detailLoading}
+        cancelling={cancelling}
+        onBack={() => {
+          setSelected(null);
+          setError("");
+        }}
+        onCancel={() => {
+          setError("");
+          setCancellationDialog("cancel");
+        }}
+        onRequestCancellation={() => {
+          setError("");
+          setCancellationReason("");
+          setCancellationDialog("request");
+        }}
+        retryPayment={retryPayment}
+        openReview={openReview}
+        dialogs={
+          <>
+            {reviewModal}
+            {cancellationModal}
+          </>
+        }
+      />
     );
-
+  const activeStatuses: readonly Order["status"][] =
+    orderFilters.find((item) => item.value === filter)!.statuses;
+  const shown = orders.filter(
+    (order) => filter === "all" || activeStatuses.includes(order.status),
+  );
   return (
-    <main className="customer-page orders-page">
-      <div className="wrap">
-        <div className="orders-heading">
-          <span className="eyebrow">LỊCH SỬ MUA SÁCH</span>
-          <h1>Đơn của tôi</h1>
-          <p>Theo dõi trạng thái xác nhận và giao sách.</p>
+    <div className="orders-page">
+      <div className="account-section-heading">
+        <h2>Đơn hàng của tôi</h2>
+        <p>
+          Theo dõi trạng thái đơn, xem chi tiết và đánh giá sản phẩm đã mua.
+        </p>
+      </div>
+      {location.state?.ordered && (
+        <div className="form-success">
+          Đơn hàng đã được gửi và đang chờ BlueBook xác nhận.
         </div>
-        {location.state?.ordered && (
-          <div className="success-banner">
-            <CheckCircle2 />
-            Đơn hàng đã được gửi và đang chờ BlueBook xác nhận.
-          </div>
-        )}
-        {error ? (
-          <div className="notice error">{error}</div>
-        ) : loading ? (
-          <div className="notice">Đang tải đơn hàng…</div>
-        ) : orders.length === 0 ? (
-          <section className="empty-page-state order-empty-state">
-            <PackageCheck />
-            <span className="eyebrow">TỦ SÁCH ĐANG CHỜ</span>
-            <h2>Bạn chưa có đơn hàng nào</h2>
-            <p>Những cuốn sách bạn đặt sẽ xuất hiện tại đây để bạn theo dõi.</p>
-            <Link className="primary-button" to="/books">
-              Khám phá tủ sách
-            </Link>
-          </section>
-        ) : (
-          <div className="order-list">
-            {orders.map((order) => {
-              const distinct = Array.from(
-                new Map(
-                  order.items
-                    .filter((item) => item.bookId !== null)
-                    .map((item) => [item.bookId, item]),
-                ).values(),
-              );
-              const complete =
-                distinct.length > 0 && distinct.every((item) => item.review);
-              return (
-                <article className="order-card" key={order.id}>
-                  <div className="order-card-code">
-                    <b>Đơn {orderCode(order.id)}</b>
-                    <small>{orderDate(order.created_at)}</small>
+      )}
+      <div className="account-order-tabs" role="tablist">
+        {orderFilters.map(({ value, label }) => (
+          <button
+            key={value}
+            role="tab"
+            aria-selected={filter === value}
+            className={filter === value ? "active" : ""}
+            onClick={() => setFilter(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {error ? (
+        <div className="form-error">{error}</div>
+      ) : loading ? (
+        <div className="notice">Đang tải đơn hàng…</div>
+      ) : !shown.length ? (
+        <section className="address-empty">
+          <PackageCheck />
+          <h3>
+            {orders.length
+              ? "Chưa có đơn hàng trong trạng thái này"
+              : "Bạn chưa có đơn hàng nào"}
+          </h3>
+          <Link className="primary-button" to="/books">
+            Khám phá tủ sách
+          </Link>
+        </section>
+      ) : (
+        <div className="order-list">
+          {shown.map((order) => {
+            const distinct = Array.from(
+              new Map(
+                order.items
+                  .filter((item) => item.bookId !== null)
+                  .map((item) => [item.bookId, item]),
+              ).values(),
+            );
+            const complete =
+              distinct.length > 0 && distinct.every((item) => item.review);
+            return (
+              <article className="order-card" key={order.id} role="button" tabIndex={0} aria-label={`Xem chi tiết đơn ${orderCode(order.id)}`} onClick={()=>void openOrder(order)} onKeyDown={event=>{if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();void openOrder(order)}}}>
+                <div className="order-card-code">
+                  <b>Đơn {orderCode(order.id)}</b>
+                  <small>{orderDate(order.created_at)}</small>
+                </div>
+                <span className={`order-status ${order.status}`}>
+                  {labels[order.status]}
+                </span>
+                <div className="order-card-books">
+                  <div className="order-item-cover">
+                    {order.items[0]?.imageUrl ? (
+                      <img src={order.items[0].imageUrl} alt="" />
+                    ) : (
+                      <PackageCheck />
+                    )}
                   </div>
-                  <div className="order-card-books">
+                  <div>
                     <b>{order.items[0]?.title || "Đơn sách BlueBook"}</b>
                     <small>
-                      {order.items.length > 1
-                        ? `và ${order.items.length - 1} đầu sách khác`
-                        : `${order.items.reduce((sum, item) => sum + item.quantity, 0)} sản phẩm`}
+                      {order.items.reduce(
+                        (sum, item) => sum + item.quantity,
+                        0,
+                      )}{" "}
+                      sản phẩm
                     </small>
                   </div>
-                  <span className={`order-status ${order.status}`}>
-                    {labels[order.status]}
-                  </span>
-                  <strong className="order-card-total">
-                    {money.format(order.total)}
-                  </strong>
-                  <div className="order-card-actions">
+                </div>
+                <div className="order-card-total">
+                  <small>Tổng thanh toán</small>
+                  <strong>{money.format(order.cash_payable ?? order.total)}</strong>
+                </div>
+                <div className="order-card-actions">
+                  {order.status === "pending" && (
                     <button
-                      className="view-order-button"
-                      onClick={() => void openOrder(order)}
+                      className="outline-button"
+                      onClick={(event) => {
+                        event.stopPropagation();setCancellationOrder(order);setError("");
+                        setCancellationDialog("cancel");
+                      }}
                     >
-                      <Eye />
-                      Xem chi tiết
+                      Hủy đơn
                     </button>
-                    {order.status === "completed" &&
-                      (complete ? (
-                        <span className="order-reviewed">
-                          <CheckCircle2 />
-                          Đã đánh giá
-                        </span>
-                      ) : (
-                        <button
-                          className="review-order-button"
-                          onClick={() => setReviewing(order)}
-                        >
-                          <MessageSquare />
-                          Đánh giá
-                        </button>
-                      ))}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-        {reviewing && (
-          <OrderReviewModal
-            order={reviewing}
-            onClose={() => setReviewing(null)}
-            onChanged={() => void api.myOrders().then(setOrders)}
-          />
-        )}
-      </div>
-    </main>
+                  )}
+                  {order.status === "completed" && (
+                    <button
+                      className="primary-button"
+                      onClick={event => {event.stopPropagation();openReview(order)}}
+                    >
+                      {complete ? "Xem đánh giá" : "Đánh giá"}
+                    </button>
+                  )}
+                  <button
+                    className="outline-button"
+                    onClick={event => {event.stopPropagation();void openOrder(order)}}
+                  >
+                    Xem chi tiết
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+      {reviewModal}
+      {cancellationModal}
+    </div>
   );
 }

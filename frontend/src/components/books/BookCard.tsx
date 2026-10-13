@@ -1,3 +1,4 @@
+import { bookIsPurchasable } from '../../features/store/bookAvailability';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../features/store/StoreContext';
@@ -14,6 +15,6 @@ export function BookCard({ book }: { book: Book }) {
     <div className="book-cover" style={{ backgroundColor: colors[book.id % colors.length], backgroundImage: book.image_url ? `url(${book.image_url})` : undefined }}>
       {!book.image_url && <><span className="cover-top">BLUEBOOK / COLLECTION</span><span className="cover-title">{book.title}</span><span className="cover-author">{book.author}</span><span className="cover-mark">✳</span></>}
     </div>
-    <div className="book-info"><div className="book-category">{book.category || 'Sách hay'}</div><h3>{book.title}</h3><p>{book.author}</p><div className="book-bottom"><div><strong>{money.format(book.price)}</strong><small>Còn {book.stock} cuốn</small></div>{user?.role === 'customer' && <button className="add-cart" disabled={book.stock === 0} onClick={event => { event.stopPropagation(); addToCart(book); }} title="Thêm vào giỏ"><Plus size={18}/></button>}</div></div>
+    <div className="book-info"><div className="book-category">{book.category || 'Sách hay'}</div><h3>{book.title}</h3><p>{book.author}</p><div className="book-bottom"><div><strong>{money.format(book.price)}</strong><small>Còn {book.stock} cuốn</small></div>{user?.role === 'customer' && <button className="add-cart" disabled={!bookIsPurchasable(book)} onClick={event => { event.stopPropagation(); addToCart(book); }} title="Thêm vào giỏ"><Plus size={18}/></button>}</div></div>
   </article>;
 }

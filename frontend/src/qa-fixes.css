@@ -1,0 +1,81 @@
+.toast-stack {
+ position:fixed; top:22px; right:22px; z-index:2000;
+ display:grid; gap:8px; width:min(340px,calc(100vw - 44px)); pointer-events:none;
+}
+.app-toast {
+ display:flex; align-items:flex-start; gap:10px; padding:12px;
+ border:1px solid #dde5e9; border-radius:12px; background:#fff; color:#233d50;
+ box-shadow:0 4px 20px rgba(16,45,79,.12); pointer-events:auto;
+ animation:toast-enter .2s ease-out both;
+}
+.app-toast-icon {flex:none; margin-top:1px; color:#347257}
+.app-toast.error .app-toast-icon {color:#b34a43}
+.app-toast.info .app-toast-icon {color:#315f87}
+.app-toast.success {border-color:#d7e7dd; background:#f6fbf8}
+.app-toast.error {border-color:#eddbd9; background:#fff8f7}
+.app-toast.info {border-color:#d9e5f0; background:#f7faff}
+.app-toast-copy {flex:1; min-width:0}
+.app-toast-copy b {display:block; font-size:12px; font-weight:650; line-height:1.4}
+.app-toast-copy p {margin:3px 0 0; font-size:12px; line-height:1.45; color:#637481; overflow-wrap:anywhere}
+.app-toast button {display:grid; place-items:center; flex:none; width:26px; height:26px; margin:-3px -3px 0 0; padding:0; border:0; border-radius:6px; background:transparent; color:#7a8994}
+.app-toast button:hover {background:#f0f4f6; color:#294c66}
+.app-toast button:focus-visible {outline:2px solid #315f87; outline-offset:2px}
+.app-toast.is-leaving {animation:toast-exit .18s ease-in both; pointer-events:none}
+@keyframes toast-enter {from{opacity:0;transform:translateY(-6px) translateX(8px)}to{opacity:1;transform:translate(0)}}
+@keyframes toast-exit {from{opacity:1;transform:translate(0)}to{opacity:0;transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.app-toast,.app-toast.is-leaving{animation:none}.app-toast.is-leaving{opacity:0}}
+.bo-form-error,.voucher-ineligible-reason{color:#b42318;margin:8px 0;font-size:14px}.order-card[tabindex]{cursor:pointer}.order-card[tabindex]:hover{box-shadow:0 5px 20px #0001}.order-card[tabindex]:focus-visible{outline:2px solid #153a57;outline-offset:3px}.account-review-items{display:grid;gap:20px}.account-review-item{padding:16px;border:1px solid #deded6;border-radius:12px}.account-review-item header{display:flex;gap:14px;align-items:center}.account-review-item img{width:48px;height:66px;object-fit:cover}.account-review-item textarea{width:100%;min-height:90px}.detail-order-products a{color:inherit}.voucher-group-heading{margin:16px 0 8px}.voucher-usage{font-size:13px;margin:6px 0}.quote-pending{opacity:.7}
+
+.voucher-picker .voucher-ineligible-reason{color:#b42318}
+
+/* Account flows alone use the shared header in normal document flow. */
+.review-readonly-note {font-size:12px; line-height:1.5; color:#73818b; margin:8px 0}
+/* Keep the close control and footer outside the scrolling voucher body. */
+.voucher-picker-backdrop {position:fixed; inset:0; z-index:1400; display:flex; align-items:center; justify-content:center; padding:16px; overflow:hidden}
+.voucher-picker {display:flex; flex-direction:column; width:min(900px,100%); max-height:83vh; max-height:83dvh; min-height:0; border-radius:14px}
+.voucher-picker > header,.voucher-picker > footer {flex:0 0 auto; padding:12px 16px}
+.voucher-picker > header h2 {font-size:19px; margin-top:3px}
+.voucher-picker > header > button {display:grid; place-items:center; flex:none; width:32px; height:32px; padding:0; border-radius:8px}
+.voucher-picker > header > button:hover {background:#edf2f5}
+.voucher-picker-code {flex:0 0 auto; padding:12px 16px; border-bottom:1px solid #dde5ed}
+.voucher-picker-code > label {display:block; margin-bottom:7px; color:#50667a; font-size:10px; font-weight:600; letter-spacing:.08em}
+.voucher-picker-body {flex:1 1 auto; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain; gap:14px; padding:14px 16px}
+.voucher-picker .voucher-ticket--picker {display:grid; grid-template-columns:144px minmax(0,1fr); align-items:stretch; gap:0; min-height:130px; padding:0; border-radius:10px; margin-bottom:8px}
+.voucher-picker .voucher-ticket-stub {padding:10px 6px}
+.voucher-picker .voucher-ticket-stub strong {font-size:20px; margin:0; line-height:1.2; white-space:nowrap; overflow-wrap:normal}
+.voucher-picker .voucher-ticket-body {min-width:0; padding:10px 12px}
+.voucher-picker .voucher-ticket-body h3 {font-size:13px; margin:5px 0}
+.voucher-picker .voucher-ticket-details {font-size:11px; line-height:1.4}
+.voucher-picker .voucher-ticket-details p {margin:4px 0}
+.voucher-picker .voucher-ticket-body > footer {gap:6px; margin-top:8px; font-size:10.5px}
+.voucher-picker .voucher-ticket-action button {min-height:30px; padding:5px 9px; font-size:11px}
+.voucher-picker .voucher-usage,.voucher-picker .voucher-ineligible-reason {margin:5px 0 10px; font-size:11px; line-height:1.45}
+.voucher-picker .voucher-group-heading {margin:10px 0 8px; font-size:13px}
+.voucher-picker .voucher-entry input,.voucher-picker .voucher-entry button {min-height:38px; font-size:12px}
+.voucher-picker .voucher-entry-error {margin:6px 0 0; color:#b42318; font-size:12px; line-height:1.45}
+.voucher-picker .voucher-entry-loading {margin:6px 0 0; color:#687c8c; font-size:12px}
+.voucher-allowance {display:inline-block; max-width:100%; padding:3px 6px; border-radius:5px; background:#ffffff26; color:inherit; font-size:10px; line-height:1.25; font-weight:600}
+.voucher-ticket--wallet .voucher-ticket-stub {gap:5px}
+.account-page .order-status {display:inline-flex; align-items:center; justify-content:center; min-width:140px; height:30px; padding:0 18px; border-radius:999px; line-height:1.2; white-space:nowrap; text-align:center}
+.account-page .order-status.pending {background:#f5eee2; color:#805d2d}
+.account-page .order-status.approved {background:#e8eff6; color:#345a7a}
+.account-page .order-status.completed {background:#e9f4ed; color:#38664e}
+.account-page .order-status.cancelled,.account-page .order-status.rejected {background:#faece9; color:#974b43}
+.account-page .order-card {padding:18px 20px; row-gap:14px}
+.account-page .order-card-books {min-width:0}
+.account-page .order-card-books b {display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; line-height:1.45}
+.order-product-review-state {display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:9px; color:#6b7e8c; font-size:11px}
+.order-product-review-state .review-stars {gap:2px}
+.order-product-review-state .review-stars svg {width:13px; height:13px}
+.order-product-review-state button {margin-left:auto}
+.account-page .order-card-books > div:last-child {gap:7px}
+@media(max-height:520px){.voucher-picker{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}}
+@media(max-width:600px){
+ .toast-stack {top:12px; right:12px; width:min(320px,calc(100vw - 24px))}
+ .voucher-picker-backdrop {padding:12px}
+ .voucher-picker {width:100%; max-height:92vh; max-height:min(92dvh,calc(100dvh - 24px)); border-radius:12px}
+ .voucher-picker-body {padding:12px}
+ .voucher-picker .voucher-ticket--picker {grid-template-columns:106px minmax(0,1fr); min-height:0}
+ .voucher-picker .voucher-ticket-stub strong {font-size:14px}
+ .voucher-picker .voucher-ticket-body {padding:10px}
+}

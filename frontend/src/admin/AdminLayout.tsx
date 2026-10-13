@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Megaphone,
   Moon,
   ReceiptText,
   ShoppingBag,
@@ -37,6 +38,7 @@ const nav = [
     to: "/admin/promotions",
     icon: BadgePercent,
   },
+  { label: "Quản lý chiến dịch", to: "/admin/campaigns", icon: Megaphone },
   { group: "KHÁCH HÀNG", label: "Tài khoản", to: "/admin/users", icon: Users },
   { label: "Đánh giá", to: "/admin/reviews", icon: MessageSquare },
   {

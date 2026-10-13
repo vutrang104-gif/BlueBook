@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 430">
+  <defs>
+    <linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#346cad"/><stop offset=".5" stop-color="#194d8b"/><stop offset="1" stop-color="#123b73"/></linearGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d7eafa"/><stop offset=".55" stop-color="#9bc4e8"/><stop offset="1" stop-color="#6395c7"/></linearGradient>
+    <clipPath id="window"><path d="M81 317V260a69 69 0 0 1 138 0v57Z"/></clipPath>
+  </defs>
+  <rect width="300" height="430" fill="url(#cloth)"/>
+  <rect x="18" y="17" width="264" height="396" rx="3" fill="none" stroke="#d5e3ed" stroke-opacity=".4"/>
+  <path d="M26 27v376M274 27v376" stroke="#9fc2e6" stroke-opacity=".13"/>
+  <text x="150" y="47" text-anchor="middle" fill="#d6e7f5" font-family="Arial,sans-serif" font-size="9" letter-spacing="3">BLUEBOOK COLLECTION</text>
+  <text x="150" y="96" text-anchor="middle" fill="#f6f2e7" font-family="Georgia,serif" font-size="30">Những</text>
+  <text x="150" y="130" text-anchor="middle" fill="#f6f2e7" font-family="Georgia,serif" font-size="33">chân trời mới</text>
+  <text x="150" y="155" text-anchor="middle" fill="#b8d4eb" font-family="Georgia,serif" font-style="italic" font-size="12">A world within every page</text>
+  <g clip-path="url(#window)">
+    <rect x="80" y="190" width="140" height="128" fill="url(#sky)"/>
+    <circle cx="169" cy="232" r="18" fill="#f3f0dd"/>
+    <path d="M74 300Q120 246 161 281T227 270V323H74Z" fill="#507eaf"/>
+    <path d="M70 314Q128 275 162 303T228 292V327H70Z" fill="#2d5b93"/>
+    <path d="M136 324Q180 305 156 287" fill="none" stroke="#d3e6ef" stroke-width="2" stroke-opacity=".7"/>
+  </g>
+  <path d="M81 317V260a69 69 0 0 1 138 0v57Z" fill="none" stroke="#d5e3ed" stroke-opacity=".68"/>
+  <path d="M73 317V260a77 77 0 0 1 154 0v57M65 317V260a85 85 0 0 1 170 0v57" fill="none" stroke="#b9d5ed" stroke-opacity=".18"/>
+  <path d="M83 332h134" stroke="#c9dde9" stroke-opacity=".38"/>
+  <text x="150" y="366" text-anchor="middle" fill="#d6e7f5" font-family="Arial,sans-serif" font-size="8" letter-spacing="2.4">READ. WANDER. DISCOVER.</text>
+  <circle cx="150" cy="390" r="12" fill="none" stroke="#cbdfea" stroke-opacity=".55"/>
+  <text x="150" y="395" text-anchor="middle" fill="#e7eff3" font-family="Georgia,serif" font-size="15" font-style="italic">B</text>
+</svg>

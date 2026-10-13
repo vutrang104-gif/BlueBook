@@ -16,14 +16,20 @@ import { VouchersPage } from './pages/account/VouchersPage';
 import { MembershipPage } from './pages/account/MembershipPage';
 import { RefundsPage } from './pages/account/RefundsPage';
 import { PaymentReturnPage } from './pages/PaymentReturnPage';
+import { NotificationsPage } from './features/notifications/Notifications';
+import { RewardsPage } from './pages/RewardsPage';
 import type { ReactNode } from 'react';
 
-function CustomerRoute({ children }: { children: ReactNode }) {
+function SignedInRoute({ children, customerOnly = false }: { children: ReactNode; customerOnly?: boolean }) {
   const { user, authReady, setLoginOpen } = useStore();
   if (!authReady) return <main className="customer-page"><div className="wrap notice">Đang kiểm tra phiên đăng nhập…</div></main>;
   if (!user) return <main className="customer-page"><section className="empty-page-state wrap"><h1>Đăng nhập để tiếp tục</h1><p>Khu vực này dành cho khách hàng BlueBook.</p><button className="primary-button" onClick={() => setLoginOpen(true)}>Đăng nhập</button></section></main>;
-  if (user.role !== 'customer') return <Navigate to="/admin" replace/>;
+  if (customerOnly && user.role !== 'customer') return <Navigate to="/admin" replace/>;
   return children;
+}
+
+function CustomerRoute({ children }: { children: ReactNode }) {
+  return <SignedInRoute customerOnly>{children}</SignedInRoute>;
 }
 
 function AdminRoute() {
@@ -41,9 +47,11 @@ export default function App() {
       <Route path="/" element={<HomePage/>}/>
       <Route path="/books" element={<BooksPage/>}/>
       <Route path="/books/:id" element={<BookDetailPage/>}/>
+      <Route path="/notifications" element={<CustomerRoute><NotificationsPage/></CustomerRoute>}/>
+      <Route path="/rewards" element={<SignedInRoute><RewardsPage/></SignedInRoute>}/>
       <Route path="/cart" element={<CustomerRoute><CartPage/></CustomerRoute>}/>
       <Route path="/checkout" element={<CustomerRoute><CheckoutPage/></CustomerRoute>}/>
-      <Route path="/orders" element={<CustomerRoute><OrdersPage/></CustomerRoute>}/>
+      <Route element={<CustomerRoute><AccountLayout/></CustomerRoute>}><Route path="/orders" element={<OrdersPage/>}/></Route>
       <Route path="/payment/return" element={<CustomerRoute><PaymentReturnPage/></CustomerRoute>}/>
       <Route path="/payment/cancel" element={<CustomerRoute><PaymentReturnPage/></CustomerRoute>}/>
       <Route path="/account" element={<CustomerRoute><AccountLayout/></CustomerRoute>}>

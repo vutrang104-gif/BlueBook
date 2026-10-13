@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../features/store/StoreContext';
+import { cartLineAvailability, cartLineAvailabilityLabel } from '../features/store/cartState';
 
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 
@@ -10,7 +11,7 @@ export function CartPage() {
 
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   const total = cart.reduce((sum, line) => sum + line.book.price * line.quantity, 0);
-  const hasStockIssue = cart.some(line => line.book.stock < line.quantity || line.book.stock < 1);
+  const hasStockIssue = cart.some(line => cartLineAvailability(line) !== 'available');
   const cartUnverified = cartReconciliation !== 'valid';
   const update = (id: number, delta: number) =>
     changeCart(cart.map(line => line.book.id === id
@@ -52,7 +53,7 @@ export function CartPage() {
           <div className="cart-rows-container">
             {cart.map(line => {
               const isLowStock = line.book.stock > 0 && line.book.stock <= 5;
-              const isOutOfStock = line.book.stock < 1;
+              const availability = cartLineAvailability(line);
               return (
                 <article className="cart-page-row" key={line.book.id}>
                   <Link
@@ -76,9 +77,13 @@ export function CartPage() {
                       <span>{line.book.author || 'BlueBook Studio'}</span>
                     </div>
                     <div className="cart-stock-status">
-                      {isOutOfStock
+                      {availability === 'inactive'
+                        ? <span className="cart-stock-pill out-of-stock">{cartLineAvailabilityLabel(availability)}</span>
+                        : availability === 'out-of-stock'
                         ? <span className="cart-stock-pill out-of-stock">Tạm hết hàng</span>
-                        : isLowStock
+                        : availability === 'insufficient-stock'
+                          ? <span className="cart-stock-pill out-of-stock">Chỉ còn {line.book.stock} cuốn</span>
+                          : isLowStock
                           ? <span className="cart-stock-pill low-stock">Chỉ còn {line.book.stock} cuốn</span>
                           : <span className="cart-stock-pill in-stock">Còn {line.book.stock} cuốn</span>}
                     </div>

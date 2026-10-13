@@ -1,0 +1,88 @@
+/* The opening uses the BlueBook sky palette; campaign scenes keep their own art direction. */
+.cinematic-home {
+  --home-sky: #eef4fd;
+  --home-ink: #12305f;
+  --home-muted: #4f6997;
+  --home-accent: #2467d4;
+  background: var(--home-sky);
+}
+.cinematic-stage { background: var(--home-sky); }
+.scene-one {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 32px;
+  padding: 120px max(5vw, calc((100vw - 1240px)/2)) 70px;
+  color: var(--home-ink);
+  background: radial-gradient(ellipse at 49% 44%, #fff 0%, #ffffffb8 24%, transparent 64%), radial-gradient(ellipse at 92% 24%, #c7dfff 0%, transparent 58%), radial-gradient(ellipse at 8% 94%, #d8e9ff 0%, transparent 48%), linear-gradient(135deg, #eaf3ff, #eef4fd 54%, #dbeaff);
+}
+.scene-one::before { background: linear-gradient(110deg, #ffffff33, transparent 60%); opacity: 1; }
+.scene-one-grain { display: none; }
+.scene-one-copy { width: 100%; max-width: 660px; align-self: center; }
+.scene-one .hero-kicker { color: #547baa; font-size: 9px; letter-spacing: .2em; }
+.scene-one h1 { margin: 27px 0 24px; font-size: clamp(56px, 5.6vw, 88px); line-height: 1.06; letter-spacing: -.055em; }
+.scene-one .hero-line-accent { color: #6684b8; font-size: .91em; }
+.scene-one-copy p { max-width: 485px; color: var(--home-muted); font-size: 14px; line-height: 1.8; }
+.scene-one .hero-actions { width: auto; flex-direction: row; gap: 12px; margin-top: 30px; }
+.scene-one .cinematic-primary, .scene-one .cinematic-secondary { min-height: 48px; border-radius: 12px; padding: 0 19px; gap: 16px; font-size: 11px; }
+.scene-one .cinematic-primary { color: #fff; background: var(--home-accent); box-shadow: 0 5px 14px #2467d41c; }
+.scene-one .cinematic-primary:hover { background: #1c56b6; }
+.scene-one .cinematic-secondary { color: #244f8c; background: #ffffff80; border-color: #b8cfe9; }
+.scene-one .cinematic-secondary:hover { background: #fff; border-color: #8daed8; }
+.scene-one button:focus-visible { outline: 2px solid var(--home-accent); outline-offset: 4px; }
+.scene-one .hero-index { color: #627fa6; }
+.scene-one .hero-index span { color: #264f85; }
+.scene-one .hero-index i { background: #a4beda; }
+.brand-book-wrap { position: relative; left: auto; right: auto; bottom: auto; width: 100%; height: min(66vh, 590px); opacity: 1; }
+.brand-book-wrap::after { content: ""; position: absolute; z-index: -1; width: 64%; height: 8%; bottom: 10%; border-radius: 50%; background: #3164a626; filter: blur(22px); transform: rotate(-10deg); }
+.brand-book-object { width: clamp(260px, 23.8vw, 340px); height: auto; aspect-ratio: 300/430; transform: rotateX(4deg) rotateY(-18deg) rotateZ(8deg); }
+.brand-book-front { display: block; padding: 0; overflow: hidden; border-left: 7px solid #123d76; border-radius: 3px 9px 9px 3px; background: #194d8b; box-shadow: inset 1px 0 #dcecff88, 12px 20px 36px #1c4e892e; }
+.brand-book-cover { display: block; width: 100%; height: 100%; object-fit: fill; }
+.brand-book-front::before { z-index: 1; background: linear-gradient(105deg, #ffffff14, transparent 18% 75%, #041d4430); }
+.brand-book-front::after { inset: 0; border: 0; border-radius: inherit; box-shadow: inset -3px 0 6px #061e3c3b, inset 0 1px #e1efff66; }
+.brand-book-back { background: #16457d; border-radius: 3px 9px 9px 3px; box-shadow: 16px 22px 40px #1c4e8933; }
+.brand-book-back::after { right: -14px; width: 16px; background: repeating-linear-gradient(0deg, #f4edde 0 1px, #e1d8c6 1px 2px); }
+.brand-book-page { background: linear-gradient(90deg, #d9d0bd, #fcf7ec 22%, #efe7d6); box-shadow: inset -7px 0 8px #68604b12, 0 0 0 1px #d6cbb566; }
+.brand-book-spine { left: -20px; width: 43px; background: linear-gradient(90deg, #123765, #20558f 50%, #133c71); color: #dce9f5; box-shadow: inset -1px 0 #e8f2ff33; font-size: 8px; letter-spacing: 3px; }
+.brand-book-ribbon { background: linear-gradient(180deg, #acd3e7, #669ac4); width: 14px; bottom: -24px; height: 62px; }
+.brand-world-aura { width: 110%; max-width: 550px; opacity: .5; }
+.brand-world-aura::before { background: radial-gradient(ellipse, #fff9, #acd1f933 40%, transparent 70%); filter: blur(12px); }
+.brand-world-arc { border-color: #739bd233; box-shadow: none; }
+.brand-world-stars { background: #7fa8d999; box-shadow: -82px 32px 0 -1px #84a7d588, 38px 23px 0 -1px #729fd577; }
+.brand-orbit { width: 105%; height: 65%; border-color: #7fa6d329; box-shadow: none; }
+.orbit-two { width: 85%; height: 48%; border-color: #7fa6d31f; }
+.cinematic-progress { background: #6995ce26; }
+.cinematic-progress span { background: #5085c8; }
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  .scene-one { gap: 15px; padding-inline: 5vw; }
+  .scene-one h1 { font-size: clamp(48px, 5.7vw, 66px); }
+  .scene-one .hero-kicker { font-size: 8px; letter-spacing: .12em; }
+  .scene-one-copy p { font-size: 13px; }
+  .scene-one .hero-actions { gap: 8px; }
+  .scene-one .cinematic-primary, .scene-one .cinematic-secondary { padding-inline: 12px; gap: 8px; font-size: 10px; }
+  .brand-book-object { width: clamp(220px, 27vw, 280px); }
+}
+@media (max-width: 700px) {
+  .cinematic-home, .cinematic-stage { height: 100svh; min-height: 740px; }
+  .scene-one { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 94px 24px 36px; }
+  .scene-one-copy { flex: 0 0 auto; align-self: auto; }
+  .scene-one .hero-kicker { max-width: 320px; font-size: 8px; line-height: 1.6; letter-spacing: .12em; }
+  .scene-one h1 { max-width: 100%; margin: 18px 0 16px; font-size: clamp(43px, 10.4vw, 66px); line-height: 1.05; }
+  .scene-one-copy p { max-width: 420px; font-size: 12px; line-height: 1.65; }
+  .scene-one .hero-actions { gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .scene-one .cinematic-primary, .scene-one .cinematic-secondary { min-height: 43px; padding-inline: 12px; gap: 8px; font-size: 10px; }
+  .brand-book-wrap { flex: 1 1 auto; min-height: 240px; height: auto; width: min(100%, 420px); align-self: center; }
+  .brand-book-object { width: clamp(162px, 41vw, 230px); }
+  .brand-book-wrap::after { bottom: 3%; }
+  .brand-world-aura { width: 100%; max-width: 360px; }
+  .scene-one .hero-index { left: 24px; bottom: 14px; font-size: 8px; }
+}
+@media (max-width: 380px) {
+  .scene-one { padding-inline: 20px; }
+  .scene-one .hero-actions { gap: 6px; }
+  .scene-one .cinematic-primary, .scene-one .cinematic-secondary { padding-inline: 10px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-home, .cinematic-stage { height: auto; }
+  .scene-one { min-height: 100svh; }
+  .brand-book-object { transform: rotateY(-12deg) rotateZ(6deg) !important; }
+}
