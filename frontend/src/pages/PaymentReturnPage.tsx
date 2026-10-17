@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
+import { Action } from '../components/Action';
+import { paymentPresentation } from './paymentPresentation';
 
 export function PaymentReturnPage() {
   const [query] = useSearchParams();
@@ -23,7 +25,7 @@ export function PaymentReturnPage() {
     return () => { active = false; window.clearTimeout(timer); };
   }, [id]);
   const paid = state?.payment?.status === 'paid';
-  const cancelled = state?.orderStatus === 'cancelled' && !paid;
+  const presentation = paymentPresentation(id, state, error, cancelReturn);
   const cancelOrder = async () => {
     setBusy(true); setError('');
     try {
@@ -32,15 +34,14 @@ export function PaymentReturnPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không thể hủy đơn'); }
     finally { setBusy(false); }
   };
-  return <main className="customer-page"><section className="empty-page-state wrap">
-    {paid ? <CheckCircle2/> : cancelled ? <XCircle/> : <Clock3/>}
-    <h1>{paid ? 'Thanh toán thành công' : cancelled ? 'Đơn hàng đã hủy.' : cancelReturn ? 'Bạn đã dừng thanh toán' : 'Đang xác nhận thanh toán...'}</h1>
-    {paid && <p>Đơn hàng #{id} đã thanh toán và đang chờ cửa hàng xác nhận.</p>}
+  return <main className="customer-page payment-page"><section className="empty-page-state wrap transaction-result" data-result={presentation.kind} data-tone={presentation.tone}>
+    {presentation.tone === 'success' ? <CheckCircle2 aria-hidden="true"/> : ['danger', 'neutral'].includes(presentation.tone) ? <XCircle aria-hidden="true"/> : <Clock3 aria-hidden="true"/>}
+    <div aria-live="polite" aria-atomic="true"><h1>{presentation.title}</h1><p>{presentation.description}</p></div>
     {cancelReturn && state?.orderStatus === 'pending' && !paid && <>
       <p>Bạn có thể thanh toán lại trong mục đơn hàng, hoặc hủy đơn để giải phóng Bluk đang giữ chỗ.</p>
-      <button className="outline-button" disabled={busy} onClick={() => void cancelOrder()}>{busy ? 'Đang hủy…' : 'Hủy đơn hàng'}</button>
+      <Action variant="danger" className="outline-button" loading={busy} loadingLabel="Đang hủy…" onClick={() => void cancelOrder()}>Hủy đơn hàng</Action>
     </>}
     {error && <p role="alert">{error}</p>}
-    <Link className="primary-button" to="/orders">Xem đơn hàng</Link>
+    <Link data-action="" data-variant="primary" data-density="comfortable" className="primary-button" to="/orders">Xem đơn hàng</Link>
   </section></main>;
 }

@@ -3,24 +3,29 @@
  display:grid; gap:8px; width:min(340px,calc(100vw - 44px)); pointer-events:none;
 }
 .app-toast {
- display:flex; align-items:flex-start; gap:10px; padding:12px;
+ display:flex; align-items:flex-start; gap:var(--gap-inline); padding:var(--space-12);
  border:1px solid #dde5e9; border-radius:12px; background:#fff; color:#233d50;
  box-shadow:0 4px 20px rgba(16,45,79,.12); pointer-events:auto;
  animation:toast-enter .2s ease-out both;
 }
-.app-toast-icon {flex:none; margin-top:1px; color:#347257}
-.app-toast.error .app-toast-icon {color:#b34a43}
-.app-toast.info .app-toast-icon {color:#315f87}
+.app-toast-icon {flex:none; margin-top:1px; color:var(--status-success-fg)}
+.app-toast.error .app-toast-icon {color:var(--status-danger-fg)}
+.app-toast.info .app-toast-icon {color:var(--status-info-fg)}
 .app-toast.success {border-color:#d7e7dd; background:#f6fbf8}
 .app-toast.error {border-color:#eddbd9; background:#fff8f7}
 .app-toast.info {border-color:#d9e5f0; background:#f7faff}
 .app-toast-copy {flex:1; min-width:0}
 .app-toast-copy b {display:block; font-size:12px; font-weight:650; line-height:1.4}
-.app-toast-copy p {margin:3px 0 0; font-size:12px; line-height:1.45; color:#637481; overflow-wrap:anywhere}
+.app-toast-copy p {margin:3px 0 0; font-size:12px; line-height:1.45; color:var(--fg-muted); overflow-wrap:anywhere}
 .app-toast button {display:grid; place-items:center; flex:none; width:26px; height:26px; margin:-3px -3px 0 0; padding:0; border:0; border-radius:6px; background:transparent; color:#7a8994}
 .app-toast button:hover {background:#f0f4f6; color:#294c66}
-.app-toast button:focus-visible {outline:2px solid #315f87; outline-offset:2px}
+.app-toast button:focus-visible {outline:3px solid var(--focus-ring); outline-offset:3px}
 .app-toast.is-leaving {animation:toast-exit .18s ease-in both; pointer-events:none}
+/* Reproduced in Categories at390px: top toast covers the persistent Admin header.
+   Placement belongs to shell composition; the shared toast anatomy is unchanged. */
+@media(max-width:600px) {
+ body:has(.bo-shell) .toast-stack { top:auto; bottom:var(--space-16); }
+}
 @keyframes toast-enter {from{opacity:0;transform:translateY(-6px) translateX(8px)}to{opacity:1;transform:translate(0)}}
 @keyframes toast-exit {from{opacity:1;transform:translate(0)}to{opacity:0;transform:translateX(10px)}}
 @media(prefers-reduced-motion:reduce){.app-toast,.app-toast.is-leaving{animation:none}.app-toast.is-leaving{opacity:0}}

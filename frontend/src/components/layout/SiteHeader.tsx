@@ -1,4 +1,4 @@
-import { LogOut, PackageCheck, Settings, ShoppingBag, TicketPercent, UserRound } from 'lucide-react';
+import { LogOut, Menu, PackageCheck, Settings, ShoppingBag, TicketPercent, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../../features/store/StoreContext';
@@ -10,6 +10,10 @@ export function SiteHeader() {
   const location = useLocation();
   const navigate = useNavigate();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const navTrigger = useRef<HTMLButtonElement>(null);
+  const navPanel = useRef<HTMLElement>(null);
+  const closeNav = () => { setNavOpen(false); if (navOpen) navTrigger.current?.focus(); };
   const accountDropdown=useRef<HTMLDivElement>(null);
   const accountTrigger=useRef<HTMLButtonElement>(null);
   const { user, authReady, cartCount, setLoginOpen, logout } = useStore();
@@ -21,6 +25,14 @@ export function SiteHeader() {
   const account = location.pathname.startsWith('/account') || location.pathname === '/orders';
   const bookDetail = /^\/books\/[^/]+\/?$/.test(location.pathname);
   useEffect(()=>{setAccountOpen(false)},[location.pathname,location.hash]);
+  useEffect(() => { setNavOpen(false); }, [location.pathname, location.hash]);
+  useEffect(() => {
+    if (!navOpen) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setNavOpen(false); navTrigger.current?.focus(); } };
+    const outside = (event: PointerEvent) => { if (!navPanel.current?.contains(event.target as Node) && !navTrigger.current?.contains(event.target as Node)) setNavOpen(false); };
+    document.addEventListener('keydown', close); document.addEventListener('pointerdown', outside);
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', outside); };
+  }, [navOpen]);
   useEffect(()=>{
     if(!accountOpen)return;
     const outside=(event:PointerEvent)=>{if(!accountDropdown.current?.contains(event.target as Node))setAccountOpen(false)};
@@ -33,7 +45,8 @@ export function SiteHeader() {
   return (
     <header className="site-header" data-page-area={account ? "account" : bookDetail ? "book-detail" : undefined}><div className="page-container header-inner">
       <Link className="brand" to="/"><span className="brand-icon"><img className="brand-logo" src="/brand-assets/bluebook-header-logo.jpg" alt="" width="40" height="40"/></span>BlueBook<span className="brand-dot">.</span></Link>
-      <nav aria-label="Điều hướng"><Link to="/books" aria-current={location.pathname==='/books'?'page':undefined}>Khám phá</Link><Link to="/#featured-stage" aria-current={home&&location.hash==='#featured-stage'?'page':undefined}>Nổi bật</Link><Link to="/#about" aria-current={home&&location.hash==='#about'?'page':undefined}>Về chúng tôi</Link></nav>
+      <button ref={navTrigger} type="button" className="mobile-nav-trigger" aria-label="Điều hướng chính" aria-expanded={navOpen} aria-controls="primary-navigation" onClick={() => setNavOpen(value => !value)}><Menu size={18}/></button>
+      <nav ref={navPanel} id="primary-navigation" data-open={navOpen} aria-label="Điều hướng"><Link to="/books" aria-current={location.pathname==='/books'?'page':undefined} onClick={closeNav}>Khám phá</Link><Link to="/#featured-stage" aria-current={home&&location.hash==='#featured-stage'?'page':undefined} onClick={closeNav}>Nổi bật</Link><Link to="/#about" aria-current={home&&location.hash==='#about'?'page':undefined} onClick={closeNav}>Về chúng tôi</Link></nav>
       <div className="header-actions">{!authReady ? <span className="header-note">Đang kiểm tra phiên...</span> : user ? <><span className="header-note">Xin chào, {user.name.split(' ').slice(-1)}</span>{user.role === 'customer' && <NotificationBell key={user.id}/>}<div className="account-dropdown" ref={accountDropdown}><button ref={accountTrigger} className="account-button" onClick={() => setAccountOpen(current=>!current)} aria-label="Mở tài khoản" aria-expanded={accountOpen} aria-controls="account-dropdown-menu">{user.avatarUrl ? <img src={user.avatarUrl} alt=""/> : <UserRound size={18}/>}</button>{accountOpen && <div id="account-dropdown-menu" className="account-menu"><div><b>{user.name}</b><small>{user.email}</small></div>{user.role === 'customer' && <><button onClick={() => { navigate('/account/profile'); setAccountOpen(false); }}><UserRound/>Tài khoản</button><button onClick={() => { navigate('/account/vouchers'); setAccountOpen(false); }}><TicketPercent/>Ví voucher</button><button onClick={() => { navigate('/orders'); setAccountOpen(false); }}><PackageCheck/>Đơn của tôi</button></>}{user.role === 'admin' && <button onClick={() => { navigate('/admin'); setAccountOpen(false); }}><Settings/>Trang quản trị</button>}<button onClick={signOut}><LogOut/>Đăng xuất</button></div>}</div>{user.role === 'customer' && <button className="icon-button cart-button" onClick={() => navigate('/cart')} aria-label="Giỏ hàng">{bookDetail ? <><img className="detail-cart-background" src="/book-detail-assets/cart-background.svg" alt=""/><img className="detail-cart-icon" src="/book-detail-assets/cart-icon.svg" alt=""/></> : <ShoppingBag size={20}/>} {cartCount > 0 && <span>{cartCount}</span>}</button>}{bluk}</> : <><button className="login-button" onClick={() => setLoginOpen(true)}><UserRound size={17}/>Đăng nhập</button>{bluk}</>}</div>
     </div></header>
   );

@@ -4,6 +4,7 @@ import { adminApi } from '../api';
 import type { AdminBook, CampaignBook, Page } from '../types';
 import { bookReleaseLabel, campaignError } from '../campaignPresentation';
 import { CampaignBookSummary } from './CampaignBookSummary';
+import './selector-controls.css';
 
 export function CampaignBookPicker({value,onChange,disabled=false}:{value:CampaignBook|null;onChange:(book:CampaignBook)=>void;disabled?:boolean}) {
   const [query,setQuery]=useState(''),[page,setPage]=useState(1),[result,setResult]=useState<Page<AdminBook>|null>(null);
@@ -18,9 +19,9 @@ export function CampaignBookPicker({value,onChange,disabled=false}:{value:Campai
     },query?220:0);
     return ()=>{live=false;window.clearTimeout(timer);};
   },[query,page,disabled,retry]);
-  return <div className="bo-promotion-target">
+  return <div data-admin-selector="list" className="bo-promotion-target">
     {value&&<CampaignBookSummary book={value}/>}
-    {!disabled&&<><div className="bo-promotion-search"><Search/><input aria-label="Tìm sách cho chiến dịch" placeholder="Tìm tên sách, tác giả…" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}}/></div>
+    {!disabled&&<><div className="bo-promotion-search"><Search/><input aria-label="Tìm sách cho chiến dịch" placeholder="Tìm tên sách, tác giả…" value={query} onKeyDown={event=>{if(event.key==='Enter'&&!event.nativeEvent.isComposing)event.preventDefault()}} onChange={event=>{setQuery(event.target.value);setPage(1);}}/></div>
       <div className="bo-promotion-options bo-campaign-book-options" aria-busy={loading}>
         {loading?<p>Đang tìm sách…</p>:error?<div role="alert"><p>{error}</p><button type="button" onClick={()=>setRetry(current=>current+1)}>Thử lại</button></div>:result?.items.length?result.items.map(book=>
           <button type="button" key={book.id} aria-pressed={book.id===value?.id} onClick={()=>onChange(book)}>

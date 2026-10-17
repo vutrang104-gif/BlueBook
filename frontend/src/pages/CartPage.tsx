@@ -1,3 +1,4 @@
+import { Action } from '../components/Action';
 import { ArrowRight, BookOpen, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../features/store/StoreContext';
@@ -25,7 +26,7 @@ export function CartPage() {
           <ShoppingBag className="empty-icon" size={32} />
           <h1>Giỏ hàng của bạn đang trống</h1>
           <p>Chưa có sản phẩm nào trong giỏ hàng.</p>
-          <Link className="primary-button cart-empty-cta" to="/books">
+          <Link data-action="" data-variant="primary" data-density="comfortable" className="primary-button cart-empty-cta" to="/books">
             <BookOpen size={16} /><span>Khám phá sách</span>
           </Link>
         </section>
@@ -94,11 +95,11 @@ export function CartPage() {
                   <div className="cart-stepper-cell">
                     <span className="cart-mobile-label">Số lượng</span>
                     <div className="cart-stepper">
-                      <button onClick={() => update(line.book.id, -1)} aria-label="Giảm số lượng" className="stepper-btn">
+                      <button onClick={() => update(line.book.id, -1)} aria-label={`Giảm số lượng ${line.book.title}`} className="stepper-btn">
                         <Minus size={13} />
                       </button>
                       <b className="stepper-val">{line.quantity}</b>
-                      <button onClick={() => update(line.book.id, 1)} disabled={line.quantity >= line.book.stock} aria-label="Tăng số lượng" className="stepper-btn">
+                      <button onClick={() => update(line.book.id, 1)} disabled={line.quantity >= line.book.stock} aria-label={`Tăng số lượng ${line.book.title}`} className="stepper-btn">
                         <Plus size={13} />
                       </button>
                     </div>
@@ -106,9 +107,9 @@ export function CartPage() {
                   <div className="cart-page-subtotal">
                     <span className="cart-mobile-label">Thành tiền</span>
                     <strong className="subtotal-amount">{money.format(line.book.price * line.quantity)}</strong>
-                    <button className="cart-delete-button" onClick={() => changeCart(cart.filter(item => item.book.id !== line.book.id))} title="Xóa sách này khỏi giỏ hàng">
+                    <Action variant="danger" density="compact" className="cart-delete-button" onClick={() => changeCart(cart.filter(item => item.book.id !== line.book.id))} title="Xóa sách này khỏi giỏ hàng">
                       <Trash2 size={13} /><span>Xóa</span>
-                    </button>
+                    </Action>
                   </div>
                 </article>
               );
@@ -136,9 +137,9 @@ export function CartPage() {
               Không thể xác minh giá và tồn kho. Vui lòng thử lại.
               <button className="text-button" onClick={() => void reconcileCart().catch(() => undefined)}>Thử lại</button>
             </div>}
-            <button className="primary-button cart-submit-button" disabled={hasStockIssue || cartUnverified} onClick={() => navigate('/checkout')}>
+            <Action className="primary-button cart-submit-button" disabled={hasStockIssue || cartUnverified} onClick={() => navigate('/checkout')}>
               <span>Tiến hành đặt hàng</span><ArrowRight size={17} />
-            </button>
+            </Action>
             <p className="cart-payment-note">Thanh toán khi nhận hàng.</p>
           </div>
         </aside>

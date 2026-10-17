@@ -21,7 +21,12 @@
 .notification-copy strong { color: #193b6b; }
 .unread .notification-copy strong { font-weight: 600; }
 .notification-copy > span { color: #233d62; }
-.notification-copy time { color: var(--fg-muted); }
+.notification-copy time { color: var(--fg-muted);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+  line-height: var(--type-meta-leading);
+  letter-spacing: var(--type-meta-tracking);
+}
 .notification-symbol { background: #e7f1ff; border: 1px solid #d8e8fb; }
 .notification-row i { width: 8px; height: 8px; margin: 6px 2px 0 auto; }
 .notification-footer { display: flex; align-items: center; justify-content: center; padding: 13px 18px; background: #fbfdff; }
@@ -36,7 +41,12 @@
   padding-top: 0;
   padding-bottom: 40px;
 }
-.notifications-page h1 { margin-top: 0; margin-bottom: 8px; }
+.notifications-page h1 { margin-top: 0; margin-bottom: 8px;
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+  line-height: var(--type-title-leading);
+  letter-spacing: var(--type-title-tracking);
+}
 .notifications-page > p { margin-top: 0; margin-bottom: 0; line-height: 1.6; color: var(--fg-muted); }
 .notification-page-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 18px 0 12px; }
 .notification-page-controls .notification-tabs { margin: 0; gap: 8px; }

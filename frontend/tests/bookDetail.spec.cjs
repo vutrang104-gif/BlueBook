@@ -306,14 +306,19 @@ test('guest actions retain login and unavailable books/admin cannot add to cart'
   assert.equal(button(admin, 'Mua ngay'), undefined);
 });
 
-test('related card routes to its own book; its cart action stays on the page', () => {
-  reset(); let additions = 0, stopped = 0;
+test('related card has an independent native detail link and cart button', () => {
+  reset(); let additions = 0;
   store.addToCart = () => additions++;
   const tree = BookCard({ book: book(33) });
-  tree.props.onClick(); assert.deepEqual(navigation, ['/books/33']);
+  assert.equal(tree.props.onClick, undefined);
+  assert.equal(tree.props.onKeyDown, undefined);
+  const link = classNode(tree, 'book-detail-link');
+  assert.equal(link.props.to, '/books/33');
   const add = all(tree, child => child.type === 'button')[0];
-  add.props.onClick({ stopPropagation: () => stopped++ });
-  assert.equal(additions, 1); assert.equal(stopped, 1); assert.equal(navigation.length, 1);
+  add.props.onClick();
+  assert.equal(additions, 1); assert.equal(navigation.length, 0);
+  assert.equal(add.props.onKeyDown, undefined);
+  assert.equal(add.props.disabled, false);
 });
 
 test('route change immediately clears displayed book and rejects late book/related responses', async () => {

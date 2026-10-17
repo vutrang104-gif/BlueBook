@@ -70,7 +70,10 @@ export function AccountModal({
     <div
       className="account-modal-overlay"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !busy) onClose();
+        if (event.target === event.currentTarget && !busy) {
+          event.preventDefault();
+          onClose();
+        }
       }}
     >
       <section
@@ -79,7 +82,7 @@ export function AccountModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
-        className="account-modal"
+        className="account-modal" data-dialog-density="comfortable"
         style={{ width, maxWidth: "calc(100vw - 32px)" }}
       >
         <header>

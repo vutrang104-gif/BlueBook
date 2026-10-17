@@ -1,3 +1,4 @@
+import { Action } from "../../components/Action";
 import { ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
@@ -62,7 +63,7 @@ export function SecurityPage() {
         </div>
       ) : (
         <div className="security-grid">
-          <form className="account-form security-form" onSubmit={submit}>
+          <form className="account-form security-form" aria-describedby={error ? "security-error" : undefined} onSubmit={submit}>
             <div className="security-form-heading">
               <span className="account-label">MẬT KHẨU ĐĂNG NHẬP</span>
               <h3>Đổi mật khẩu</h3>
@@ -71,7 +72,7 @@ export function SecurityPage() {
             <label>
               <span>Mật khẩu hiện tại</span>
               <span className="password-input-wrap">
-                <input
+                <input data-control="" data-density="comfortable"
                   autoComplete="current-password"
                   required
                   type={visible.current ? "text" : "password"}
@@ -83,7 +84,7 @@ export function SecurityPage() {
                 <button
                   className="password-toggle"
                   type="button"
-                  aria-label={visible.current ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-label={visible.current ? "Ẩn mật khẩu hiện tại" : "Hiện mật khẩu hiện tại"} aria-pressed={!!visible.current}
                   onClick={() =>
                     setVisible({ ...visible, current: !visible.current })
                   }
@@ -95,8 +96,9 @@ export function SecurityPage() {
             <label>
               <span>Mật khẩu mới</span>
               <span className="password-input-wrap">
-                <input
+                <input data-control="" data-density="comfortable"
                   autoComplete="new-password"
+                  aria-describedby="security-password-help"
                   required
                   type={visible.next ? "text" : "password"}
                   minLength={6}
@@ -109,7 +111,7 @@ export function SecurityPage() {
                 <button
                   className="password-toggle"
                   type="button"
-                  aria-label={visible.next ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-label={visible.next ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"} aria-pressed={!!visible.next}
                   onClick={() =>
                     setVisible({ ...visible, next: !visible.next })
                   }
@@ -117,13 +119,15 @@ export function SecurityPage() {
                   {visible.next ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </span>
-              <small>Gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</small>
+              <small id="security-password-help">Gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</small>
             </label>
             <label>
               <span>Xác nhận mật khẩu mới</span>
               <span className="password-input-wrap">
-                <input
+                <input data-control="" data-density="comfortable"
                   autoComplete="new-password"
+                  aria-invalid={error === "Mật khẩu xác nhận không khớp" || undefined}
+                  aria-describedby={error === "Mật khẩu xác nhận không khớp" ? "security-error" : undefined}
                   required
                   type={visible.confirm ? "text" : "password"}
                   value={form.confirm}
@@ -134,7 +138,7 @@ export function SecurityPage() {
                 <button
                   className="password-toggle"
                   type="button"
-                  aria-label={visible.confirm ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-label={visible.confirm ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"} aria-pressed={!!visible.confirm}
                   onClick={() =>
                     setVisible({ ...visible, confirm: !visible.confirm })
                   }
@@ -143,12 +147,10 @@ export function SecurityPage() {
                 </button>
               </span>
             </label>
-            {error && <div className="form-error">{error}</div>}
-            {message && <div className="form-success">{message}</div>}
+            {error && <div id="security-error" data-field-error="" className="form-error" role="alert">{error}</div>}
+            {message && <div className="form-success" role="status">{message}</div>}
             <div className="security-form-actions">
-              <button className="primary-button" disabled={busy}>
-                {busy ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
-              </button>
+              <Action type="submit" className="primary-button" loading={busy} loadingLabel="Đang cập nhật...">Cập nhật mật khẩu</Action>
             </div>
           </form>
           <aside className="security-guidance">

@@ -1,0 +1,54 @@
+/* Commerce composition consumes the existing foundations. No transaction rules. */
+.cart-page .cart-heading h1,
+.cart-page-empty .empty-page-state h1,
+.payment-page .transaction-result h1,
+.orders-page .order-detail-heading h1 {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  line-height: var(--type-title-leading); letter-spacing: var(--type-title-tracking);
+}
+.cart-page .summary-header h2,
+.orders-page .order-section-title {
+  font-size: var(--type-section-size); line-height: var(--type-section-leading);
+  font-weight: var(--type-section-weight); letter-spacing: var(--type-section-tracking);
+}
+.cart-page .cart-book-meta,
+.cart-page .cart-stock-pill,
+.orders-page .order-card small,
+.orders-page .order-detail-heading p,
+.orders-page .detail-order-products small {
+  font-size: var(--type-meta-size); line-height: var(--type-meta-leading); color: var(--fg-muted);
+}
+.cart-page .total-amount-display,
+.orders-page .order-total-row strong {
+  font-size: var(--type-title-size); line-height: var(--type-title-leading); font-weight: var(--type-title-weight); color: var(--fg-primary);
+}
+.cart-page .cart-stepper { border-color: var(--control-border); }
+.cart-page .cart-stepper button { color: var(--fg-primary); }
+.cart-page .cart-stepper button:disabled { color: var(--fg-muted); cursor: not-allowed; }
+.cart-page .cart-stock-pill.out-of-stock { color: var(--status-danger-fg); }
+.cart-page .cart-stock-pill.low-stock { color: var(--status-warning-fg); }
+.cart-page .cart-stock-pill.in-stock { color: var(--status-success-fg); }
+.orders-page .order-card {
+  cursor: default; border-color: var(--border-default); border-radius: var(--radius-panel); background: var(--surface-base);
+}
+.orders-page .order-card-actions { display: flex; flex-wrap: wrap; gap: var(--gap-inline); }
+.orders-page .account-order-tabs button[aria-pressed="true"] { color: var(--action-selected-fg); background: var(--action-selected-bg); }
+.payment-page .transaction-result { max-width: 680px; padding: var(--inset-comfortable); border-radius: var(--radius-panel); background: var(--surface-base); }
+.payment-page .transaction-result p { color: var(--fg-secondary); font-size: var(--type-body-size); line-height: var(--type-body-leading); }
+.payment-page .transaction-result [role="alert"] { color: var(--status-danger-fg); }
+.payment-page .transaction-result > [data-action] { margin: var(--gap-inline); white-space: normal; }
+.checkout-page .checkout-address-actions .text-button { color: var(--fg-primary); }
+/* Reconciliation may refresh the amount label while submitting; keep its footprint stable. */
+.checkout-page .checkout-cta { width: min(320px, 100%); }
+.checkout-page .checkout-cta [data-action] { width: 100%; }
+.checkout-page [data-field-error], .refund-page [data-field-error] { display: block; margin-top: var(--space-8); }
+.checkout-page .address-form [data-control][aria-invalid="true"] { border-color: var(--status-danger-fg); }
+.checkout-page .checkout-order-footer dl { color: var(--fg-secondary); }
+.checkout-page .checkout-total-row strong { font-size: var(--type-title-size); line-height: var(--type-title-leading); font-weight: var(--type-title-weight); }
+.orders-page .order-pricing-summary,
+.orders-page .account-order-address { border-color: var(--border-default); background: var(--surface-base); }
+.refund-page .withdrawal-list time { color: var(--fg-muted); font-size: var(--type-meta-size); line-height: var(--type-meta-leading); }
+@media(max-width:600px) {
+  .orders-page .order-card-actions > [data-action] { max-width: 100%; white-space: normal; }
+  .payment-page .transaction-result { padding: var(--inset-compact); }
+}

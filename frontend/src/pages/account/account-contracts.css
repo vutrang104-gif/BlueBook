@@ -1,0 +1,39 @@
+/* Account composition consumes shared roles; tier artwork and transaction owners stay separate. */
+.account-page .account-nav a { font-size: var(--type-nav-size); line-height: var(--type-nav-leading); }
+.account-page .security-form-heading h3,
+.account-page .profile-security h3 { font-size: var(--type-section-size); line-height: var(--type-section-leading); }
+.account-page .security-form small,
+.account-page .security-guidance p,
+.account-page .address-list article > small,
+.account-page .address-privacy,
+.account-page .address-count,
+.account-page .profile-security small {
+  color: var(--fg-muted); font-size: var(--type-meta-size); line-height: var(--type-meta-leading);
+}
+.account-modal .avatar-upload > small,
+.account-modal .avatar-upload-hint { color: var(--fg-muted); font-size: var(--type-meta-size); line-height: var(--type-meta-leading); }
+.account-modal .avatar-upload:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.account-page .security-form [data-control] { padding-right: 44px; }
+.account-page .security-form [data-control][aria-invalid="true"],
+.account-modal #account-address-form [data-control][aria-invalid="true"] { border-color: var(--status-danger-fg); }
+.account-modal #account-address-form [data-control] { color: var(--fg-primary); border-color: var(--control-border); }
+.account-modal #account-address-form [data-field-error] { display: block; margin-top: var(--space-8); }
+.account-page .address-list footer { flex-wrap: wrap; gap: var(--gap-inline); }
+.account-page .address-list footer [data-action] { margin: 0; }
+.account-page .wallet-tabs { flex-wrap: wrap; gap: var(--gap-inline); }
+.account-page .wallet-tabs button { color: var(--fg-muted); font-size: var(--type-meta-size); min-height: var(--control-height-comfortable); }
+.account-page .wallet-tabs button[aria-pressed="true"] { color: var(--action-selected-bg); border-bottom-color: var(--action-selected-bg); }
+.account-page .voucher-wallet-page .voucher-ticket-details,
+.account-page .voucher-wallet-page .voucher-ticket-body > footer > span { color: var(--fg-muted); font-size: var(--type-meta-size); line-height: var(--type-meta-leading); }
+.account-page .voucher-wallet-page .voucher-ticket-status { color: var(--fg-secondary); background: var(--surface-subtle); font-size: var(--type-meta-size); line-height: var(--type-meta-leading); }
+.account-page .voucher-wallet-page .voucher-ticket-status.active { color: var(--status-success-fg); }
+.account-page .voucher-wallet-page .voucher-ticket-status.scheduled { color: var(--status-info-fg); }
+.account-page .voucher-wallet-page .voucher-ticket-action { flex-wrap: wrap; gap: var(--gap-inline); }
+.account-page .voucher-wallet-page .voucher-ticket-action [data-action] { margin: 0; white-space: normal; }
+.account-page .membership-page .membership-eligibility-note { color: var(--fg-muted); font-size: var(--type-meta-size); line-height: var(--type-meta-leading); }
+.account-page .membership-page .membership-benefit-grid p { color: var(--fg-secondary); font-size: var(--type-body-size); line-height: var(--type-body-leading); }
+.account-page .membership-page .membership-milestones > :not(.is-current) small { color: var(--fg-muted); }
+@media(max-width:600px) {
+  .account-page .wallet-save-row { flex-wrap: wrap; }
+  .account-page .wallet-save-row [data-control] { flex: 1 1 180px; }
+}

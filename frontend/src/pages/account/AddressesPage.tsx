@@ -1,3 +1,4 @@
+import { Action } from "../../components/Action";
 import { Edit3, Plus, Star, Trash2 } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { AddressForm } from "../../features/addresses/AddressForm";
@@ -84,12 +85,12 @@ export function AddressesPage() {
           <h2>Sổ địa chỉ</h2>
           <p>Quản lý địa chỉ nhận hàng của bạn.</p>
         </div>
-        <button className="primary-button" onClick={() => setEditing("new")}>
+        <Action variant="primary" className="primary-button" onClick={() => setEditing("new")}>
           <Plus />
           Thêm địa chỉ
-        </button>
+        </Action>
       </div>
-      {error && <div className="form-error">{error}</div>}
+      {error && <div className="form-error" role="alert">{error}</div>}
       {loading ? (
         <div className="notice">Đang tải địa chỉ…</div>
       ) : items.length === 0 ? (
@@ -126,12 +127,12 @@ export function AddressesPage() {
                 <li>Có thể đặt làm mặc định</li>
                 <li>Sửa hoặc xóa bất cứ lúc nào</li>
               </ul>
-              <button
+              <Action variant="primary"
                 className="primary-button"
                 onClick={() => setEditing("new")}
               >
                 Thêm địa chỉ đầu tiên
-              </button>
+              </Action>
             </div>
           </section>
           <p className="address-privacy">
@@ -220,25 +221,25 @@ export function AddressesPage() {
                   )}
                   {address.note && <small>{address.note}</small>}
                   <footer>
-                    <button onClick={() => setEditing(address)}>
+                    <Action variant="secondary" onClick={() => setEditing(address)}>
                       <Edit3 />
                       Sửa
-                    </button>
-                    <button
+                    </Action>
+                    <Action variant="danger"
                       onClick={() => setDeleting(address)}
                       disabled={busy}
                     >
                       <Trash2 />
                       Xóa
-                    </button>
+                    </Action>
                     {!address.isDefault && (
-                      <button
+                      <Action variant="secondary"
                         onClick={() => void makeDefault(address.id)}
                         disabled={busy}
                       >
                         <Star />
                         Đặt mặc định
-                      </button>
+                      </Action>
                     )}
                   </footer>
                 </article>
@@ -268,25 +269,25 @@ export function AddressesPage() {
           onClose={() => setEditing(null)}
           footer={
             <>
-              <button
+              <Action variant="secondary"
                 className="outline-button"
                 disabled={busy}
                 onClick={() => setEditing(null)}
               >
                 Hủy
-              </button>
-              <button
+              </Action>
+              <Action loading={busy} loadingLabel="Đang lưu…" variant="primary"
                 form="account-address-form"
                 type="submit"
                 className="primary-button"
                 disabled={busy}
               >
-                {busy ? "Đang lưu…" : "Lưu địa chỉ"}
-              </button>
+                Lưu địa chỉ
+              </Action>
             </>
           }
         >
-          <AddressForm
+          <AddressForm density="comfortable"
             formId="account-address-form"
             hideActions
             multilineAddress
@@ -318,26 +319,26 @@ export function AddressesPage() {
           onClose={() => setDeleting(null)}
           footer={
             <>
-              <button
+              <Action variant="secondary"
                 className="outline-button"
                 disabled={busy}
                 onClick={() => setDeleting(null)}
               >
                 Hủy
-              </button>
-              <button
+              </Action>
+              <Action loading={busy} loadingLabel="Đang xóa…" variant="danger"
                 className="primary-button"
                 disabled={busy}
                 onClick={() => void remove(deleting.id)}
               >
-                {busy ? "Đang xóa…" : "Xóa địa chỉ"}
-              </button>
+                Xóa địa chỉ
+              </Action>
             </>
           }
         >
           <b>{deleting.recipientName}</b>
           <p>{fullAddress(deleting)}</p>
-          {error && <div className="form-error">{error}</div>}
+          {error && <div className="form-error" role="alert">{error}</div>}
         </AccountModal>
       )}
     </>

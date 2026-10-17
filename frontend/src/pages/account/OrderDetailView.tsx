@@ -1,3 +1,5 @@
+import { Action } from "../../components/Action";
+import { orderTone, cancellationLabels, requestTone } from "./orderPresentation";
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, CheckCircle2, Clock3, MapPin, PackageCheck, ReceiptText, XCircle,
@@ -80,7 +82,7 @@ export function OrderDetailView({
           <h1>Chi tiết đơn {orderCode(selected.id)}</h1>
           <p>Đặt lúc {orderDate(selected.created_at)}</p>
         </div>
-        <span className={`order-status ${selected.status}`}>
+        <span className="order-status transaction-status" data-tone={orderTone[selected.status]}>
           {labels[selected.status]}
         </span>
       </div>
@@ -111,7 +113,7 @@ export function OrderDetailView({
           );
         })}
       </div>
-      <div className={`order-state-note order-status-message ${terminal ? "is-error" : selected.status === "completed" ? "is-success" : "is-info"}`}>
+      <div className="order-state-note order-status-message transaction-message" data-tone={orderTone[selected.status]}>
         <StatusIcon size={20} aria-hidden="true" />
         <div>
           <b>{labels[selected.status]}</b>
@@ -233,12 +235,12 @@ export function OrderDetailView({
                       ? orderDate(selected.payment_deadline_at)
                       : "—"}
                   </p>
-                  <button
+                  <Action
                     className="primary-button"
                     onClick={() => void retryPayment()}
                   >
                     Thanh toán lại
-                  </button>
+                  </Action>
                 </>
               )}
             {selected.refund && (
@@ -252,24 +254,24 @@ export function OrderDetailView({
       </div>
       <div className="account-order-actions">
         {selected.status === "pending" && (
-          <button
+          <Action variant="danger" loading={cancelling} loadingLabel="Đang hủy…"
             className="outline-button"
             disabled={cancelling}
             onClick={onCancel}
           >
-            {cancelling ? "Đang hủy…" : "Hủy đơn"}
-          </button>
+            Hủy đơn
+          </Action>
         )}
         {selected.status === "approved" && !selected.cancellation_request && (
-          <button className="outline-button" onClick={onRequestCancellation}>
+          <Action variant="secondary" className="outline-button" onClick={onRequestCancellation}>
             Yêu cầu hủy
-          </button>
+          </Action>
         )}
       </div>
       {selected.cancellation_request && (
         <div className="order-state-note">
           <p>
-            Yêu cầu hủy: <b>{selected.cancellation_request.status}</b>
+            Yêu cầu hủy: <b className="transaction-status" data-tone={requestTone[selected.cancellation_request.status]}>{cancellationLabels[selected.cancellation_request.status]}</b>
           </p>
           <p>{selected.cancellation_request.reason}</p>
           {selected.cancellation_request.review_note && (

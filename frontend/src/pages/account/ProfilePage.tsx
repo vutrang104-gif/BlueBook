@@ -1,3 +1,4 @@
+import { Action } from "../../components/Action";
 import { Camera, Pencil, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -86,7 +87,7 @@ export function ProfilePage() {
         </p>
       </div>
       <div className="profile-editor">
-        <div className="profile-avatar">
+        <div className="profile-avatar bb-surface" data-surface="base">
           <div>
             {profile.avatarUrl ? (
               <img src={profile.avatarUrl} alt="Ảnh đại diện" />
@@ -100,7 +101,7 @@ export function ProfilePage() {
           </div>
           <b>{profile.name}</b>
           <span>Tài khoản BlueBook</span>
-          <button
+          <Action variant="secondary"
             className="outline-button"
             onClick={() => {
               setError("");
@@ -109,17 +110,18 @@ export function ProfilePage() {
           >
             <Camera size={16} />
             Thay ảnh
-          </button>
+          </Action>
           <small>JPG, PNG, WebP, AVIF · 5 MB</small>
         </div>
-        <section className="profile-details">
+        <section className="profile-details bb-surface" data-surface="base">
           <h3>Thông tin cơ bản</h3>
           <p>Cập nhật thông tin hiển thị trên tài khoản của bạn.</p>
           {editing ? (
-            <form className="account-form profile-form" onSubmit={save}>
+            <form className="account-form profile-form" aria-describedby={error ? "profile-save-error" : undefined} onSubmit={save}>
               <label>
                 Họ và tên
                 <input
+                  data-control="" data-density="comfortable"
                   autoFocus
                   required
                   minLength={2}
@@ -129,12 +131,12 @@ export function ProfilePage() {
                 />
               </label>
               {error && (
-                <div className="form-error" role="alert">
+                <div id="profile-save-error" data-field-error="" className="form-error" role="alert">
                   {error}
                 </div>
               )}
               <div className="form-actions">
-                <button
+                <Action variant="secondary"
                   type="button"
                   className="outline-button"
                   disabled={busy}
@@ -145,10 +147,10 @@ export function ProfilePage() {
                   }}
                 >
                   Hủy
-                </button>
-                <button className="primary-button" disabled={busy}>
-                  {busy ? "Đang lưu..." : "Lưu thay đổi"}
-                </button>
+                </Action>
+                <Action type="submit" className="primary-button" loading={busy} loadingLabel="Đang lưu...">
+                  Lưu thay đổi
+                </Action>
               </div>
             </form>
           ) : (
@@ -157,7 +159,7 @@ export function ProfilePage() {
                 <span className="account-label">HỌ VÀ TÊN</span>
                 <strong>{profile.name}</strong>
               </div>
-              <button
+              <Action variant="secondary"
                 className="outline-button"
                 onClick={() => {
                   setEditing(true);
@@ -167,7 +169,7 @@ export function ProfilePage() {
               >
                 <Pencil size={16} />
                 Sửa
-              </button>
+              </Action>
             </div>
           )}
           <div className="profile-readonly">
@@ -198,7 +200,7 @@ export function ProfilePage() {
         </div>
         <div>
           <img src="/account-assets/imgSecurityBookAccent.svg" alt="" />
-          <Link className="outline-button" to="/account/security">
+          <Link data-action="" data-variant="secondary" data-density="comfortable" className="outline-button" to="/account/security">
             <ShieldCheck size={16} />
             Đi tới Bảo mật
           </Link>
@@ -216,20 +218,20 @@ export function ProfilePage() {
           width={530}
           footer={
             <>
-              <button
+              <Action variant="secondary"
                 className="outline-button"
                 disabled={busy}
                 onClick={() => setAvatarOpen(false)}
               >
                 Hủy
-              </button>
-              <button
+              </Action>
+              <Action loading={busy} loadingLabel="Đang tải…"
                 className="primary-button"
                 disabled={busy || !avatarFile}
                 onClick={() => void upload(avatarFile)}
               >
-                {busy ? "Đang tải…" : "Lưu ảnh"}
-              </button>
+                Lưu ảnh
+              </Action>
             </>
           }
         >

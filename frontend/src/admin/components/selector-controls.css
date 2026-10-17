@@ -1,0 +1,58 @@
+/* Explicit Admin selector owners only; no shared Field, Categories or customer selectors. */
+.bo-shell [data-admin-selector] {
+  color: var(--admin-text);
+  border-color: var(--control-border);
+}
+.bo-shell [data-admin-selector]:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.bo-shell [data-admin-selector] input::placeholder {
+  color: var(--fg-placeholder);
+  opacity: 1;
+}
+.bo-shell [data-admin-selector] .bo-author-options,
+.bo-shell [data-admin-selector] .bo-promotion-target-results { border-color: var(--control-border); }
+.bo-shell [data-admin-selector] [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--gap-inline);
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  text-align: left;
+  color: var(--fg-primary);
+  background: var(--surface-base);
+}
+.bo-shell [data-admin-selector] [role="option"].is-active {
+  color: var(--action-selected-fg);
+  background: var(--action-selected-bg);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.bo-shell [data-admin-selector] [role="option"].is-active small { color: inherit; }
+.bo-shell [data-admin-selector] [role="option"][aria-selected="true"] { font-weight: 700; }
+.bo-shell [data-admin-selector] :is(small,p) { color: var(--fg-muted); }
+.bo-shell [data-admin-selector] .bo-promotion-options strong { color: var(--fg-secondary); }
+.bo-shell [data-admin-selector] button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+.bo-shell [data-admin-selector] button:disabled { opacity: 1; color: var(--action-disabled-fg); background: var(--action-disabled-bg); }
+.bo-shell [data-selector-error] { color: var(--status-danger-fg); }
+.bo-shell[data-admin-theme="dark"] [data-admin-selector] {
+  --fg-primary: var(--admin-text);
+  --fg-secondary: var(--admin-text-secondary);
+  --fg-muted: var(--admin-text-secondary);
+  --fg-placeholder: var(--admin-text-secondary);
+  --surface-base: var(--admin-surface);
+  --control-border: var(--admin-text-muted);
+  --focus-ring: var(--admin-info);
+  --action-selected-bg: var(--admin-navy);
+  --action-selected-fg: var(--admin-bg);
+  --action-disabled-fg: var(--admin-text-secondary);
+  --action-disabled-bg: var(--admin-surface-subtle);
+}
+.bo-shell[data-admin-theme="dark"] [data-selector-error] { color: var(--admin-danger); }
+.bo-shell[data-admin-theme="dark"] [data-admin-selector] input::placeholder { color: var(--fg-placeholder); }

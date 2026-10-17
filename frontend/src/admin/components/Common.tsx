@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import { useModalLifecycle } from '../../components/useModalLifecycle';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Ellipsis, LoaderCircle } from 'lucide-react';
 import type { ChartPoint } from '../types';
@@ -51,5 +53,7 @@ export function RevenueChart({ points }: { points: ChartPoint[] }) {
 }
 
 export function Modal({ title, children, onClose, wide = false, busy = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; busy?: boolean }) {
-  return <div className="bo-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}><section className={`bo-modal${wide?' is-wide':''}`} role="dialog" aria-modal="true" aria-label={title}><button disabled={busy} className="bo-close" aria-label="Đóng" onClick={onClose}>×</button><span className="bo-overline">BLUEBOOK BACK OFFICE</span><h2>{title}</h2>{children}</section></div>;
+  const dialog = useRef<HTMLElement>(null);
+  useModalLifecycle(dialog, onClose, { busy, initialFocus: 'input:not(:disabled), textarea:not(:disabled)' });
+  return <div className="bo-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) { event.preventDefault(); onClose(); } }}><section ref={dialog} tabIndex={-1} data-dialog-density="compact" className={`bo-modal${wide?' is-wide':''}`} role="dialog" aria-modal="true" aria-label={title}><button disabled={busy} className="bo-close" aria-label="Đóng" onClick={onClose}>×</button><span className="bo-overline">BLUEBOOK BACK OFFICE</span><h2>{title}</h2>{children}</section></div>;
 }

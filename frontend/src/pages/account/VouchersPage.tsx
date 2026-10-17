@@ -1,3 +1,4 @@
+import { Action } from "../../components/Action";
 import { Bookmark, History, TicketCheck, TicketX, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -116,41 +117,41 @@ export function VouchersPage() {
         </div>
       </div>
       <div className="wallet-save-row">
-        <input
+        <input data-control="" data-density="comfortable"
           value={code}
           aria-label="Mã voucher"
           disabled={busy} aria-invalid={!!codeError} aria-describedby={codeError?'wallet-code-error':undefined} onChange={event=>{setCode(event.target.value.toUpperCase());setCodeError('')}}
           placeholder="Nhập mã voucher..."
         />
-        <button
+        <Action loading={busy} loadingLabel="Đang lưu…"
           className="primary-button"
           disabled={busy}
           onClick={() => void save()}
         >
           <Bookmark />
           Lưu mã
-        </button>
+        </Action>
       </div>
       {codeError&&<div id="wallet-code-error" className="form-error" role="alert">{codeError}</div>}
-      {error && <div className="form-error">{error}</div>}
-      {message && <div className="form-success">{message}</div>}
-      <div className="wallet-tabs">
+      {error && <div className="form-error" role="alert">{error}</div>}
+      {message && <div className="form-success" role="status">{message}</div>}
+      <div className="wallet-tabs" role="group" aria-label="Lọc ví voucher">
         <button
-          className={tab === "active" ? "active" : ""}
+          aria-pressed={tab === "active"} className={tab === "active" ? "active" : ""}
           onClick={() => setTab("active")}
         >
           <TicketCheck />
           Có hiệu lực <b>{active.length}</b>
         </button>
         <button
-          className={tab === "inactive" ? "active" : ""}
+          aria-pressed={tab === "inactive"} className={tab === "inactive" ? "active" : ""}
           onClick={() => setTab("inactive")}
         >
           <TicketX />
           Hết hiệu lực <b>{inactive.length}</b>
         </button>
         <button
-          className={tab === "used" ? "active" : ""}
+          aria-pressed={tab === "used"} className={tab === "used" ? "active" : ""}
           onClick={() => setTab("used")}
         >
           <History />
@@ -217,21 +218,21 @@ export function VouchersPage() {
                   footer={`${item.status === "scheduled" ? "Bắt đầu" : "HSD"} ${new Date(item.status === "scheduled" ? item.startAt : item.endAt).toLocaleDateString("vi-VN")}`}
                   action={
                     <>
-                      <button onClick={() => setDetails(item)}>
+                      <Action variant="secondary" density="compact" onClick={() => setDetails(item)}>
                         Điều kiện
-                      </button>
+                      </Action>
                       {item.status === "active" && (
-                        <Link className="voucher-use" to="/books">
+                        <Link data-action="" data-variant="primary" data-density="compact" className="voucher-use" to="/books">
                           Dùng ngay
                         </Link>
                       )}
-                      <button
+                      <Action variant="secondary" density="compact"
                         aria-label={`Bỏ ${item.code} khỏi ví`}
                         disabled={busy}
                         onClick={() => void remove(item.id)}
                       >
                         <Trash2 size={14} />
-                      </button>
+                      </Action>
                     </>
                   }
                 />
@@ -255,9 +256,9 @@ export function VouchersPage() {
           width={530}
           onClose={() => setDetails(null)}
           footer={
-            <button className="primary-button" onClick={() => setDetails(null)}>
+            <Action className="primary-button" onClick={() => setDetails(null)}>
               Đã hiểu
-            </button>
+            </Action>
           }
         >
           <p>

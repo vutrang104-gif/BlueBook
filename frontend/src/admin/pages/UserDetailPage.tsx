@@ -1,5 +1,6 @@
 import { ArrowLeft,LockKeyhole,MapPin,ReceiptText,UserRound } from 'lucide-react';
-import { useEffect,useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
+import { Action } from '../../components/Action';
 import { Link,useParams } from 'react-router-dom';
 import { adminApi } from '../api';
 import { ErrorState,Loading,Modal,money,statusLabel } from '../components/Common';
@@ -9,11 +10,13 @@ import type { AdminUserRow } from '../types';
 type UserDetail=AdminUserRow&{completed_orders:number;addresses:Address[];recent_orders:Order[]};
 export function UserDetailPage(){
   const {id}=useParams(),userId=Number(id),[user,setUser]=useState<UserDetail|null>(null),[name,setName]=useState(''),[password,setPassword]=useState(''),[showPassword,setShowPassword]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [resetBusy,setResetBusy]=useState(false),[resetError,setResetError]=useState('');
+  const resetPending=useRef(false);
   const load=()=>adminApi.user(userId).then(value=>{setUser(value as UserDetail);setName(value.name)}).catch(e=>setError(e.message));
   useEffect(()=>{if(Number.isInteger(userId))load();else setError('Mã người dùng không hợp lệ')},[userId]);
   const update=async(body:{name?:string;status?:string;avatarUrl?:string})=>{setBusy(true);try{await adminApi.updateUser(userId,body);await load()}catch(cause){setError((cause as Error).message)}finally{setBusy(false)}};
   const avatar=async(file?:File)=>{if(!file)return;setBusy(true);try{const upload=await adminApi.uploadImages([file]);await adminApi.updateUser(userId,{avatarUrl:upload.files[0].url});await load()}catch(cause){setError((cause as Error).message)}finally{setBusy(false)}};
-  const reset=async(e:React.FormEvent)=>{e.preventDefault();try{await adminApi.resetPassword(userId,password);setPassword('');setShowPassword(false)}catch(cause){setError((cause as Error).message)}};
+  const reset=async(e:React.FormEvent)=>{e.preventDefault();if(resetPending.current)return;resetPending.current=true;setResetBusy(true);setResetError('');try{await adminApi.resetPassword(userId,password);setPassword('');setShowPassword(false)}catch(cause){setError((cause as Error).message);setResetError((cause as Error).message)}finally{resetPending.current=false;setResetBusy(false)}};
   if(!user)return <>{error?<ErrorState message={error}/>:<Loading/>}</>;
   return <div className="bo-detail-page">
     <header className="bo-detail-head"><div><Link className="bo-back-link" to="/admin/users"><ArrowLeft/>Quay lại tài khoản</Link><div className="bo-detail-title"><h1>{user.name}</h1><em className={`bo-status ${user.status}`}>{user.status==='active'?'Hoạt động':'Đã khóa'}</em></div><p>{user.email} · {user.auth_provider==='google'?'Đăng nhập Google':'Tài khoản nội bộ'}</p></div></header>
@@ -25,6 +28,6 @@ export function UserDetailPage(){
     <section className="bo-panel"><div className="bo-section-title"><MapPin/><div><span>ĐỊA CHỈ</span><h2>Địa chỉ đã lưu</h2></div></div><div className="bo-address-grid">{user.addresses.length?user.addresses.map(address=><article key={address.id}><div><b>{address.recipientName}</b>{address.isDefault&&<em className="bo-status active">Mặc định</em>}</div><small>{address.phone}</small><p>{[address.addressLine,address.ward,address.district,address.province].filter(Boolean).join(', ')}</p></article>):<p className="bo-muted">Chưa có địa chỉ đã lưu.</p>}</div></section>
     <section className="bo-panel"><div className="bo-section-title"><ReceiptText/><div><span>ĐƠN HÀNG</span><h2>Đơn gần đây</h2></div></div><div className="bo-recent-orders">{user.recent_orders.length?user.recent_orders.map(order=><Link to={`/admin/orders/${order.id}`} key={order.id}><span><b>#{String(order.id).padStart(4,'0')}</b><small>{new Date(order.created_at).toLocaleString('vi-VN')}</small></span><span><b>{money.format(order.total)}</b><em className={`bo-status ${order.status}`}>{statusLabel[order.status]}</em></span></Link>):<p className="bo-muted">Chưa có đơn hàng.</p>}</div></section>
     <section className="bo-panel bo-account-control"><div className="bo-section-title"><LockKeyhole/><div><span>BẢO MẬT & KIỂM SOÁT</span><h2>Truy cập tài khoản</h2></div></div><div><p>{user.auth_provider==='local'?'Tài khoản nội bộ có thể được cấp mật khẩu tạm mới.':'Đăng nhập bằng Google — không có mật khẩu BlueBook để đặt lại.'}</p><div className="bo-actions">{user.auth_provider==='local'&&<button onClick={()=>setShowPassword(true)}>Đặt lại mật khẩu</button>}<button className={user.status==='active'?'bo-danger-outline':'bo-primary'} disabled={busy} onClick={()=>void update({status:user.status==='active'?'disabled':'active'})}>{user.status==='active'?'Khóa tài khoản':'Kích hoạt lại'}</button></div></div></section>
-    {showPassword&&<Modal title="Đặt lại mật khẩu" onClose={()=>setShowPassword(false)}><form className="bo-form" onSubmit={reset}><label>Mật khẩu tạm mới<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><div className="bo-modal-actions"><button type="button" onClick={()=>setShowPassword(false)}>Hủy</button><button className="bo-primary">Cập nhật mật khẩu</button></div></form></Modal>}
+    {showPassword&&<Modal busy={resetBusy} title="Đặt lại mật khẩu" onClose={()=>setShowPassword(false)}><form data-admin-mutation="" className="bo-form" onSubmit={reset}><label>Mật khẩu tạm mới<input data-control="" data-density="compact" type="password" minLength={8} required readOnly={resetBusy} aria-describedby={resetError?'admin-reset-error':undefined} value={password} onChange={e=>setPassword(e.target.value)}/></label>{resetError&&<div data-admin-mutation="" id="admin-reset-error" className="bo-form-error" role="alert">{resetError}</div>}<div className="bo-modal-actions"><Action data-admin-mutation="" density="compact" variant="secondary" disabled={resetBusy} onClick={()=>setShowPassword(false)}>Hủy</Action><Action data-admin-mutation="" density="compact" type="submit" className="bo-primary" loading={resetBusy} loadingLabel="Đang cập nhật…">Cập nhật mật khẩu</Action></div></form></Modal>}
   </div>;
 }

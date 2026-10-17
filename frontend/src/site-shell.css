@@ -1,21 +1,91 @@
 /* All customer routes share one grid and one blue-white page family. */
 :root {
+  /* Foundation contract. Existing namespaces below remain compatibility adapters.
+     Component owners consume these roles; expressive themes retain their palettes. */
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --gap-inline: var(--space-8);
+  --gap-group: var(--space-16);
+  --gap-section: var(--space-24);
+  --gap-heading: var(--space-20);
+  --inset-comfortable: var(--space-24);
+  --inset-compact: var(--space-16);
+  --type-family-ui: "Inter", sans-serif;
+  --type-body-size: 14px;
+  --type-body-weight: 400;
+  --type-body-leading: 1.5;
+  --type-body-tracking: 0;
+  --type-title-size: 28px;
+  --type-title-weight: 700;
+  --type-title-leading: 1.25;
+  --type-title-tracking: 0;
+  --type-discovery-size: clamp(28px, 2.5vw, 36px);
+  --type-discovery-weight: 650;
+  --type-discovery-leading: 1.15;
+  --type-discovery-tracking: -.55px;
+  --type-section-size: 19px;
+  --type-section-weight: 600;
+  --type-section-leading: 1.3;
+  --type-section-tracking: -.12px;
+  --type-card-size: 15px;
+  --type-card-family: var(--type-family-ui);
+  --type-card-weight: 600;
+  --type-card-leading: 1.35;
+  --type-card-tracking: -.1px;
+  --type-meta-size: 12px;
+  --type-meta-weight: 400;
+  --type-meta-leading: 1.5;
+  --type-meta-tracking: 0;
+  --type-nav-size: 13px;
+  --type-nav-weight: 500;
+  --type-nav-leading: 1.2;
+  --type-nav-tracking: 0;
+  --type-admin-title-size: 30px;
+  --type-admin-title-weight: 720;
+  --type-admin-title-leading: 1.2;
+  --type-admin-title-tracking: -.65px;
+  --type-admin-body-size: 13.5px;
+  --type-admin-body-leading: 1.55;
+  --surface-base: #fff;
+  --surface-subtle: #fafcff;
+  --surface-overlay-paper: #fbfaf7;
+  --bg-page: #f5f9ff;
+  --border-default: #d7e5f7;
+  --border-subtle: #dce8f8;
+  --radius-control-compact: 8px;
+  --radius-panel: 16px;
+  --control-icon-compact: 32px;
+  /* Phase 4 gaps: actual text controls and existing asynchronous actions. */
+  --control-height-comfortable: 44px;
+  --control-height-compact: 40px;
+  --type-action-size: 13px;
+  --type-action-weight: 600;
+  --type-action-leading: 1.5;
+  --action-disabled-fg: var(--fg-muted);
+  --action-disabled-bg: var(--surface-subtle);
+  --elevation-panel: 0 10px 28px rgba(70, 120, 180, .08);
+  --elevation-dialog: 0 25px 80px #14231b4d;
+  --elevation-drawer: -15px 0 50px #17251f33;
   --page-max-width: 1400px;
   --page-gutter: 24px;
   --page-width: min(var(--page-max-width), calc(100% - 2 * var(--page-gutter)));
   --header-top: 16px;
   --header-height: 64px;
-  --page-content-gap: 24px;
-  --page-base: #f5f9ff;
+  --page-content-gap: var(--gap-section);
+  --page-base: var(--bg-page);
   --page-ice: #eef5ff;
   --page-blue: #e8f2ff;
   --page-edge: #ddebff;
-  --surface: #fff;
-  --surface-ice: #fafcff;
+  --surface: var(--surface-base);
+  --surface-ice: var(--surface-subtle);
   --surface-soft: #f8fbff;
-  --surface-border: #d7e5f7;
-  --surface-border-soft: #dce8f8;
-  --surface-shadow: 0 10px 28px rgba(70, 120, 180, .08);
+  --surface-border: var(--border-default);
+  --surface-border-soft: var(--border-subtle);
+  --surface-shadow: var(--elevation-panel);
   --bluebook-ink: #0e3268;
   --bluebook-secondary: #163a76;
   --bluebook-accent-ink: #1c3f7d;
@@ -126,17 +196,18 @@
 .site-shell .catalog-page .search:focus-within { border-color: var(--focus-ring); }
 /* A named inverse focus role is limited to the dark cinematic zone. */
 .cinematic-home .scene-two { --focus-ring: var(--focus-ring-inverse); --focus-ring-gap: #07284a; }
-.site-shell[data-area="home"]:has(.cinematic-home[data-cinematic-active="true"]:is([data-cinematic-state="1"], [data-cinematic-state="to-1"])) .site-header {
+.site-shell[data-area="home"]:has(.cinematic-home[data-cinematic-visible="true"]:is([data-cinematic-state="1"], [data-cinematic-state="to-1"])) .site-header {
   --focus-ring: var(--focus-ring-inverse);
   --focus-ring-gap: #07284a;
 }
 @media (max-width: 900px) {
+  :root { --type-discovery-size: 30px; }
   .site-shell .account-page > .account-layout { grid-template-columns: 200px minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .site-shell .account-page > .account-layout { display: flex; flex-direction: column; }
 }
 @media (max-width: 600px) {
-  :root { --page-gutter: 12px; --header-top: 9px; --header-height: 56px; --page-content-gap: 16px; }
+  :root { --page-gutter: 12px; --header-top: 9px; --header-height: 56px; --page-content-gap: var(--space-16); --type-title-size: 24px; --type-discovery-size: 28px; }
   .site-shell .site-footer > .footer { flex-wrap: wrap; }
 }

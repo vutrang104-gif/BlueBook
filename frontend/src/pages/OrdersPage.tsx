@@ -1,3 +1,5 @@
+import { Action } from "../components/Action";
+import { orderTone } from "./account/orderPresentation";
 import { PackageCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -147,14 +149,14 @@ export function OrdersPage() {
       width={500}
       footer={
         <>
-          <button
+          <Action variant="secondary"
             className="outline-button"
             disabled={cancelling}
             onClick={() => {setCancellationDialog(null);setCancellationOrder(null)}}
           >
             Quay lại
-          </button>
-          <button
+          </Action>
+          <Action variant="danger" loading={cancelling} loadingLabel="Đang gửi…"
             className="primary-button"
             disabled={
               cancelling ||
@@ -166,8 +168,8 @@ export function OrdersPage() {
                 : requestCancellation())
             }
           >
-            {cancelling ? "Đang gửi…" : "Xác nhận"}
-          </button>
+            Xác nhận
+          </Action>
         </>
       }
     >
@@ -176,7 +178,7 @@ export function OrdersPage() {
       ) : (
         <label className="account-review-comment">
           Lý do yêu cầu hủy
-          <textarea
+          <textarea data-control="" data-density="comfortable"
             maxLength={500}
             value={cancellationReason}
             onChange={(event) => setCancellationReason(event.target.value)}
@@ -246,12 +248,11 @@ export function OrdersPage() {
           Đơn hàng đã được gửi và đang chờ BlueBook xác nhận.
         </div>
       )}
-      <div className="account-order-tabs" role="tablist">
+      <div className="account-order-tabs" role="group" aria-label="Lọc trạng thái đơn hàng">
         {orderFilters.map(({ value, label }) => (
           <button
             key={value}
-            role="tab"
-            aria-selected={filter === value}
+            aria-pressed={filter === value}
             className={filter === value ? "active" : ""}
             onClick={() => setFilter(value)}
           >
@@ -260,7 +261,7 @@ export function OrdersPage() {
         ))}
       </div>
       {error ? (
-        <div className="form-error">{error}</div>
+        <div className="form-error" role="alert">{error}</div>
       ) : loading ? (
         <div className="notice">Đang tải đơn hàng…</div>
       ) : !shown.length ? (
@@ -271,7 +272,7 @@ export function OrdersPage() {
               ? "Chưa có đơn hàng trong trạng thái này"
               : "Bạn chưa có đơn hàng nào"}
           </h3>
-          <Link className="primary-button" to="/books">
+          <Link data-action="" data-variant="primary" data-density="comfortable" className="primary-button" to="/books">
             Khám phá tủ sách
           </Link>
         </section>
@@ -288,12 +289,12 @@ export function OrdersPage() {
             const complete =
               distinct.length > 0 && distinct.every((item) => item.review);
             return (
-              <article className="order-card" key={order.id} role="button" tabIndex={0} aria-label={`Xem chi tiết đơn ${orderCode(order.id)}`} onClick={()=>void openOrder(order)} onKeyDown={event=>{if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();void openOrder(order)}}}>
+              <article className="order-card" key={order.id}>
                 <div className="order-card-code">
                   <b>Đơn {orderCode(order.id)}</b>
                   <small>{orderDate(order.created_at)}</small>
                 </div>
-                <span className={`order-status ${order.status}`}>
+                <span className="order-status transaction-status" data-tone={orderTone[order.status]}>
                   {labels[order.status]}
                 </span>
                 <div className="order-card-books">
@@ -321,7 +322,7 @@ export function OrdersPage() {
                 </div>
                 <div className="order-card-actions">
                   {order.status === "pending" && (
-                    <button
+                    <Action variant="danger" density="compact"
                       className="outline-button"
                       onClick={(event) => {
                         event.stopPropagation();setCancellationOrder(order);setError("");
@@ -329,22 +330,22 @@ export function OrdersPage() {
                       }}
                     >
                       Hủy đơn
-                    </button>
+                    </Action>
                   )}
                   {order.status === "completed" && (
-                    <button
+                    <Action density="compact"
                       className="primary-button"
                       onClick={event => {event.stopPropagation();openReview(order)}}
                     >
                       {complete ? "Xem đánh giá" : "Đánh giá"}
-                    </button>
+                    </Action>
                   )}
-                  <button
+                  <Action variant="secondary" density="compact"
                     className="outline-button"
                     onClick={event => {event.stopPropagation();void openOrder(order)}}
                   >
                     Xem chi tiết
-                  </button>
+                  </Action>
                 </div>
               </article>
             );

@@ -1,3 +1,5 @@
+import { Action } from "../../components/Action";
+import { requestTone } from "./orderPresentation";
 import { ArrowDownToLine, ChevronDown, Landmark, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AccountModal } from "./AccountModal";
@@ -190,14 +192,14 @@ export function RefundsPage() {
             <small>{wallet?.available_balance ? "Có số dư khả dụng" : "Chưa có số dư"}</small>
           </div>
           <div className="refund-withdraw-action">
-            <button
+            <Action
               className="primary-button"
               aria-describedby={!banks.length ? "refund-bank-requirement" : undefined}
               disabled={!wallet?.available_balance || !banks.length}
               onClick={openWithdraw}
             >
               <ArrowDownToLine /> Rút tiền
-            </button>
+            </Action>
             <p className="refund-withdraw-help" id="refund-bank-requirement">
               {!banks.length
                 ? "Cần thêm tài khoản nhận tiền trước khi rút."
@@ -352,7 +354,7 @@ export function RefundsPage() {
                   )}
                 </div>
                 <strong>{money.format(item.amount)}</strong>
-                <em className={`status-${item.status}`}>
+                <em className="transaction-status" data-tone={requestTone[item.status] || "neutral"}>
                   {statusLabel[item.status] || item.status}
                 </em>
               </article>
@@ -427,7 +429,7 @@ export function RefundsPage() {
               >
                 Hủy
               </button>
-              <button
+              <Action loading={busy} loadingLabel="Đang gửi…"
                 form="account-refund-form"
                 type="submit"
                 className="primary-button"
@@ -439,12 +441,10 @@ export function RefundsPage() {
                       !bankId))
                 }
               >
-                {busy
-                  ? "Đang gửi…"
-                  : dialog === "bank"
+                {dialog === "bank"
                     ? "Lưu tài khoản"
                     : "Xác nhận rút tiền"}
-              </button>
+              </Action>
             </>
           }
         >
@@ -562,7 +562,7 @@ export function RefundsPage() {
               >
                 <label>
                   Số tiền
-                  <input
+                  <input data-control="" data-density="comfortable" aria-invalid={amount > (wallet?.available_balance || 0) || undefined} aria-describedby={amount > (wallet?.available_balance || 0) ? "withdraw-amount-error" : undefined}
                     type="number"
                     min="1"
                     step="1"
@@ -573,13 +573,13 @@ export function RefundsPage() {
                   />
                 </label>
                 {amount > (wallet?.available_balance || 0) && (
-                  <small className="field-error">
+                  <small id="withdraw-amount-error" data-field-error="">
                     Số tiền không được vượt quá số dư khả dụng.
                   </small>
                 )}
                 <label>
                   Tài khoản nhận
-                  <select
+                  <select data-control="" data-density="comfortable"
                     value={bankId}
                     onChange={(event) => setBankId(Number(event.target.value))}
                     required

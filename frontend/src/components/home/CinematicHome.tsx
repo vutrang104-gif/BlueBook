@@ -23,6 +23,7 @@ export function CinematicHome({ campaign, placementStatus }: { campaign: PublicC
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     element.dataset.cinematicState = '0';
     element.dataset.cinematicActive = 'false';
+    element.dataset.cinematicVisible = 'false';
     const context = gsap.context(() => {
       if (reduced) {
         gsap.set(['.cinematic-scene', '.story-copy', '.story-book-shell'], { clearProps: 'all' });
@@ -60,6 +61,12 @@ export function CinematicHome({ campaign, placementStatus }: { campaign: PublicC
       // Treat the area covered by the existing header as the opening, without changing its geometry or animation timing.
       const openingTolerance = Math.max(2, (siteHeader?.querySelector('.header-inner')?.getBoundingClientRect().bottom ?? 0) + 2);
       const atOpening = () => window.scrollY <= element.offsetTop + openingTolerance;
+      const sceneCoversHeader = () => {
+        const edge = siteHeader?.querySelector('.header-inner')?.getBoundingClientRect().bottom ?? 0;
+        const bounds = element.getBoundingClientRect();
+        return bounds.top <= edge && bounds.bottom > edge;
+      };
+      const syncHeaderScene = () => { element.dataset.cinematicVisible = String(sceneCoversHeader()); };
       const featuredNavButton = siteHeader?.querySelector<HTMLAnchorElement>('nav a[href="/#featured-stage"]');
       const status = element.querySelector<HTMLElement>('.cinematic-sr-status');
       siteHeader?.classList.remove('header-on-paper');
@@ -116,6 +123,7 @@ export function CinematicHome({ campaign, placementStatus }: { campaign: PublicC
       let gestureDelta = 0;
       let activeInput: 'gesture' | 'keyboard' = 'gesture';
       let returnPrepared = false;
+      let pendingScrollState: number | null = null;
       let exitReset: gsap.core.Tween | undefined;
       let gestureRearm: gsap.core.Tween | undefined;
 
@@ -246,6 +254,7 @@ export function CinematicHome({ campaign, placementStatus }: { campaign: PublicC
         if (state < 0 || state >= stateNames.length) return;
         if (!atOpening()) {
           setImmediateState(state);
+          pendingScrollState = state;
           returnPrepared = false;
           window.scrollTo({ top: element.offsetTop, behavior: 'smooth' });
           return;
@@ -269,9 +278,12 @@ export function CinematicHome({ campaign, placementStatus }: { campaign: PublicC
       const onFeaturedNavClick = () => navigateToState.current(1);
 
       const onScroll = () => {
+        syncHeaderScene();
         const atCinematicTop = atOpening();
         if (atCinematicTop && !cinematicInputEnabled && !isAnimating) {
-          if (returnPrepared) setImmediateState(stateNames.length - 1);
+          if (pendingScrollState !== null) setImmediateState(pendingScrollState);
+          else if (returnPrepared) setImmediateState(stateNames.length - 1);
+          pendingScrollState = null;
           returnPrepared = false;
           gestureReady = true;
           gestureStopped = true;
@@ -279,18 +291,34 @@ export function CinematicHome({ campaign, placementStatus }: { campaign: PublicC
         } else if (!atCinematicTop && cinematicInputEnabled && !isAnimating) {
           disableCinematicInput();
         }
-        if (!cinematicInputEnabled && !returnPrepared && window.scrollY >= element.offsetTop + element.offsetHeight * .75) {
+        if (!cinematicInputEnabled && !returnPrepared && pendingScrollState === null && !sceneCoversHeader()) {
           setImmediateState(stateNames.length - 1);
           returnPrepared = true;
           siteHeader?.classList.add('header-on-paper');
         }
       };
+      const onHashNavigation = () => {
+        if (window.location.hash === '#featured-stage') navigateToState.current(1);
+        else pendingScrollState = null;
+      };
 
-      setImmediateState(atOpening() ? 0 : stateNames.length - 1);
+      // A direct featured link can scroll before the async campaign is mounted.
+      // Honor its destination instead of mistaking that native scroll for a return to the final scene.
+      const featuredEntry = window.location.hash === '#featured-stage';
+      if (featuredEntry) {
+        // This is explicit route navigation, not a focus-scroll suppression.
+        // Cancel the earlier native hash scroll before enabling the staged scene input.
+        window.scrollTo({ top: element.offsetTop, behavior: 'instant' });
+        cinematicInputEnabled = true;
+      }
+      setImmediateState(featuredEntry ? 1 : atOpening() ? 0 : stateNames.length - 1);
       element.dataset.cinematicActive = String(cinematicInputEnabled);
+      syncHeaderScene();
       if (!cinematicInputEnabled) observer.disable();
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', syncHeaderScene);
+      window.addEventListener('hashchange', onHashNavigation);
       featuredNavButton?.addEventListener('click', onFeaturedNavClick);
 
       return () => {
@@ -300,6 +328,8 @@ export function CinematicHome({ campaign, placementStatus }: { campaign: PublicC
         gestureRearm?.kill();
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', syncHeaderScene);
+        window.removeEventListener('hashchange', onHashNavigation);
         featuredNavButton?.removeEventListener('click', onFeaturedNavClick);
       };
 

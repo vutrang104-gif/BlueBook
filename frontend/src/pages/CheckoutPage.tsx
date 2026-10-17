@@ -1,3 +1,4 @@
+import { Action } from "../components/Action";
 import { useToast } from '../components/Toast';
 import { ApiError } from '../services/ApiError';
 import { createQuoteSequence, currentQuote } from '../features/store/checkoutQuoteState';
@@ -376,7 +377,7 @@ export function CheckoutPage() {
               <div className="notice">Đang tải địa chỉ…</div>
             ) : adding || addresses.length === 0 ? (
               <div className="checkout-new-address">
-                <AddressForm
+                <AddressForm density="comfortable"
                   initial={formDraft}
                   busy={busy}
                   submitLabel="Lưu địa chỉ"
@@ -468,6 +469,7 @@ export function CheckoutPage() {
             <label className="order-note">
               Ghi chú cho đơn hàng
               <textarea
+                data-control="" data-density="comfortable"
                 value={orderNote}
                 onChange={(event) => setOrderNote(event.target.value)}
                 placeholder="Ví dụ: gọi trước khi giao..."
@@ -591,7 +593,7 @@ export function CheckoutPage() {
                 <label><input type="radio" name="payment" checked={paymentMethod === 'payos'} onChange={() => setPaymentMethod('payos')}/> Thanh toán online qua QR ngân hàng</label>
               </fieldset>
               <div className="checkout-cta">
-                <button
+                <Action loading={busy} loadingLabel="Đang đặt đơn..."
                   className="primary-button"
                   disabled={
                     busy ||
@@ -601,12 +603,10 @@ export function CheckoutPage() {
                   }
                   onClick={placeOrder}
                 >
-                  {busy
-                    ? "Đang đặt đơn..."
-                    : paymentMethod === "payos"
+                  {paymentMethod === "payos"
                       ? `Đặt hàng & thanh toán · ${money.format(quote?.finalTotal ?? total)}`
                       : `Đặt đơn · ${money.format(quote?.finalTotal ?? total)}`}
-                </button>
+                </Action>
                 <small>{quote?.cashPayable === 0 ? "Đơn hàng không còn tiền cần thanh toán." : paymentMethod === "payos" ? "Bạn sẽ được chuyển tới payOS để thanh toán VietQR." : "Thanh toán khi nhận hàng."}</small>
               </div>
             </div>

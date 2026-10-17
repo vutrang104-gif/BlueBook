@@ -1,3 +1,27 @@
+/* Categories opt-in mutation controls reuse semantic roles within the existing Admin theme. */
+.bo-shell [data-admin-mutation] {
+  --action-primary-bg: var(--admin-navy);
+  --action-primary-hover: var(--admin-navy-hover);
+}
+.bo-shell[data-admin-theme="dark"] [data-admin-mutation] {
+  --action-primary-fg: var(--admin-bg);
+  --surface-base: var(--admin-surface);
+  --surface-subtle: var(--admin-surface-subtle);
+  --fg-primary: var(--admin-text);
+  --fg-muted: var(--admin-text-secondary);
+  --action-disabled-fg: var(--admin-text-secondary);
+  --action-disabled-bg: var(--admin-surface-subtle);
+  --status-danger-fg: var(--admin-danger);
+  --control-border: var(--admin-text-muted);
+  --focus-ring: var(--admin-info);
+}
+/* Legacy theme button selectors must not override the opted-in disabled contract. */
+.bo-shell [data-admin-mutation][data-action][data-variant]:disabled {
+  color: var(--action-disabled-fg);
+  background: var(--action-disabled-bg);
+  border-color: var(--control-border);
+  opacity: 1;
+}
 :root{
   --admin-bg:#f6f7f5;--admin-surface:#fff;--admin-surface-subtle:#fafaf8;
   --admin-navy:#123a56;--admin-navy-hover:#194a6b;--admin-navy-soft:#eaf0f4;
@@ -154,7 +178,17 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 .bo-admin-avatar{width:34px;height:34px;border:1px solid #dce5ed;color:var(--admin-navy);background:var(--admin-navy-soft);font-size:12px}
 .bo-content{width:min(1540px,100%);padding:0 38px 48px}
 
-.bo-page-head{align-items:center;padding:28px 0 20px}.bo-page-head h1,.bo-detail-title h1{margin:4px 0;color:var(--admin-text);font-size:30px;font-weight:720;letter-spacing:-.65px}.bo-page-head p,.bo-detail-head p,.bo-panel-head p{color:var(--admin-text-secondary);font-size:13.5px;line-height:1.55}
+.bo-page-head{align-items:center;padding:28px 0 20px}.bo-page-head h1,.bo-detail-title h1{margin:4px 0;color:var(--admin-text);
+  font-size: var(--type-admin-title-size);
+  font-weight: var(--type-admin-title-weight);
+  line-height: var(--type-admin-title-leading);
+  letter-spacing: var(--type-admin-title-tracking);
+}.bo-page-head p,.bo-detail-head p,.bo-panel-head p{color:var(--admin-text-secondary);
+  font-size: var(--type-admin-body-size);
+  line-height: var(--type-admin-body-leading);
+  font-weight: var(--type-body-weight);
+  letter-spacing: var(--type-body-tracking);
+}
 .bo-overline,.bo-panel-head>div>span,.bo-section-title>div>span{color:var(--admin-text-muted);font-size:9.5px;letter-spacing:.65px}
 .bo-panel{margin-bottom:18px;padding:21px;border-color:var(--admin-border);border-radius:14px;background:var(--admin-surface);box-shadow:var(--admin-shadow)}
 .bo-panel h2{color:var(--admin-text);font-size:18px;font-weight:680}.bo-panel-head{margin-bottom:16px}.bo-section-title{margin-bottom:17px}.bo-section-title>svg{color:#6d8ba5}
@@ -178,7 +212,13 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 .bo-dashboard-kpis .bo-stat-card strong{font-size:24px;line-height:28px;text-align:center;letter-spacing:-1.25px;white-space:nowrap;min-height:calc(28px * 1.15)}
 .bo-chart-wrap{border-color:#e8edf2;border-radius:11px;background:#fbfcfe}.bo-chart-grid{stroke:rgba(102,112,133,.12)}
 
-.bo-table-panel{border-radius:14px}.bo-table-wrap{border-radius:14px 14px 0 0}.bo-table-wrap thead{background:#f8fafc}.bo-table-wrap th{height:45px;padding-inline:16px;border-color:var(--admin-border);color:#667085;font-size:11px;font-weight:650;letter-spacing:.1px;text-transform:none}.bo-table-wrap td{height:61px;padding:10px 16px;border-color:#edf0f3;color:#273548}.bo-table-wrap tbody tr:hover{background:#fafcff}
+.bo-table-panel{border-radius:14px}.bo-table-wrap{border-radius:14px 14px 0 0}.bo-table-wrap thead{background:#f8fafc}.bo-table-wrap th{height:45px;border-color:var(--admin-border);color:#667085;font-weight:650;letter-spacing:.1px;text-transform:none;
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-leading);
+  padding-inline: var(--inset-compact);
+}.bo-table-wrap td{height:61px;border-color:#edf0f3;color:#273548;
+  padding: 10px var(--inset-compact);
+}.bo-table-wrap tbody tr:hover{background:#fafcff}
 .bo-status{min-height:24px;padding:0 9px;font-size:11px}.bo-image-count{border:1px solid #e5eaf0;border-radius:7px;background:#f6f8fa}.bo-action-menu summary{border-color:#e1e7ec;border-radius:8px;color:#667085}.bo-action-menu[open] summary{border-color:#cdd9e3;background:#f1f6fa}.bo-action-menu>div{border-color:var(--admin-border);border-radius:10px;box-shadow:0 12px 28px rgba(16,24,40,.12)}
 .bo-pagination{border-color:var(--admin-border);background:#fff}
 .bo-promotion-table code{border-color:#dce6ee;border-radius:7px;color:#365c7b;background:#f0f5f9;font-weight:600}
