@@ -23,9 +23,10 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { RefundsModule } from './modules/refunds/refunds.module';
 import { RewardsModule } from './modules/rewards/rewards.module';
+import { ShippingModule } from './modules/shipping/shipping.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: [join(__dirname, '..', '.env'), join(__dirname, '..', '..', '.env')] }), DatabaseModule, CampaignsModule, NotificationsModule, AuthModule, ReportingModule, AuthorsModule, BooksModule, CategoriesModule, InventoryModule, AddressesModule, AccountModule, VipModule, OrdersModule, AdminModule, PromotionsModule, UploadsModule, RecommendationsModule, ReviewsModule, PaymentsModule, RefundsModule, RewardsModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: [join(__dirname, '..', '.env'), join(__dirname, '..', '..', '.env')] }), DatabaseModule, CampaignsModule, NotificationsModule, AuthModule, ReportingModule, AuthorsModule, BooksModule, CategoriesModule, InventoryModule, AddressesModule, AccountModule, VipModule, OrdersModule, AdminModule, PromotionsModule, UploadsModule, RecommendationsModule, ReviewsModule, PaymentsModule, RefundsModule, RewardsModule, ShippingModule],
   controllers: [HealthController],
 })
 export class AppModule {}

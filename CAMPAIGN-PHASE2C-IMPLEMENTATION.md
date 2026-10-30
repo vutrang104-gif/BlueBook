@@ -6,13 +6,13 @@ Date: 2026-10-12. Registry/type/placement/renderer work is implemented. **BOOK_S
 
 Reviewed `backend/src/database/migrations.ts`, `notifications.migration.ts`, Book service/API and `SaveBookDto`, plus frontend Book types. A read-only inspection of the local PostgreSQL `public.books` schema confirms the same result:
 
-| Field / candidate | Exists on Book? | Unique? | Identifies an edition across environments? |
-| --- | --- | --- | --- |
-| `id` | Yes | Primary key | No; generated independently by each database |
-| `title`, `author` | Yes | No | No; neither is an edition identifier, and matching is prohibited |
-| `category_id` | Yes | No | No; identifies a category |
-| `category_slug`, author `slug` in API projections | Related objects only | Unique on category/author, not Book | No |
-| ISBN / ISBN13 / SKU / Book slug / Book code / external identifier / edition code | No | N/A | Unavailable |
+| Field / candidate                                                                | Exists on Book?      | Unique?                             | Identifies an edition across environments?                       |
+| -------------------------------------------------------------------------------- | -------------------- | ----------------------------------- | ---------------------------------------------------------------- |
+| `id`                                                                             | Yes                  | Primary key                         | No; generated independently by each database                     |
+| `title`, `author`                                                                | Yes                  | No                                  | No; neither is an edition identifier, and matching is prohibited |
+| `category_id`                                                                    | Yes                  | No                                  | No; identifies a category                                        |
+| `category_slug`, author `slug` in API projections                                | Related objects only | Unique on category/author, not Book | No                                                               |
+| ISBN / ISBN13 / SKU / Book slug / Book code / external identifier / edition code | No                   | N/A                                 | Unavailable                                                      |
 
 The remaining columns are description, price, stock, low-stock threshold, image URL, active flag, created timestamp and release schedule/status. The only unique Book index is `books_pkey(id)`.
 
@@ -22,9 +22,9 @@ The remaining columns are description, price, stock, low-stock threshold, image 
 
 `backend/src/modules/campaigns/creative-registry.ts` owns immutable code definitions and business checks. The only definition is:
 
-| Key | Label | Campaign type | Placement | Compatibility | Enabled |
-| --- | --- | --- | --- | --- | --- |
-| `ALICE_CINEMATIC` | Alice Cinematic | PRODUCT_LAUNCH | HOME_CINEMATIC | BOOK_SPECIFIC | true |
+| Key               | Label           | Campaign type  | Placement      | Compatibility | Enabled |
+| ----------------- | --------------- | -------------- | -------------- | ------------- | ------- |
+| `ALICE_CINEMATIC` | Alice Cinematic | PRODUCT_LAUNCH | HOME_CINEMATIC | BOOK_SPECIFIC | true    |
 
 `GENERIC` is supported in the definition/catalog contract, but no unimplemented generic creative is exposed. No component name is stored in the database.
 
@@ -126,10 +126,10 @@ The workspace already contained extensive changes; these were preserved. No Rewa
 
 Identity alternatives and their migration impact:
 
-| Option | Migration impact |
-| --- | --- |
+| Option                                                   | Migration impact                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Immutable unique edition code (**selected by the user**) | Add a nullable Book edition code, backfill verified edition mappings consistently across environments, enforce uniqueness, define immutability, and decide whether all Books must be populated before adding NOT NULL. Requires an authoritative Alice edition code and reviewed mapping. |
-| Unique ISBN-13 | Add nullable normalized ISBN-13 with uniqueness and format validation, backfill from verified publisher/catalog data; support Books without ISBN and distinguish editions/formats. |
-| External edition ID | Add a source namespace and external edition ID with a composite unique constraint; backfill verified source mappings and define ownership/synchronization. |
+| Unique ISBN-13                                           | Add nullable normalized ISBN-13 with uniqueness and format validation, backfill from verified publisher/catalog data; support Books without ISBN and distinguish editions/formats.                                                                                                        |
+| External edition ID                                      | Add a source namespace and external edition ID with a composite unique constraint; backfill verified source mappings and define ownership/synchronization.                                                                                                                                |
 
 The user selected immutable, unique edition code shared across environments. This resolves the identity strategy, but the canonical Alice edition code and authoritative per-environment backfill mapping are still required. Next: prepare a separately reviewed edition-identity migration/backfill plan, then bind the Alice registry definition to that code and add positive/negative edition tests at create/update/publish and catalog lookup. Do not infer backfill mappings from titles or fixed DB IDs.

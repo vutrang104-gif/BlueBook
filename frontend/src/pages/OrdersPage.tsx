@@ -204,6 +204,11 @@ export function OrdersPage() {
     return (
       <OrderDetailView
         selected={selected}
+        onRefreshOrder={async () => {
+          const updated = await api.orderDetail(selected.id);
+          setSelected(current => current?.id === updated.id ? updated : current);
+          setOrders(current => current.map(order => order.id === updated.id ? updated : order));
+        }}
         error={error}
         detailLoading={detailLoading}
         cancelling={cancelling}

@@ -1,0 +1,42 @@
+/* Shipping composition only. Customer/Admin roles and Action contracts remain owned upstream. */
+.order-shipping {
+  margin-block: var(--gap-section); padding: var(--inset-comfortable); min-width: 0;
+  border: 1px solid var(--border-default); border-radius: var(--radius-panel);
+  background: var(--surface-base); color: var(--fg-primary); font-family: var(--type-family-ui);
+  font-size: var(--type-body-size); line-height: var(--type-body-leading);
+}
+.order-shipping[data-context="admin"] {
+  padding: var(--inset-compact); border-color: var(--admin-border);
+  font-size: var(--type-admin-body-size); line-height: var(--type-admin-body-leading);
+  --surface-base: var(--admin-surface); --surface-subtle: var(--admin-surface-subtle);
+  --fg-primary: var(--admin-text); --fg-muted: var(--admin-text-secondary);
+  --fg-secondary: var(--admin-text-secondary);
+  --status-success-fg: var(--admin-success); --status-warning-fg: var(--admin-warning); --status-info-fg: var(--admin-info);
+}
+.order-shipping .shipment-heading, .order-shipping .shipment-heading > div { display: flex; align-items: center; gap: var(--gap-inline); }
+.order-shipping .shipment-heading { justify-content: space-between; flex-wrap: wrap; gap: var(--gap-group); margin-bottom: var(--gap-section); }
+.order-shipping .shipment-heading h2 { margin: 0; font-size: var(--type-section-size); line-height: var(--type-section-leading); font-weight: var(--type-section-weight); }
+.order-shipping .shipment-heading [data-action-label] { display: inline-flex; gap: var(--gap-inline); align-items: center; }
+.order-shipping .shipment-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-group); margin: 0 0 var(--gap-section); }
+.order-shipping .shipment-facts dt, .order-shipping .shipment-muted, .order-shipping time { color: var(--fg-muted); }
+.order-shipping .shipment-facts dt, .order-shipping time { font-size: var(--type-meta-size); line-height: var(--type-meta-leading); }
+.order-shipping .shipment-facts dd { margin: var(--space-8) 0 0; overflow-wrap: anywhere; }
+.order-shipping .shipment-tracking { user-select: text; font-weight: var(--type-card-weight); }
+.order-shipping .shipment-status { display: inline-block; padding: 4px var(--space-8); border: 1px solid currentColor; border-radius: var(--radius-control-compact); }
+.order-shipping [data-tone="info"] { color: var(--status-info-fg); }
+.order-shipping [data-tone="success"] { color: var(--status-success-fg); }
+.order-shipping [data-tone="warning"] { color: var(--status-warning-fg); }
+.order-shipping .shipment-empty p, .order-shipping .shipment-explanation { margin: 0 0 var(--gap-group); }
+.order-shipping .shipment-empty [data-action] { margin-bottom: var(--space-8); }
+.order-shipping .shipment-error { color: var(--status-danger-fg); margin: var(--gap-group) 0; }
+.order-shipping .shipment-timeline { list-style: none; margin: 0; padding: 0; }
+.order-shipping .shipment-timeline li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--gap-inline); padding-bottom: var(--gap-group); }
+.order-shipping .shipment-event-icon { display: flex; align-items: flex-start; justify-content: center; padding-top: 2px; }
+.order-shipping .shipment-timeline strong { display: block; font-weight: var(--type-card-weight); }
+.order-shipping .shipment-timeline time { display: block; margin-top: 4px; }
+.order-shipping .shipment-timeline p { color: var(--fg-secondary); margin: 4px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .order-shipping { padding: var(--inset-compact); }
+  .order-shipping .shipment-facts { grid-template-columns: minmax(0, 1fr); }
+  .order-shipping .shipment-heading [data-action] { max-width: 100%; white-space: normal; }
+}

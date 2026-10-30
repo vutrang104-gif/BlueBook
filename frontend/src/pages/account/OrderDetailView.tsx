@@ -1,4 +1,5 @@
 import { Action } from "../../components/Action";
+import { OrderShippingSection } from '../../features/shipping/OrderShippingSection';
 import { orderTone, cancellationLabels, requestTone } from "./orderPresentation";
 import { Link } from 'react-router-dom';
 import {
@@ -26,6 +27,7 @@ type Props = {
   retryPayment: () => Promise<void>;
   openReview: (order: Order, bookId?: number) => void;
   dialogs: ReactNode;
+  onRefreshOrder?: () => Promise<void>;
 };
 
 export function OrderDetailView({
@@ -39,6 +41,7 @@ export function OrderDetailView({
   retryPayment,
   openReview,
   dialogs,
+  onRefreshOrder,
 }: Props) {
   const terminal =
     selected.status === "cancelled" || selected.status === "rejected";
@@ -131,6 +134,7 @@ export function OrderDetailView({
           <small>{selected.shipping_note || selected.note}</small>
         )}
       </section>
+      <OrderShippingSection key={selected.id} order={selected} context="customer" onOrderRefresh={onRefreshOrder} />
       <div className="account-order-columns">
         <section>
           <h3 className="account-label order-section-title"><PackageCheck aria-hidden="true" />SẢN PHẨM</h3>

@@ -1,5 +1,6 @@
 import type { VoucherCandidate } from '../types/app';
 import { responseError } from './ApiError';
+import type { Shipment } from '../types/shipping';
 import type { Category,RecommendationResult } from '../types/book';
 import type { AccountProfile,Address,AddressInput,BankAccount,Order,PaymentSummary,PricingQuote,PromotionDiscovery,RecommendationStats,RefundWallet,Review,ReviewPage,ReviewState,SavedVoucher,UsedVoucher,User,VipMembership } from '../types/app';
 
@@ -11,6 +12,7 @@ export async function request<T>(url:string,init?:RequestInit):Promise<T>{
   return data as T;
 }
 export const api={
+  orderShipping:(id:number,signal?:AbortSignal)=>request<Shipment>(`/api/orders/${id}/shipping`,{signal}),
   authConfig:()=>request<{clientId:string}>('/api/auth/config'),me:()=>request<User>('/api/auth/me'),
   googleLogin:(credential:string)=>request<User>('/api/auth/google',{method:'POST',body:JSON.stringify({credential})}),
   login:(email:string,password:string)=>request<User>('/api/auth/login',{method:'POST',body:JSON.stringify({email,password})}),

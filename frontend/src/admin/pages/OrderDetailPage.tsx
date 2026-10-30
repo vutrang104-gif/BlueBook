@@ -1,4 +1,5 @@
 import { useToast } from '../../components/Toast';
+import { OrderShippingSection } from '../../features/shipping/OrderShippingSection';
 import { ArrowLeft, MapPin, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -80,6 +81,10 @@ export function OrderDetailPage() {
         </div>
       </header>
       {error && <ErrorState message={error} />}
+      <OrderShippingSection key={order.id} order={order} context="admin" onOrderRefresh={async () => {
+        const updated = await adminApi.order(order.id);
+        setOrder(current => current?.id === updated.id ? updated : current);
+      }} onCreated={() => toast.success('Đã tạo vận đơn.')} />
       <div className="bo-order-main-grid">
         <section className="bo-panel bo-info-card bo-order-info-card">
           <div className="bo-section-title">
@@ -256,22 +261,10 @@ export function OrderDetailPage() {
                     >
                       Từ chối
                     </button>
-                    <button
-                      className="bo-danger-ghost"
-                      onClick={() => (setFormError(''),setAction("cancelled"))}
-                    >
-                      Hủy đơn
-                    </button>
                   </>
                 )}
                 {order.status === "approved" && (
                   <>
-                    <button
-                      className="bo-primary"
-                      onClick={() => (setFormError(''),setAction("completed"))}
-                    >
-                      Hoàn tất
-                    </button>
                     <button
                       className="bo-danger-outline"
                       onClick={() => (setFormError(''),setAction("cancelled"))}

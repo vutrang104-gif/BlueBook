@@ -1,4 +1,5 @@
 import { campaignsMigration } from './campaigns.migration';
+import { shippingMigration } from './shipping.migration';
 import { blukCheckoutMigration } from './bluk-checkout.migration';
 import { notificationsMigration } from './notifications.migration';
 import { rewardsMigration } from './rewards.migration';
@@ -449,5 +450,6 @@ export const migrations: Migration[] = [{
 rewardsMigration,
 blukCheckoutMigration,
 notificationsMigration,
-campaignsMigration
+campaignsMigration,
+shippingMigration
 ];

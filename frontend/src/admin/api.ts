@@ -1,4 +1,5 @@
 import { responseError } from '../services/ApiError';
+import type { Shipment } from '../types/shipping';
 import type { CampaignCreative } from './types';
 import type { Campaign, CampaignListQuery, CreateCampaignPayload, UpdateCampaignPayload } from './types';
 import type { Order } from '../types/app';
@@ -13,6 +14,8 @@ async function request<T>(url:string,init?:RequestInit):Promise<T>{
 }
 const qs=(params:Record<string,string|number|undefined>)=>{const q=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!=='')q.set(k,String(v))});return q.toString()};
 export const adminApi={
+  orderShipment:(id:number,signal?:AbortSignal)=>request<Shipment>(`/api/admin/orders/${id}/shipment`,{signal}),
+  createOrderShipment:(id:number)=>request<Shipment>(`/api/admin/orders/${id}/shipment`,{method:'POST'}),
   campaignCreatives:(params:{type?:string;placement?:string;bookId?:number}={})=>request<CampaignCreative[]>(`/api/admin/campaign-creatives?${qs(params)}`),
   listCampaigns:(params:CampaignListQuery={})=>request<Page<Campaign>>(`/api/admin/campaigns?${qs({...params})}`),
   getCampaign:(id:number)=>request<Campaign>(`/api/admin/campaigns/${id}`),

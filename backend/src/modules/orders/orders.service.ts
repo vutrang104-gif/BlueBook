@@ -640,6 +640,15 @@ export class OrdersService {
       client.release();
     }
   }
+  // Shipping joins its event/status update and completion side effects in one transaction.
+  // OrdersModule does not depend on ShippingModule.
+  async completeDeliveredShipment(client: PoolClient, id: number) {
+    const shipment = (await client.query("SELECT status FROM shipments WHERE order_id=$1", [id])).rows[0];
+    if (shipment?.status !== "DELIVERED")
+      throw new BadRequestException("Shipment must be delivered before completing the order");
+    await this.transitionInTransaction(client, id, "completed", undefined, "Shipment delivered");
+  }
+
   private async transition(
     id: number,
     status: Exclude<OrderStatus, "pending">,
@@ -650,85 +659,7 @@ export class OrdersService {
     const client = await this.db.connect();
     try {
       await client.query("BEGIN");
-      const result = await client.query(
-        `SELECT id,user_id,status,inventory_reserved,payment_method,bluk_status FROM orders WHERE id=$1${ownerId ? " AND user_id=$2" : ""} FOR UPDATE`,
-        ownerId ? [id, ownerId] : [id],
-      );
-      const order = result.rows[0];
-      if (!order) throw new NotFoundException("Không tìm thấy đơn hàng");
-      if (order.status === status) {
-        await client.query("COMMIT");
-        return this.queryOne(id);
-      }
-      if (["rejected", "completed", "cancelled"].includes(order.status))
-        throw new BadRequestException(
-          "Đơn hàng đã kết thúc, không thể đổi trạng thái",
-        );
-      if (ownerId && !(order.status === "pending" && status === "cancelled"))
-        throw new BadRequestException(
-          "Đơn đã duyệt chỉ có thể gửi yêu cầu hủy",
-        );
-      if (status === "approved") {
-        if (order.bluk_status === 'reserved')
-          throw new BadRequestException('Cần hoàn tất thanh toán trước khi duyệt đơn dùng Bluk.');
-        if (order.status !== "pending")
-          throw new BadRequestException("Chỉ có thể duyệt đơn đang chờ");
-      } else if (status === "rejected") {
-        if (order.status !== "pending")
-          throw new BadRequestException("Chỉ có thể từ chối đơn đang chờ");
-        await this.releaseAndRefund(
-          client,
-          order,
-          id,
-          actorId,
-          reason || "Đơn bị từ chối",
-        );
-      } else if (status === "completed") {
-        if (order.status !== "approved")
-          throw new BadRequestException("Cần duyệt đơn trước khi hoàn tất");
-        if (
-          (
-            await client.query(
-              `SELECT 1 FROM order_cancellation_requests WHERE order_id=$1 AND status='pending'`,
-              [id],
-            )
-          ).rows[0]
-        )
-          throw new BadRequestException(
-            "Cần xử lý yêu cầu hủy trước khi hoàn tất",
-          );
-        await this.recommendations.recordCompletedOrder(
-          client,
-          order.user_id,
-          id,
-        );
-        if (order.payment_method === "cod")
-          await this.payments.markCodPaid(client, id);
-      } else if (status === "cancelled") {
-        if (!["pending", "approved"].includes(order.status))
-          throw new BadRequestException("Không thể hủy đơn ở trạng thái này");
-        await this.releaseAndRefund(
-          client,
-          order,
-          id,
-          actorId,
-          reason || "Đơn đã hủy",
-        );
-      }
-      await client.query(
-        `UPDATE orders SET status=$1,updated_at=NOW(),cancelled_at=CASE WHEN $5::boolean THEN NOW() ELSE cancelled_at END,cancel_reason=CASE WHEN $5::boolean THEN $3 ELSE cancel_reason END,cancelled_by=CASE WHEN $5::boolean THEN $4 ELSE cancelled_by END WHERE id=$2`,
-        [status, id, reason || null, actorId || null, status === "cancelled"],
-      );
-      if (status === "completed")
-        await this.vip.reconcile(client, order.user_id);
-      await this.appendHistory(
-        client,
-        id,
-        order.status,
-        status,
-        reason || null,
-        actorId,
-      );
+      await this.transitionInTransaction(client, id, status, actorId, reason, ownerId);
       await client.query("COMMIT");
       return this.queryOne(id);
     } catch (error) {
@@ -737,6 +668,99 @@ export class OrdersService {
     } finally {
       client.release();
     }
+  }
+
+  private async transitionInTransaction(
+    client: PoolClient,
+    id: number,
+    status: Exclude<OrderStatus, "pending">,
+    actorId?: number,
+    reason = "",
+    ownerId?: number,
+  ) {
+    const result = await client.query(
+      `SELECT id,user_id,status,inventory_reserved,payment_method,bluk_status FROM orders WHERE id=$1${ownerId ? " AND user_id=$2" : ""} FOR UPDATE`,
+      ownerId ? [id, ownerId] : [id],
+    );
+    const order = result.rows[0];
+    if (!order) throw new NotFoundException("Không tìm thấy đơn hàng");
+    if (status === "completed") {
+      const shipment = (await client.query("SELECT status FROM shipments WHERE order_id=$1", [id])).rows[0];
+      if (shipment && shipment.status !== "DELIVERED")
+        throw new BadRequestException("Shipment must be delivered before completing the order");
+    }
+    if (order.status === status) {
+      return;
+    }
+    if (["rejected", "completed", "cancelled"].includes(order.status))
+      throw new BadRequestException(
+        "Đơn hàng đã kết thúc, không thể đổi trạng thái",
+      );
+    if (ownerId && !(order.status === "pending" && status === "cancelled"))
+      throw new BadRequestException(
+        "Đơn đã duyệt chỉ có thể gửi yêu cầu hủy",
+      );
+    if (status === "approved") {
+      if (order.bluk_status === 'reserved')
+        throw new BadRequestException('Cần hoàn tất thanh toán trước khi duyệt đơn dùng Bluk.');
+      if (order.status !== "pending")
+        throw new BadRequestException("Chỉ có thể duyệt đơn đang chờ");
+    } else if (status === "rejected") {
+      if (order.status !== "pending")
+        throw new BadRequestException("Chỉ có thể từ chối đơn đang chờ");
+      await this.releaseAndRefund(
+        client,
+        order,
+        id,
+        actorId,
+        reason || "Đơn bị từ chối",
+      );
+    } else if (status === "completed") {
+      if (order.status !== "approved")
+        throw new BadRequestException("Cần duyệt đơn trước khi hoàn tất");
+      if (
+        (
+          await client.query(
+            `SELECT 1 FROM order_cancellation_requests WHERE order_id=$1 AND status='pending'`,
+            [id],
+          )
+        ).rows[0]
+      )
+        throw new BadRequestException(
+          "Cần xử lý yêu cầu hủy trước khi hoàn tất",
+        );
+      await this.recommendations.recordCompletedOrder(
+        client,
+        order.user_id,
+        id,
+      );
+      if (order.payment_method === "cod")
+        await this.payments.markCodPaid(client, id);
+    } else if (status === "cancelled") {
+      if (!["pending", "approved"].includes(order.status))
+        throw new BadRequestException("Không thể hủy đơn ở trạng thái này");
+      await this.releaseAndRefund(
+        client,
+        order,
+        id,
+        actorId,
+        reason || "Đơn đã hủy",
+      );
+    }
+    await client.query(
+      `UPDATE orders SET status=$1,updated_at=NOW(),cancelled_at=CASE WHEN $5::boolean THEN NOW() ELSE cancelled_at END,cancel_reason=CASE WHEN $5::boolean THEN $3 ELSE cancel_reason END,cancelled_by=CASE WHEN $5::boolean THEN $4 ELSE cancelled_by END WHERE id=$2`,
+      [status, id, reason || null, actorId || null, status === "cancelled"],
+    );
+    if (status === "completed")
+      await this.vip.reconcile(client, order.user_id);
+    await this.appendHistory(
+      client,
+      id,
+      order.status,
+      status,
+      reason || null,
+      actorId,
+    );
   }
   private async releaseAndRefund(
     client: PoolClient,
