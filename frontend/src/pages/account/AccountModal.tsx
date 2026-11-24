@@ -68,7 +68,7 @@ export function AccountModal({
   }, []);
   return createPortal(
     <div
-      className="account-modal-overlay"
+      className="account-modal-overlay customer-modal-theme"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) {
           event.preventDefault();

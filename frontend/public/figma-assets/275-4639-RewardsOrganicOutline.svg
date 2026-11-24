@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="340" height="202" viewBox="0 0 340 202" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Rewards / organic outline" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M39 2C108 4 247 12 302 14C330 14 343 26 339 62L335 158C331 189 322 205 291 197C247 187 238 185 189 187L71 200C24 205 18 189 12 151L0 50C-5 22 7 0 39 2Z" fill="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="-1.09358" y1="1.87367" x2="172.237" y2="298.689" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D9F0FF"/>
+<stop offset="1" stop-color="#BDE1FF"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="340" height="202" fill="white"/>
+</clipPath>
+</defs>
+</svg>

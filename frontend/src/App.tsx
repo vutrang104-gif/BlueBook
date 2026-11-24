@@ -16,6 +16,7 @@ import { VouchersPage } from './pages/account/VouchersPage';
 import { MembershipPage } from './pages/account/MembershipPage';
 import { RefundsPage } from './pages/account/RefundsPage';
 import { PaymentReturnPage } from './pages/PaymentReturnPage';
+import { OrderSuccessPage } from './pages/OrderSuccessPage';
 import { NotificationsPage } from './features/notifications/Notifications';
 import { RewardsPage } from './pages/RewardsPage';
 import type { ReactNode } from 'react';
@@ -54,6 +55,7 @@ export default function App() {
       <Route element={<CustomerRoute><AccountLayout/></CustomerRoute>}><Route path="/orders" element={<OrdersPage/>}/></Route>
       <Route path="/payment/return" element={<CustomerRoute><PaymentReturnPage/></CustomerRoute>}/>
       <Route path="/payment/cancel" element={<CustomerRoute><PaymentReturnPage/></CustomerRoute>}/>
+      <Route path="/order/success" element={<CustomerRoute><OrderSuccessPage/></CustomerRoute>}/>
       <Route path="/account" element={<CustomerRoute><AccountLayout/></CustomerRoute>}>
         <Route index element={<Navigate to="profile" replace/>}/>
         <Route path="profile" element={<ProfilePage/>}/>

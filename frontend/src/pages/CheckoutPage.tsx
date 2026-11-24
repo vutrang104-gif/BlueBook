@@ -8,7 +8,7 @@ import type { VoucherCandidate } from '../types/app';
 import { Check, MapPin, Plus, TicketPercent, X } from "lucide-react";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createPortal } from 'react-dom';
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AddressForm } from "../features/addresses/AddressForm";
 import { VoucherCard } from "../components/VoucherCard";
 import { useStore } from "../features/store/StoreContext";
@@ -66,8 +66,11 @@ const readAddressDraft = (key: string): StoredAddressDraft | null => {
 export function CheckoutPage() {
   const toast=useToast();
   const navigate = useNavigate();
-  const { cart, changeCart, user, reconcileCart, cartReconciliation } =
+  const { cart: allCart, changeCart, user, reconcileCart, cartReconciliation } =
     useStore();
+  const [searchParams] = useSearchParams();
+  const selectedIds = searchParams.has('books') ? new Set((searchParams.get('books') || '').split(',').map(Number)) : null;
+  const cart = selectedIds ? allCart.filter(line => selectedIds.has(line.book.id)) : allCart;
   const draftKey = `bluebook-checkout-address-${user?.id || "guest"}`;
   const intentKey = `bluebook-checkout-intent-${user?.id || "guest"}`;
   const cartSignature = [...cart]
@@ -298,7 +301,7 @@ export function CheckoutPage() {
     setError("");
     try {
       const unavailable = await reconcileCart();
-      if (unavailable.length)
+      if (unavailable.some(id => cart.some(line => line.book.id === id)))
         throw new Error(
           "Có sách không còn khả dụng. Vui lòng kiểm tra lại giỏ hàng.",
         );
@@ -322,12 +325,12 @@ export function CheckoutPage() {
       }
       sessionStorage.removeItem(intentKey);
       clearDraft();
-      changeCart([]);
+      changeCart(allCart.filter(line => !cart.some(ordered => ordered.book.id === line.book.id)));
       if (paymentMethod === "payos" && order.payment?.checkoutUrl) {
         window.location.assign(order.payment.checkoutUrl);
         return;
       }
-      navigate("/orders", { state: { ordered: true } });
+      navigate(`/order/success?orderId=${order.id}`);
     } catch (reason) {
       const message =
         reason instanceof Error ? reason.message : "Không thể tạo đơn hàng";
@@ -356,6 +359,7 @@ export function CheckoutPage() {
     );
   return (
     <main className="customer-page checkout-page">
+      <nav className="wrap bb-breadcrumb" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span>/</span><Link to="/cart">Giỏ hàng</Link><span>/</span><span>Thanh toán</span></nav>
       <div className="wrap page-heading">
         <h1>Thanh toán</h1>
         <p>Kiểm tra sách và thông tin giao hàng.</p>
@@ -475,6 +479,11 @@ export function CheckoutPage() {
                 placeholder="Ví dụ: gọi trước khi giao..."
               />
             </label>
+            <fieldset className="checkout-payment-method">
+              <legend>Phương thức thanh toán</legend>
+              <label><input type="radio" name="payment" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')}/><span>Thanh toán khi nhận hàng (COD)<small>Thanh toán cho đơn vị vận chuyển khi nhận sách.</small></span></label>
+              <label><input type="radio" name="payment" checked={paymentMethod === 'payos'} onChange={() => setPaymentMethod('payos')}/><span>Thanh toán online qua QR ngân hàng<small>Chuyển tới payOS để thanh toán bằng VietQR.</small></span></label>
+            </fieldset>
           </div>
           <div className="checkout-column checkout-order-column">
             <div className="panel-heading">
@@ -587,11 +596,6 @@ export function CheckoutPage() {
                 </div>
               )}
               {error && <div className="form-error">{error}</div>}
-              <fieldset className="checkout-payment-method">
-                <legend>Phương thức thanh toán</legend>
-                <label><input type="radio" name="payment" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')}/> Thanh toán khi nhận hàng (COD)</label>
-                <label><input type="radio" name="payment" checked={paymentMethod === 'payos'} onChange={() => setPaymentMethod('payos')}/> Thanh toán online qua QR ngân hàng</label>
-              </fieldset>
               <div className="checkout-cta">
                 <Action loading={busy} loadingLabel="Đang đặt đơn..."
                   className="primary-button"

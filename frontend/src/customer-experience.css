@@ -27,10 +27,11 @@ button,input,textarea,select { font-family: inherit; }
 .store-main { --type-card-family: 'Playfair Display', Georgia, serif; }
 /* Reserve the shared header's height on Account routes. */
 
-/* Homepage-only native section settling on the existing document scroller. */
-html:has(.store-main),
-body:has(.store-main) { max-width:100%; overflow-x:clip; }
-html:has(.store-main) { scroll-snap-type: y mandatory; }
+/* Legacy cinematic scenes own section snapping. The approved storefront uses
+   normal document flow, including recommendations appearing after login. */
+html:has(.cinematic-home),
+body:has(.cinematic-home) { max-width:100%; overflow-x:clip; }
+html:has(.cinematic-home) { scroll-snap-type: y mandatory; }
 .store-main > .cinematic-home,
 .store-main > .recommendations,
 .store-main > .home-catalog-preview,
@@ -53,11 +54,11 @@ html:has(.store-main) { scroll-snap-type: y mandatory; }
 }
 
 @media (max-width: 900px) {
-  html:has(.store-main) { scroll-snap-type: y proximity; }
+  html:has(.cinematic-home) { scroll-snap-type: y proximity; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has(.store-main) { scroll-behavior: auto; scroll-snap-type: none; }
+  html:has(.cinematic-home) { scroll-behavior: auto; scroll-snap-type: none; }
 }
 
 /* Customer shell and one authoritative outer container. */
@@ -1549,14 +1550,14 @@ body:has(.catalog-page) { overflow-x: clip; }
 .profile-form .primary-button { justify-self: start; }
 .security-page { width: 100%; max-width: 720px; margin-inline: 0; }
 .security-page .account-section-heading { margin-bottom: 14px; padding-bottom: 14px; }
-.security-form { max-width: 720px; gap: 14px; }
-.security-form h3 { margin: 0 0 2px; color: var(--customer-ink); font: 600 16px/1.3 Inter, 'DM Sans', sans-serif; }
-.security-form label { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 5px 18px; }
-.security-form label > span { grid-column: 1; grid-row: 1; }
-.security-form label > input { grid-column: 2; grid-row: 1; min-height: 44px; }
-.security-form label > small { grid-column: 2; grid-row: 2; }
-.security-form-actions { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px; margin-top: 2px; }
-.security-form-actions .primary-button { grid-column: 2; justify-self: start; margin-top: 0; }
+.account-page .security-form { max-width: 720px; gap: 14px; }
+.account-page .security-form h3 { margin: 0 0 2px; color: var(--customer-ink); font: 600 16px/1.3 Inter, 'DM Sans', sans-serif; }
+.account-page .security-form label { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 5px 18px; }
+.account-page .security-form label > span { grid-column: 1; grid-row: 1; }
+.account-page .security-form label > input { grid-column: 2; grid-row: 1; min-height: 44px; }
+.account-page .security-form label > small { grid-column: 2; grid-row: 2; }
+.account-page .security-form-actions { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px; margin-top: 2px; }
+.account-page .security-form-actions .primary-button { grid-column: 2; justify-self: start; margin-top: 0; }
 .profile-readonly { display: grid; gap: 5px; padding: 1px 0; }
 .profile-readonly > span { color: #485965; font-size: 13px; font-weight: 600; }
 .profile-readonly > strong { color: var(--customer-ink); font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
@@ -1789,10 +1790,10 @@ body:has(.catalog-page) { overflow-x: clip; }
   .profile-editor { grid-template-columns: 1fr; gap: 20px; }
   .profile-avatar { align-items: center; flex-direction: row; }
   .profile-form,
-  .security-form { max-width: none; }
+  .account-page .security-form { max-width: none; }
   .security-page { max-width: none; }
-  .security-form label { display: flex; align-items: stretch; flex-direction: column; gap: 7px; }
-  .security-form-actions { display: block; margin-top: 0; }
+  .account-page .security-form label { display: flex; align-items: stretch; flex-direction: column; gap: 7px; }
+  .account-page .security-form-actions { display: block; margin-top: 0; }
   .address-list,
   .address-form-grid { grid-template-columns: 1fr; }
   .address-form-grid .full { grid-column: auto; }

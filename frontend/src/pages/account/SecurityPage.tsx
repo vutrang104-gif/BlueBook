@@ -3,6 +3,7 @@ import { ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 import type { AccountProfile } from "../../types/app";
+import { AccountModal } from './AccountModal';
 
 export function SecurityPage() {
   const [profile, setProfile] = useState<AccountProfile | null>(null);
@@ -11,6 +12,7 @@ export function SecurityPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState(false);
   useEffect(() => {
     api
       .accountProfile()
@@ -32,6 +34,7 @@ export function SecurityPage() {
       await api.changePassword(form.current, form.next);
       setForm({ current: "", next: "", confirm: "" });
       setMessage("Đã đổi mật khẩu thành công.");
+      setEditing(false);
     } catch (reason) {
       setError(
         reason instanceof Error ? reason.message : "Không thể đổi mật khẩu",
@@ -50,6 +53,7 @@ export function SecurityPage() {
         <h2>Bảo mật</h2>
         <p>Cập nhật mật khẩu để bảo vệ tài khoản BlueBook của bạn.</p>
       </div>
+      {message && <div className="form-success" role="status">{message}</div>}
       {profile?.authProvider === "google" ? (
         <div className="provider-note">
           <ShieldCheck />
@@ -62,7 +66,7 @@ export function SecurityPage() {
           </div>
         </div>
       ) : (
-        <div className="security-grid">
+        <><div className="security-settings-row"><div><h3>Mật khẩu đăng nhập</h3><p>Đổi mật khẩu để bảo vệ tài khoản của bạn.</p></div><Action variant="secondary" onClick={()=>{setEditing(true);setError('');setVisible({});}}>Đổi mật khẩu</Action></div>{editing && <AccountModal title="Đổi mật khẩu" busy={busy} width={760} onClose={()=>{setEditing(false);setForm({current:'',next:'',confirm:''});setError('');}}><div className="security-grid">
           <form className="account-form security-form" aria-describedby={error ? "security-error" : undefined} onSubmit={submit}>
             <div className="security-form-heading">
               <span className="account-label">MẬT KHẨU ĐĂNG NHẬP</span>
@@ -74,6 +78,7 @@ export function SecurityPage() {
               <span className="password-input-wrap">
                 <input data-control="" data-density="comfortable"
                   autoComplete="current-password"
+                  aria-label="Mật khẩu hiện tại"
                   required
                   type={visible.current ? "text" : "password"}
                   value={form.current}
@@ -98,6 +103,7 @@ export function SecurityPage() {
               <span className="password-input-wrap">
                 <input data-control="" data-density="comfortable"
                   autoComplete="new-password"
+                  aria-label="Mật khẩu mới"
                   aria-describedby="security-password-help"
                   required
                   type={visible.next ? "text" : "password"}
@@ -126,6 +132,7 @@ export function SecurityPage() {
               <span className="password-input-wrap">
                 <input data-control="" data-density="comfortable"
                   autoComplete="new-password"
+                  aria-label="Xác nhận mật khẩu mới"
                   aria-invalid={error === "Mật khẩu xác nhận không khớp" || undefined}
                   aria-describedby={error === "Mật khẩu xác nhận không khớp" ? "security-error" : undefined}
                   required
@@ -189,7 +196,7 @@ export function SecurityPage() {
               </li>
             </ul>
           </aside>
-        </div>
+        </div></AccountModal>}</>
       )}
     </div>
   );

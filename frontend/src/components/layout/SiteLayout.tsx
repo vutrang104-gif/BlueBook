@@ -27,7 +27,7 @@ export function SiteLayout() {
     <div className="site-shell" data-area={area}>
     <SiteHeader/>
     <div className="site-page-content"><Outlet/></div>
-    <footer className="site-footer"><div className={`page-container footer customer-footer ${account ? 'account-site-footer' : bookDetail ? 'book-detail-footer' : ''}`}><Link className="brand" to="/">BlueBook<span className="brand-dot">.</span></Link><span>© 2026 BlueBook · Không gian dành cho người yêu sách</span><span>React + NestJS + PostgreSQL</span></div></footer>
+    <footer className="site-footer approved-footer"><div className="page-container"><div><h2>Mở sách, mở thế giới.</h2><p>Một cuốn sách hay luôn mở ra những chân trời mới.</p></div><div><nav aria-label="Điều hướng cuối trang"><Link to="/books">Khám phá</Link><Link to="/account/profile">Tài khoản</Link><Link to="/orders">Đơn hàng</Link></nav><small>© BlueBook</small></div></div></footer>
     </div>
     {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onLogin={loggedIn}/>} {miniCartOpen && user && <CartDrawer lines={cart} onChange={changeCart} onClose={() => setMiniCartOpen(false)}/>}
   </NotificationsProvider></BlukBalanceProvider>;

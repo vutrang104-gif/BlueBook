@@ -127,6 +127,18 @@
   --page-haze: rgba(120, 170, 255, .09);
   --page-soft-haze: rgba(170, 210, 255, .08);
 }
+/* Customer layout roles. Existing page-width remains the contract for
+   Detail/Commerce/Account; storefront and shared chrome opt into their roles. */
+.site-shell {
+  --layout-chrome-max: 1440px;
+  --layout-home-max: 1440px;
+  --layout-collection-max: 1360px;
+  --storefront-gutter: clamp(20px, 3.7433vw, 42px);
+  --storefront-edge: max(var(--storefront-gutter), calc((100vw - var(--layout-collection-max)) / 2));
+  --chrome-edge: max(0px, calc((100vw - var(--layout-chrome-max)) / 2));
+  --storefront-inset: calc(var(--storefront-edge) - var(--chrome-edge));
+  --storefront-reading-width: min(var(--layout-collection-max), calc(100% - 2 * var(--storefront-gutter)));
+}
 .page-container,
 .site-shell .site-page-content .wrap,
 .site-shell .rewards-wrap {

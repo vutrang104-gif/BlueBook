@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="344" height="161" viewBox="0 0 344 161" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Discount / organic vector" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M40 0C118 -2 224 5 289 2C327 1 343 17 343 50L341 119C340 153 324 166 294 161L47 151C15 151 -1 140 0 104L2 48C4 15 12 0 40 0Z" fill="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="-0.0441431" y1="-0.365484" x2="125.566" y2="264.968" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFB6A7"/>
+<stop offset="1" stop-color="#FFA38F"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="344" height="161" fill="white"/>
+</clipPath>
+</defs>
+</svg>

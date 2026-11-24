@@ -1,5 +1,10 @@
 /* Shared BookCard owns its functional text and compact add-to-cart action.
    Cover artwork and page-specific grid/typography remain with their current owners. */
+/* Presentation follows the collection's stable position, independently of API identity. */
+.bb-book-card { --book-backdrop: url('/figma-assets/279-5820-BookOrganicPaperBackdrop.svg'); }
+.bb-book-card[data-presentation="peach"] { --book-backdrop: url('/figma-assets/279-5846-BookOrganicPaperBackdrop.svg'); }
+.bb-book-card[data-presentation="mint"] { --book-backdrop: url('/figma-assets/279-5872-BookOrganicPaperBackdrop.svg'); }
+.bb-book-card[data-presentation="cream"] { --book-backdrop: url('/figma-assets/279-5898-BookOrganicPaperBackdrop.svg'); }
 .book-card .book-info p,
 .book-card .book-bottom small {
   color: var(--fg-muted);

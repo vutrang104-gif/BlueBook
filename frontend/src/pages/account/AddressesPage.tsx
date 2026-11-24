@@ -143,7 +143,7 @@ export function AddressesPage() {
       ) : (
         <>
           <span className="address-count">{items.length} địa chỉ đã lưu</span>
-          <div className="address-list">
+          <div className="saved-address-list">
             {sortedItems.map((address, index) => (
               <Fragment key={address.id}>
                 {(index === 0 ||
@@ -153,51 +153,9 @@ export function AddressesPage() {
                   </p>
                 )}
                 <article
-                  className={address.isDefault ? "default" : ""}
+                  className={`saved-address-row${address.isDefault ? " is-default" : ""}`}
                   key={address.id}
                 >
-                  {address.isDefault ? (
-                    <div className="address-art" aria-hidden="true">
-                      <img
-                        className="address-circle-one"
-                        src="/account-assets/imgDecoCircle1.svg"
-                        alt=""
-                      />
-                      <img
-                        className="address-circle-two"
-                        src="/account-assets/imgDecoCircle2.svg"
-                        alt=""
-                      />
-                      <img
-                        className="address-pin-outer"
-                        src="/account-assets/imgPinOuter.svg"
-                        alt=""
-                      />
-                      <img
-                        className="address-pin-inner"
-                        src="/account-assets/imgPinInner.svg"
-                        alt=""
-                      />
-                    </div>
-                  ) : (
-                    <div className="address-art" aria-hidden="true">
-                      <img
-                        className="address-other-halo"
-                        src="/account-assets/imgPinHalo.svg"
-                        alt=""
-                      />
-                      <img
-                        className="address-other-pin"
-                        src="/account-assets/imgPinOuter1.svg"
-                        alt=""
-                      />
-                      <img
-                        className="address-other-inner"
-                        src="/account-assets/imgPinInner1.svg"
-                        alt=""
-                      />
-                    </div>
-                  )}
                   <header>
                     <div>
                       <b>{address.recipientName}</b>
@@ -208,13 +166,6 @@ export function AddressesPage() {
                   <p>{fullAddress(address)}</p>
                   {!address.isDefault && !address.note && (
                     <small>Địa chỉ đã lưu trong sổ địa chỉ.</small>
-                  )}
-                  {address.isDefault && (
-                    <aside className="address-delivery-note">
-                      <small>GIAO HÀNG</small>
-                      <b>Địa chỉ nhận hàng</b>
-                      <p>Bạn có thể thay đổi địa chỉ khi đặt đơn.</p>
-                    </aside>
                   )}
                   {address.isDefault && (
                     <small>Địa chỉ này sẽ được ưu tiên khi thanh toán.</small>

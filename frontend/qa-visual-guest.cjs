@@ -1,0 +1,4 @@
+process.env.AUDIT_MEASURE_FILE='guest-browser.json';
+const {capture}=require('./qa-visual-audit.cjs');
+const {chromium}=require('playwright-core');
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});try{const page=await browser.newPage();for(const width of [1122,360]){await page.setViewportSize({width,height:width===360?800:768});for(const route of ['/cart','/checkout','/account/profile','/orders','/admin']){await page.goto('http://127.0.0.1:5173'+route,{waitUntil:'networkidle'});await capture(page,'guest-'+route.slice(1).replaceAll('/','-'),route,'signed-out')}await page.goto('http://127.0.0.1:5173',{waitUntil:'networkidle'});await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await capture(page,'login-modal','/','signed-out');await page.keyboard.press('Escape')}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

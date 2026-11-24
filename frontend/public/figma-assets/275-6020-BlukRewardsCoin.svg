@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="27" height="27" viewBox="0 0 27 27" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bluk / rewards coin">
+<path id="Vector" d="M13.5 25.5C20.1274 25.5 25.5 20.1274 25.5 13.5C25.5 6.87258 20.1274 1.5 13.5 1.5C6.87258 1.5 1.5 6.87258 1.5 13.5C1.5 20.1274 6.87258 25.5 13.5 25.5Z" fill="url(#paint0_linear_0_59)"/>
+<path id="Vector_2" d="M22.5 13.5C22.5 18.4706 18.4706 22.5 13.5 22.5C8.52944 22.5 4.5 18.4706 4.5 13.5C4.5 8.52944 8.52944 4.5 13.5 4.5C18.4706 4.5 22.5 8.52944 22.5 13.5Z" stroke="#FFF5D5"/>
+<path id="Vector_3" d="M13 19C15 17.6667 17.3333 17.3333 20 18V9C17.3333 8.33333 15 8.66667 13 10C11 8.66667 9 8.33333 7 9V18C9 17.3333 11 17.6667 13 19ZM13 10V19" stroke-width="1.1" stroke="#9B783E"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_59" x1="1.5" y1="1.5" x2="25.5" y2="25.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFE6A3"/>
+<stop offset="1" stop-color="#EABA67"/>
+</linearGradient>
+</defs>
+</svg>

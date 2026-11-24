@@ -26,8 +26,9 @@
   pointer-events: auto;
 }
 .site-header .brand { justify-self: start; font-size: 19px; color: inherit; }
-.site-header .brand-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; overflow: hidden; background: transparent; }
-.site-header .brand-logo { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.3); mix-blend-mode: multiply; }
+/* Header owns logo fitting; theme rules may size the slot, never scale/crop the artwork. */
+.site-header .brand-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; overflow: visible; background: transparent; }
+.site-header .brand-logo { display: block; width: 100%; height: 100%; object-fit: contain; transform: none; mix-blend-mode: multiply; }
 .site-header .brand-dot { color: #78aaf0; }
 .site-header nav { display: flex; align-items: center; justify-content: center; gap: 36px; color: #526d91; }
 .site-header nav a { display: inline-flex; align-items: center; justify-content: center; padding: 8px 6px; border-radius: 20px; font-size: 13px; font-weight: 500; line-height: 1.2; color: inherit; }

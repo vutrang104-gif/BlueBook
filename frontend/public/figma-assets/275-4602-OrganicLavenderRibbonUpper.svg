@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="415" height="365" viewBox="0 0 415 365" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Organic lavender ribbon upper" opacity="0.55" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M68 10C-25 27 16 82 44 115C80 159 20 200 45 218C-27 211 -43 160 0 103V90C76 144 133 173 194 213C269 260 312 198 359 202C430 204 423 273 369 300C257 354 144 373 76 329C26 297 1 280 0 280V246C90 267 119 271 163 238C237 182 262 202 327 171C363 154 345 128 319 147C239 198 180 137 128 114C72 90 49 61 68 10Z" fill="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="-23.6515" y1="10" x2="310.457" y2="432.769" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E8E4FF"/>
+<stop offset="1" stop-color="#F4F0FF"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="415" height="365" fill="white"/>
+</clipPath>
+</defs>
+</svg>

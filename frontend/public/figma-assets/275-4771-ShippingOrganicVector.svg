@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="346" height="162" viewBox="0 0 346 162" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Shipping / organic vector" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M47 2C97 5 169 0 263 0C319 -3 346 3 345 42L343 114C343 156 319 167 282 159L59 151C17 150 0 139 0 101L1 55C2 21 20 4 47 2Z" fill="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="0" y1="-0.66495" x2="124.76" y2="264.903" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B7E8E0"/>
+<stop offset="1" stop-color="#B1E4DC"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="346" height="162" fill="white"/>
+</clipPath>
+</defs>
+</svg>

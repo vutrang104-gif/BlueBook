@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1122" height="268" viewBox="0 0 1122 268" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Hero / continuous pastel paper field">
+<path id="Vector" d="M0 0H1122V204.641C1082 252.707 972 212.652 868 225.033C726 241.054 704 273.826 564 246.88C430 220.663 362 216.293 256 239.598C167 258.533 75 243.967 0 241.054V0Z" fill="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="-1.56742e-07" y1="128.576" x2="951.988" y2="-286.792" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFAF3"/>
+<stop offset="0.48" stop-color="#F5F2FF"/>
+<stop offset="1" stop-color="#EAF3FF"/>
+</linearGradient>
+</defs>
+</svg>

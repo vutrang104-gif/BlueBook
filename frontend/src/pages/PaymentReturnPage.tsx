@@ -35,6 +35,7 @@ export function PaymentReturnPage() {
     finally { setBusy(false); }
   };
   return <main className="customer-page payment-page"><section className="empty-page-state wrap transaction-result" data-result={presentation.kind} data-tone={presentation.tone}>
+    <img className="payment-result-art" src={cancelReturn?'/figma-assets/18-7-IllustrationShipping.png':'/figma-assets/18-6-IllustrationGifting.png'} alt="" width="180" height="150"/>
     {presentation.tone === 'success' ? <CheckCircle2 aria-hidden="true"/> : ['danger', 'neutral'].includes(presentation.tone) ? <XCircle aria-hidden="true"/> : <Clock3 aria-hidden="true"/>}
     <div aria-live="polite" aria-atomic="true"><h1>{presentation.title}</h1><p>{presentation.description}</p></div>
     {cancelReturn && state?.orderStatus === 'pending' && !paid && <>

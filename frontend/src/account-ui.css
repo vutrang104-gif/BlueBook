@@ -1,4 +1,4 @@
-:is(.account-page, .account-modal, .account-site-footer) {
+:is(.account-page, .account-site-footer) {
   --account-navy: #07284a;
   --account-ink: #102a43;
   --account-muted: #647789;
@@ -1266,9 +1266,14 @@
   grid-template-columns: minmax(0, 1fr);
   padding: 16px;
   background: #102a4352;
-  font-family: Inter, sans-serif;
+  font-family: var(--type-family-ui, Inter), sans-serif;
 }
 .account-modal {
+  /* AccountModal owns the portal aliases; admin .bo-modal does not participate. */
+  --account-navy: var(--bb-navy, #07284a);
+  --account-ink: var(--bb-ink, #102a43);
+  --account-muted: var(--bb-muted, #647789);
+  --account-border: var(--border-default, #dde6ee);
   max-width: 100%;
   max-height: calc(100dvh - 32px);
   display: flex;
@@ -1288,7 +1293,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 24px 28px;
-  border-bottom: 1px solid #e3eaf0;
+  border-bottom: 1px solid var(--account-border);
 }
 .account-modal h2 {
   margin: 0;
@@ -1297,7 +1302,7 @@
 }
 .account-modal header p {
   margin: 9px 0 0;
-  color: #7b8b9a;
+  color: var(--account-muted);
   font-size: 12px;
 }
 .account-modal header > button {
@@ -1308,7 +1313,7 @@
   height: 32px;
   border: 0;
   border-radius: 50%;
-  background: #f1f5f9;
+  background: var(--surface-subtle);
   color: var(--account-muted);
   cursor: pointer;
 }
@@ -1325,7 +1330,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 16px 28px;
-  border-top: 1px solid #e3eaf0;
+  border-top: 1px solid var(--account-border);
 }
 .account-modal input,
 .account-modal textarea,
@@ -1337,9 +1342,9 @@
   border: 1px solid var(--control-border);
   border-radius: 9px;
   background: white;
-  color: #28465e;
+  color: var(--account-ink);
   font:
-    400 13px Inter,
+    400 13px var(--type-family-ui, Inter),
     sans-serif;
 }
 .account-modal input:focus,

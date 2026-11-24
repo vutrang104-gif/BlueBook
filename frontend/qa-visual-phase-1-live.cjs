@@ -1,0 +1,4 @@
+// Read-only live catalog checks with the exact guest/data source used by the audit.
+process.env.P1_MEASURE_FILE='live.json';
+const {capture}=require('./qa-visual-phase-1.cjs'),{chromium}=require('playwright-core');
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});try{const page=await browser.newPage({deviceScaleFactor:1});const base='http://127.0.0.1:5173';const books=await(await fetch(base+'/api/books?limit=8')).json();for(const [width,height]of [[1920,1080],[1440,900],[1366,768],[1122,900],[1024,768],[768,1024],[390,844],[360,800]]){await page.setViewportSize({width,height});for(const [route,name]of [[`/books/${books.items[0].id}`,'detail-live'],['/books','catalog-live']]){await page.goto(base+route,{waitUntil:'networkidle'});await capture(page,name,route,'guest-real-data')}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1122" height="350" viewBox="0 0 1122 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Organic hero to catalogue wave" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M0 47C9 -12 130 12 236 17C410 23 532 79 703 64C850 51 925 -1 1025 35C1083 52 1122 62 1122 97V350H0V47Z" fill="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="0" y1="7.94587" x2="190.823" y2="633.88" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="1122" height="350" fill="white"/>
+</clipPath>
+</defs>
+</svg>

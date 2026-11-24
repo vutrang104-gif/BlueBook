@@ -170,7 +170,7 @@ test('a single uploaded cover has no gallery strip or duplicate thumbnail; multi
   assert.equal(button(tree, 'Ảnh tiếp theo'), undefined);
 });
 
-test('description preserves paragraphs and Vietnamese text, and hides empty/ellipsis-only sections', () => {
+test('description preserves Vietnamese paragraphs and shows an honest empty state', () => {
   reset();
   const description = '  Giới thiệu cuốn sách.\r\n\r\nNội dung dành cho độc giả.\nDòng tiếp theo.  ';
   const tree = mount(BookDetail, config({ ...book(1), description })).render(undefined, false);
@@ -180,8 +180,8 @@ test('description preserves paragraphs and Vietnamese text, and hides empty/elli
   assert.equal(button(tree, 'Xem thêm'), undefined);
   for (const description of [null, undefined, '', '  ', '...', ' …\n... ']) {
     const tree = mount(BookDetail, config({ ...book(1), description })).render(undefined, false);
-    assert.equal(classNode(tree, 'detail-description-card'), undefined);
-    assert.equal(all(tree, child => child.props.id === 'book-description').length, 0);
+    assert.match(textContent(classNode(tree, 'detail-description-card')), /Thông tin giới thiệu cuốn sách đang được cập nhật/);
+    assert.equal(all(tree, child => child.props.id === 'book-description').length, 1);
     assert.equal(button(tree, 'Xem thêm'), undefined);
     assert.doesNotMatch(textContent(tree), /Thông tin mô tả đang được cập nhật/);
   }
@@ -191,24 +191,16 @@ test('description preserves paragraphs and Vietnamese text, and hides empty/elli
   assert.match(textContent(safeContent), /Một đoạn kết…/);
 });
 
-test('introduction stays inside the right hero card after purchase controls without a separate card or trust strip', () => {
+test('editorial introduction remains separate from purchase controls and uses real book content', () => {
   reset();
-  for (const description of ['Một dòng giới thiệu.', 'Nội dung sách. '.repeat(100)]) {
-    const tree = mount(BookDetail, config({ ...book(1), description })).render(undefined, false);
-    const hero = classNode(tree, 'detail-layout');
-    const rightCard = classNode(hero, 'detail-content');
-    assert.equal(all(rightCard, child => child.props.id === 'book-description').length, 1);
-    assert.equal(classNode(classNode(hero, 'detail-gallery'), 'detail-description-card'), undefined);
-    assert.equal(classNode(tree, 'detail-reassurance'), undefined);
-    const sections = React.Children.toArray(tree.props.children.props.children);
-    assert.equal(sections.some(child => child.props.className?.split(' ').includes('detail-description-card')), false);
-    const rightSections = React.Children.toArray(rightCard.props.children);
-    const indexOfSection = name => rightSections.findIndex(child => child.props.className?.split(' ').includes(name));
-    assert.ok(indexOfSection('detail-purchase-card') < indexOfSection('detail-description-card'));
-    assert.equal(textContent(all(rightCard, child => child.props.id === 'book-description')[0]), description.trim());
-    assert.equal(button(hero, 'Thêm vào giỏ').props.disabled, false);
-    assert.equal(button(hero, 'Mua ngay').props.disabled, false);
-  }
+  const value = { ...book(1), description: 'Nội dung sách thật. '.repeat(50) };
+  const tree = mount(BookDetail, config(value)).render(undefined, false);
+  const hero = classNode(tree, 'detail-layout');
+  assert.equal(all(hero, child => child.props.id === 'book-description').length, 0);
+  const editorial = classNode(tree, 'detail-editorial-grid');
+  assert.equal(textContent(all(editorial, child => child.props.id === 'book-description')[0]), value.description.trim());
+  assert.equal(button(hero, 'Thêm vào giỏ').props.disabled, false);
+  assert.equal(button(hero, 'Mua ngay').props.disabled, false);
 });
 
 test('only overflowing descriptions can expand; resizing a short description removes the toggle', () => {
@@ -226,11 +218,11 @@ test('only overflowing descriptions can expand; resizing a short description rem
     const element = { scrollHeight: 250, clientHeight: 143 };
     all(tree, child => child.props.id === 'book-description')[0].ref.current = element;
     harness.render(); tree = harness.render();
-    assert.equal(button(classNode(tree, 'detail-description-card'), 'Xem thêm').props['aria-expanded'], false);
-    button(tree, 'Xem thêm').props.onClick(); tree = harness.render();
-    assert.equal(button(classNode(tree, 'detail-description-card'), 'Thu gọn').props['aria-expanded'], true);
-    assert.equal(button(tree, 'Thu gọn').props['aria-controls'], 'book-description');
-    button(tree, 'Thu gọn').props.onClick(); harness.render();
+    assert.equal(button(classNode(tree, 'detail-description-card'), 'Đọc tiếp phần giới thiệu ↓').props['aria-expanded'], false);
+    button(tree, 'Đọc tiếp phần giới thiệu ↓').props.onClick(); tree = harness.render();
+    assert.equal(button(classNode(tree, 'detail-description-card'), 'Thu gọn ↓').props['aria-expanded'], true);
+    assert.equal(button(tree, 'Thu gọn ↓').props['aria-controls'], 'book-description');
+    button(tree, 'Thu gọn ↓').props.onClick(); harness.render();
     element.scrollHeight = element.clientHeight;
     observers.at(-1).callback(); tree = harness.render();
     assert.equal(button(tree, 'Xem thêm'), undefined);
@@ -243,49 +235,20 @@ test('only overflowing descriptions can expand; resizing a short description rem
   }
 });
 
-test('desktop expansion preserves the measured collapsed gallery height until collapse; stacked layouts stay natural', () => {
+test('cover enlargement uses the selected dynamic image and a native modal', () => {
   reset();
-  const previousWindow = global.window;
-  let desktop = true, measurements = 0, collapsedHeight = 632;
-  global.window = { matchMedia: () => ({ matches: desktop }) };
-  const harness = mount(BookDetail, config(book(1)));
-  try {
-    let tree = harness.render(undefined, false);
-    classNode(tree, 'detail-gallery').ref.current = { getBoundingClientRect: () => {
-      measurements++;
-      return { height: collapsedHeight };
-    } };
-    all(tree, child => child.props.id === 'book-description')[0].ref.current = { scrollHeight: 300, clientHeight: 95 };
-    harness.render(); tree = harness.render();
-    assert.equal(classNode(tree, 'detail-layout').props.style, undefined);
-    button(tree, 'Xem thêm').props.onClick(); tree = harness.render();
-    assert.ok(classNode(tree, 'detail-layout').props.className.includes('is-description-expanded'));
-    assert.equal(classNode(tree, 'detail-layout').props.style['--detail-gallery-base-height'], '632px');
-    assert.equal(measurements, 1);
-    collapsedHeight = 1100; // Expanded sibling must not update the frozen base.
-    tree = harness.render();
-    assert.equal(classNode(tree, 'detail-layout').props.style['--detail-gallery-base-height'], '632px');
-    assert.equal(measurements, 1);
-    assert.equal(classNode(tree, 'gallery-image-slide').props.src, book(1).images[0]);
-    button(tree, 'Thu gọn').props.onClick(); tree = harness.render();
-    assert.equal(classNode(tree, 'detail-layout').props.style, undefined);
-    assert.equal(classNode(tree, 'detail-layout').props.className, 'detail-layout');
-    assert.ok(button(tree, 'Xem thêm'));
-    collapsedHeight = 647;
-    button(tree, 'Xem thêm').props.onClick(); tree = harness.render();
-    assert.equal(classNode(tree, 'detail-layout').props.style['--detail-gallery-base-height'], '647px');
-    button(tree, 'Thu gọn').props.onClick(); tree = harness.render();
-    desktop = false;
-    const beforeMobile = measurements;
-    button(tree, 'Xem thêm').props.onClick(); tree = harness.render();
-    assert.equal(classNode(tree, 'detail-layout').props.style, undefined);
-    assert.equal(measurements, beforeMobile);
-    assert.ok(button(tree, 'Thu gọn'));
-  } finally {
-    harness.dispose();
-    if (previousWindow === undefined) delete global.window;
-    else global.window = previousWindow;
-  }
+  const value = { ...book(1), images: ['/real/front.jpg', '/real/back.jpg'] };
+  const harness = mount(BookDetail, config(value));
+  let tree = harness.render(undefined, false);
+  const dialog = all(tree, child => child.type === 'dialog')[0];
+  let opened = 0, closed = 0;
+  dialog.ref.current = { showModal: () => opened++, close: () => closed++ };
+  button(tree, `Phóng to bìa ${value.title}`).props.onClick();
+  assert.equal(opened, 1);
+  button(tree, 'Xem ảnh 2').props.onClick(); tree = harness.render(undefined, false);
+  const modalImage = all(all(tree, child => child.type === 'dialog')[0], child => child.type === 'img')[0];
+  assert.equal(modalImage.props.src, '/real/back.jpg');
+  button(tree, 'Đóng ảnh bìa').props.onClick(); assert.equal(closed, 1);
 });
 
 test('guest actions retain login and unavailable books/admin cannot add to cart', () => {
