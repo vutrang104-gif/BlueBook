@@ -25,7 +25,8 @@ async function stop(process) {
   await new Promise(resolve=>{process.once('exit',resolve);process.kill('SIGTERM');});
 }
 async function ready(base, process, route) {
-  for(let i=0;i<150;i++) {
+  // Cold startup on local Windows/Docker can exceed 15 seconds.
+  for(let i=0;i<600;i++) {
     if(process.exitCode!==null || process.signalCode)throw new Error('Integration child exited before readiness');
     try { if((await fetch(base+route,{signal:AbortSignal.timeout(500)})).ok)return; }catch{}
     await delay(100);
