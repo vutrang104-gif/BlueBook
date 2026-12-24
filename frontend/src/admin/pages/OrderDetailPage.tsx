@@ -66,18 +66,20 @@ export function OrderDetailPage() {
             <ArrowLeft />
             Quay lại đơn hàng
           </Link>
-          <div className="bo-detail-title">
-            <h1>Đơn #{String(order.id).padStart(4, "0")}</h1>
-            <em className={`bo-status ${order.status}`}>
-              {statusLabel[order.status]}
-            </em>
+          <div className="bo-detail-title-row">
+            <div className="bo-detail-title">
+              <h1>Đơn #{String(order.id).padStart(4, "0")}</h1>
+              <em className={`bo-status ${order.status}`}>
+                {statusLabel[order.status]}
+              </em>
+            </div>
+            <p className="bo-detail-timestamps">
+              Tạo {new Date(order.created_at).toLocaleString("vi-VN")} · Cập nhật{" "}
+              {new Date(order.updated_at || order.created_at).toLocaleString(
+                "vi-VN",
+              )}
+            </p>
           </div>
-          <p>
-            Tạo {new Date(order.created_at).toLocaleString("vi-VN")} · Cập nhật{" "}
-            {new Date(order.updated_at || order.created_at).toLocaleString(
-              "vi-VN",
-            )}
-          </p>
         </div>
       </header>
       {error && <ErrorState message={error} />}
@@ -199,15 +201,15 @@ export function OrderDetailPage() {
           </div>
           {!!order.bluk_used && <div className="bo-order-total"><span>Bluk đã dùng</span><strong>-{money.format(order.bluk_used)}</strong></div>}
           <div className="bo-order-total"><span>Tiền đã thanh toán</span><strong>{money.format(order.cash_paid ?? 0)}</strong></div>
-          <p className="bo-muted">
+          <p className="bo-muted bo-order-vip-note">
             Hạng khi đặt hàng:{" "}
             {order.vip
               ? `${order.vip.tierName} · ${order.vip.discountPercent}%`
-              : "Legacy / Không xác định"}
+              : "Chưa ghi nhận"}
           </p>
         <div className="bo-order-section-divider" />
-        <div className="bo-panel-head"><div><span>THANH TOÁN</span><h2>{order.payment?.status === 'paid' ? 'Đã thanh toán' : order.payment ? 'Chưa thanh toán' : 'Legacy / Không có dữ liệu'}</h2></div></div>
-        <dl><div><dt>Phương thức</dt><dd>{order.payment_method === 'payos' ? 'payOS / VietQR' : order.payment_method === 'cod' ? 'COD' : 'Không xác định'}</dd></div><div><dt>Số tiền</dt><dd>{order.payment ? money.format(order.payment.amount) : '—'}</dd></div><div><dt>Thời điểm trả</dt><dd>{order.payment?.paidAt ? new Date(order.payment.paidAt).toLocaleString('vi-VN') : '—'}</dd></div><div><dt>Hoàn tiền</dt><dd>{order.refund ? `${money.format(order.refund.amount)} · ${order.refund.status}` : 'Không'}</dd></div></dl>
+        <div className="bo-panel-head"><div><span>THANH TOÁN</span><h2>{order.payment?.status === 'paid' ? 'Đã thanh toán' : order.payment ? 'Chưa thanh toán' : 'Chưa có dữ liệu thanh toán'}</h2></div></div>
+        <dl className="bo-payment-meta"><div><dt>Phương thức</dt><dd>{order.payment_method === 'payos' ? 'payOS / VietQR' : order.payment_method === 'cod' ? 'COD' : 'Không xác định'}</dd></div><div><dt>Số tiền</dt><dd>{order.payment ? money.format(order.payment.amount) : '—'}</dd></div><div><dt>Thời điểm trả</dt><dd>{order.payment?.paidAt ? new Date(order.payment.paidAt).toLocaleString('vi-VN') : '—'}</dd></div><div><dt>Hoàn tiền</dt><dd>{order.refund ? `${money.format(order.refund.amount)} · ${order.refund.status}` : 'Không'}</dd></div></dl>
         {order.cancellation_request&&<div className="bo-panel"><b>Yêu cầu hủy: {order.cancellation_request.status}</b><p>{order.cancellation_request.reason}</p>{order.cancellation_request.status==='pending'&&<div className="bo-order-actions"><button className="bo-primary" disabled={busy} onClick={()=>void reviewCancellation(true)}>Chấp nhận</button><button className="bo-danger-outline" disabled={busy} onClick={()=>void reviewCancellation(false)}>Từ chối</button></div>}</div>}
         <div className="bo-order-section-divider" />
         <div className="bo-panel-head bo-order-history-head">

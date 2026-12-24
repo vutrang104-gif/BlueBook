@@ -3,20 +3,21 @@
  display:grid; gap:8px; width:min(340px,calc(100vw - 44px)); pointer-events:none;
 }
 .app-toast {
- display:flex; align-items:flex-start; gap:var(--gap-inline); padding:var(--space-12);
- border:1px solid #dde5e9; border-radius:12px; background:#fff; color:#233d50;
- box-shadow:0 4px 20px rgba(16,45,79,.12); pointer-events:auto;
+ display:flex; align-items:flex-start; gap:10px; padding:12px 14px;
+ border:1px solid #e5dfd4; border-radius:12px; background:#fffdfb; color:#162e28;
+ font-family:"Be Vietnam Pro", Inter, sans-serif;
+ box-shadow:0 12px 28px rgba(22,46,40,.12); pointer-events:auto;
  animation:toast-enter .2s ease-out both;
 }
-.app-toast-icon {flex:none; margin-top:1px; color:var(--status-success-fg)}
-.app-toast.error .app-toast-icon {color:var(--status-danger-fg)}
-.app-toast.info .app-toast-icon {color:var(--status-info-fg)}
-.app-toast.success {border-color:#d7e7dd; background:#f6fbf8}
-.app-toast.error {border-color:#eddbd9; background:#fff8f7}
-.app-toast.info {border-color:#d9e5f0; background:#f7faff}
+.app-toast-icon {flex:none; margin-top:2px; color:#1f4e41}
+.app-toast.error .app-toast-icon {color:#9e352b}
+.app-toast.info .app-toast-icon {color:#2a5d50}
+.app-toast.success {border-color:#cfe0d6; background:#f5faf7}
+.app-toast.error {border-color:#eccac7; background:#fff7f6}
+.app-toast.info {border-color:#e2ddd3; background:#fffcf6}
 .app-toast-copy {flex:1; min-width:0}
-.app-toast-copy b {display:block; font-size:12px; font-weight:650; line-height:1.4}
-.app-toast-copy p {margin:3px 0 0; font-size:12px; line-height:1.45; color:var(--fg-muted); overflow-wrap:anywhere}
+.app-toast-copy b {display:block; font-size:12.5px; font-weight:700; line-height:1.35; color:#162e28}
+.app-toast-copy p {margin:2px 0 0; font-size:12.5px; line-height:1.4; color:#50615b; overflow-wrap:anywhere}
 .app-toast button {display:grid; place-items:center; flex:none; width:26px; height:26px; margin:-3px -3px 0 0; padding:0; border:0; border-radius:6px; background:transparent; color:#7a8994}
 .app-toast button:hover {background:#f0f4f6; color:#294c66}
 .app-toast button:focus-visible {outline:3px solid var(--focus-ring); outline-offset:3px}

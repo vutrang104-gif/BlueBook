@@ -14,7 +14,7 @@ import { SaveVoucherDto } from './dto/save-voucher.dto';
 export class AccountController {
   constructor(private readonly account: AccountService,private readonly auth:AuthService) {}
   @Get('profile') profile(@CurrentUser() user: SessionUser) { return this.account.profile(user.id); }
-  @Patch('profile') update(@CurrentUser() user: SessionUser, @Body() dto: UpdateProfileDto) { return this.account.updateProfile(user, dto.name); }
+  @Patch('profile') update(@CurrentUser() user: SessionUser, @Body() dto: UpdateProfileDto) { return this.account.updateProfile(user, dto.name, dto.phone); }
   @Post('change-password') changePassword(@CurrentUser() user: SessionUser, @Body() dto: ChangePasswordDto) { return this.auth.changePassword(user,dto.currentPassword,dto.newPassword); }
   @Get('vouchers') vouchers(@CurrentUser() user:SessionUser){return this.account.savedVouchers(user.id)}
   @Get('vouchers/used') usedVouchers(@CurrentUser() user:SessionUser){return this.account.usedVouchers(user.id)}

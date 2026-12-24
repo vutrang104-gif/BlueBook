@@ -10,11 +10,17 @@ export class AccountService{
   constructor(@Inject(DB_POOL) private readonly db:Pool,private readonly uploads:UploadsService,private readonly vip:VipService){}
 
   async profile(userId:number){
-    const result=await this.db.query('SELECT id,email,name,avatar_url,role,status,auth_provider,created_at FROM users WHERE id=$1',[userId]);
+    const result=await this.db.query('SELECT id,email,name,avatar_url,role,status,auth_provider,created_at,profile_phone FROM users WHERE id=$1',[userId]);
     if(!result.rows[0])throw new NotFoundException('Không tìm thấy tài khoản');
     return this.mapProfile(result.rows[0]);
   }
-  async updateProfile(user:SessionUser,name:string){await this.db.query('UPDATE users SET name=$1 WHERE id=$2',[name.trim(),user.id]);return this.profile(user.id)}
+  async updateProfile(user: SessionUser, name: string, phone?: string) {
+    await this.db.query(
+      'UPDATE users SET name=$1, profile_phone=CASE WHEN $3 THEN $4 ELSE profile_phone END WHERE id=$2',
+      [name.trim(), user.id, phone !== undefined, phone || null],
+    );
+    return this.profile(user.id);
+  }
   async updateAvatar(user:SessionUser,avatarUrl:string){
     const previous=await this.db.query('SELECT avatar_url FROM users WHERE id=$1',[user.id]);
     await this.db.query('UPDATE users SET avatar_url=$1 WHERE id=$2',[avatarUrl,user.id]);
@@ -59,5 +65,5 @@ export class AccountService{
     return result.rows[0];
   }
   async customerCount(){return Number((await this.db.query("SELECT COUNT(*)::int total FROM users WHERE role='customer'")).rows[0].total)}
-  private mapProfile(row:Record<string,unknown>){return {id:Number(row.id),email:String(row.email),name:String(row.name),avatarUrl:row.avatar_url?String(row.avatar_url):null,role:row.role,status:row.status,authProvider:row.auth_provider,createdAt:row.created_at}}
+  private mapProfile(row:Record<string,unknown>){return {id:Number(row.id),email:String(row.email),name:String(row.name),avatarUrl:row.avatar_url?String(row.avatar_url):null,role:row.role,status:row.status,authProvider:row.auth_provider,createdAt:row.created_at,phone:row.profile_phone ? String(row.profile_phone) : null}}
 }

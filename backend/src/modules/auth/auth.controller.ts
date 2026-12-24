@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
 import { CurrentUser } from './current-user.decorator';
 import type { SessionUser } from './auth.types';
+import { PasswordResetService } from './password-reset.service';
 
 class GoogleLoginDto { @IsString() @IsNotEmpty() credential!: string }
 class LoginDto {
@@ -19,10 +20,16 @@ class RegisterDto {
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/, { message: 'Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt' })
   password!: string;
 }
+class PasswordResetRequestDto { @IsEmail() @MaxLength(255) email!: string }
+class PasswordResetDto {
+  @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) token!: string;
+  @IsString() @MinLength(6) @MaxLength(72)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/, { message: 'Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt' }) password!: string;
+}
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private readonly auth: AuthService, private readonly passwordReset: PasswordResetService) {}
   @Get('config') config() { return this.auth.configInfo(); }
   @Post('google') async google(@Body() dto: GoogleLoginDto, @Res({ passthrough: true }) response: Response) {
     const user = await this.auth.loginWithGoogle(dto.credential);
@@ -39,6 +46,8 @@ export class AuthController {
     this.setCookie(response, this.auth.createToken(user));
     return user;
   }
+  @Post('password-reset/request') requestReset(@Body() dto: PasswordResetRequestDto,@Req() request: Request) { return this.passwordReset.request(dto.email,request.ip || request.socket.remoteAddress || 'unknown'); }
+  @Post('password-reset/complete') completeReset(@Body() dto: PasswordResetDto,@Req() request: Request) { return this.passwordReset.reset(dto.token,dto.password,request.ip || request.socket.remoteAddress || 'unknown'); }
   @Get('me') @UseGuards(AuthGuard) me(@CurrentUser() user: SessionUser) { return user; }
   @Post('logout') logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     response.clearCookie('bluebook_session', { path: '/' });

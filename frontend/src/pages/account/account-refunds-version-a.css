@@ -1,0 +1,90 @@
+.version-a-refunds { color: var(--account-primary); font: 500 16px/1.5 "Be Vietnam Pro", sans-serif; }
+.site-shell .version-a-refunds h2 { margin: -7px 0 43px; color: var(--account-plum); font: 500 clamp(30px, 3vw, 40px)/1.25 "Be Vietnam Pro", sans-serif; }
+.refund-primary { display: inline-flex; align-items: center; justify-content: center; min-width: 148px; min-height: 46px; padding: 9px 20px; border: 0; border-radius: 24px; background: #194d40; color: white; font: 650 14px/1.35 "Be Vietnam Pro", sans-serif; cursor: pointer; }
+.refund-primary:hover { color: white; background: #235d4e; }
+.refund-primary:disabled { cursor: default; opacity: .65; }
+.version-a-refund-hero { display: grid; grid-template-columns: minmax(0, 600fr) minmax(0, 326fr); gap: 18px; }
+.version-a-refund-hero > section { display: flex; flex-direction: column; position: relative; isolation: isolate; min-width: 0; min-height: 222px; padding: 28px 31px; border-radius: 21px; }
+.version-a-refund-hero > section:first-child { background: #214f42; color: white; }
+.version-a-refund-hero > section:last-child { background: #f7dfe4; color: #62233a; }
+.version-a-refund-hero > section:first-child > img { position: absolute; right: 26px; bottom: 22px; max-width: 31%; max-height: 73%; z-index: -1; }
+.version-a-refund-hero > section:last-child > img { display: block; width: 30px; height: 30px; object-fit: contain; margin-bottom: 18px; }
+.version-a-refund-hero > section > strong { margin-top: 6px; font-size: clamp(28px, 4vw, 47px); line-height: 1.2; overflow-wrap: anywhere; }
+.version-a-refund-hero > section:last-child > strong { font-size: clamp(25px, 3vw, 32px); }
+.version-a-refund-hero > section:last-child > small { margin-top: 13px; }
+.refund-button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.version-a-refund-hero .refund-button-row { margin-top: auto; padding-top: 14px; }
+.version-a-refund-hero .refund-button-row small { max-width: 45%; }
+.version-a-refund-hero .refund-primary { background: #fad7c7; color: #62233a; }
+.version-a-refund-bank-summary { border-bottom: 1px solid #d2ddd5; padding-bottom: 15px; margin-top: 41px; }
+.version-a-refund-bank-summary header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.version-a-refund-bank-summary h3 { margin: 0; color: #62233a; font: 500 24px/1.25 "Be Vietnam Pro", sans-serif; }
+.version-a-refund-bank-summary a { font-weight: 650; }
+.site-shell .version-a-refund-bank-summary p { display: flex; align-items: center; gap: 9px 15px; flex-wrap: wrap; margin: 19px 0 10px; }
+.version-a-refund-bank-summary p span { background: #dbe9de; padding: 5px 16px; border-radius: 24px; font-size: 14px; }
+.version-a-refund-tabs { display: flex; flex-wrap: wrap; gap: 12px max(18px, 4vw); margin-top: 21px; }
+.version-a-refund-tabs a { padding-bottom: 10px; font-weight: 650; }
+.version-a-refund-tabs a[aria-current] { border-bottom: 3px solid #194d40; }
+.version-a-refund-transactions { margin-top: 19px; }
+.version-a-refund-transactions article { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto minmax(90px, auto); gap: 10px 18px; align-items: center; padding: 12px 0; }
+.version-a-refund-transactions article > strong { text-align: right; }
+.version-a-refund-transactions article small { display: block; color: #51665d; overflow-wrap: anywhere; }
+.version-a-refund-transactions article > span { font-size: 14px; }
+.version-a-refund-transactions [data-status="rejected"] { color: #62233a; }
+.version-a-refund-transactions [data-status="pending"] { color: #874012; }
+.version-a-refund-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 9px 15px; margin-top: 14px; font-size: 14px; }
+.version-a-refund-pagination > div { display: flex; gap: 16px; }
+.version-a-withdraw, .version-a-bank-form { display: grid; width: min(100%,655px); gap: 21px; }
+:is(.version-a-withdraw, .version-a-bank-form) label { display: grid; gap: 10px; font-weight: 650; }
+:is(.version-a-withdraw, .version-a-bank-form) :is(input,select) { width: 100%; min-width: 0; height: 58px; padding: 9px 17px; border: 1px solid #c4d3c8; border-radius: 13px; background: white; color: #293e37; font: 500 16px/1.35 "Be Vietnam Pro", sans-serif; }
+.version-a-withdraw .refund-button-row { margin-top: 18px; justify-content: space-between; color: var(--account-plum); }
+.version-a-bank-list { margin: 52px 0 37px; }
+.version-a-bank-list article { display: grid; grid-template-columns: minmax(105px, 1fr) minmax(0, 2fr) auto; align-items: start; gap: 12px; border-top: 1px solid #d2ddd5; padding: 19px 0; overflow-wrap: anywhere; }
+.version-a-bank-list article div { display: flex; flex-wrap: wrap; gap: 8px 15px; }
+.version-a-bank-list article button { padding: 0; border: 0; background: transparent; color: #62233a; font: inherit; cursor: pointer; }
+.version-a-bank-form-inline { width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 24px; }
+.version-a-bank-form-inline label:nth-child(n+3),.version-a-bank-form-inline .account-version-form-actions { grid-column: 1/-1; }
+.version-a-bank-form-inline :is(input,select) { height: 48px; border-color: #ded2c1; border-radius: 10px; }
+.version-a-bank-form-inline .version-a-bank-default { display: flex; flex-direction: row; gap: 8px; align-items: center; font-weight: 400; }
+.version-a-bank-form-inline .version-a-bank-default input { width: 15px; height: 15px; }
+.version-a-bank-form-inline .account-version-form-actions { margin-top: 0; }
+@media (max-width: 680px) {
+  .version-a-bank-form-inline { grid-template-columns: 1fr; }
+  .version-a-refund-hero { grid-template-columns: 1fr; }
+  .version-a-refund-hero > section { min-height: 160px; padding: 20px; }
+  .version-a-bank-list article { grid-template-columns: 1fr; }
+  .version-a-refund-transactions article { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .version-a-refund-transactions article span { grid-column: 2; }
+}
+
+@media (min-width: 1600px) {
+  .version-a-refund-hero > section { min-height: 265px; padding: 35px 40px; }
+  .version-a-withdraw,.version-a-bank-form { width: min(100%, 820px); }
+  .version-a-refund-transactions article > span { font-size: 16px; }
+}
+
+/* Keep the approved refund hero geometry; the new transparent illustration
+   has extra side space and must not enlarge the balance card. */
+.version-a-refunds .acct-refund-hero-art {
+  position: relative;
+  min-height: 163.425px;
+}
+.version-a-refunds .acct-refund-hero-art img {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(240px, calc(100% - 24px));
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  opacity: 1;
+}
+.account-modal .refund-popup-form { display: grid; gap: 16px; }
+.account-modal .refund-popup-form > label:not(.refund-popup-check) { display: grid; gap: 7px; color: #234f43; font-size: 13px; font-weight: 500; }
+.account-modal .refund-popup-form .refund-popup-check { display: flex; align-items: center; gap: 9px; color: #456258; }
+.account-modal .refund-popup-check input { flex: none; width: 17px; min-height: 17px; accent-color: #234f43; }
+.account-modal .refund-popup-balance { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 14px; border-radius: 9px; background: #f0f5ef; color: #536d61; }
+.account-modal .refund-popup-balance strong { color: #234f43; }
+.account-modal .refund-popup-hint { margin: 0; color: #8a5c34; }
+.account-modal > footer .refund-primary { min-height: 40px; padding: 8px 20px; border: 0; border-radius: 9px; background: #234f43; color: #fff; font-weight: 600; cursor: pointer; }
+.account-modal > footer .refund-primary:disabled { opacity: .55; cursor: not-allowed; }

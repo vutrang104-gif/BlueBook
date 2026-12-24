@@ -27,14 +27,16 @@ export class NotificationsService implements OnApplicationBootstrap, OnModuleDes
     }
     onModuleDestroy() { if (this.timer)
         clearInterval(this.timer); }
-    async list(userId: number, page = 1, limit = 20, category?: string) {
+    async list(userId: number, page = 1, limit = 20, category?: string, unread = false) {
         if (!Number.isInteger(page) || page < 1 || page > 100000 || !Number.isInteger(limit) || limit < 1 || limit > 50 || category && !['ORDER', 'PAYMENT', 'PRODUCT'].includes(category))
             throw new BadRequestException('Bộ lọc thông báo không hợp lệ');
         const client = await this.db.connect();
         try {
             await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
-            const items = await client.query(`SELECT ${fields} FROM notifications WHERE user_id=$1 AND ($2::text IS NULL OR category=$2) ORDER BY created_at DESC,id DESC LIMIT $3 OFFSET $4`, [userId, category || null, limit, (page - 1) * limit]);
-            const counts = await client.query(`SELECT COUNT(*) FILTER(WHERE $2::text IS NULL OR category=$2)::int total,COUNT(*) FILTER(WHERE read_at IS NULL)::int "unreadCount" FROM notifications WHERE user_id=$1`, [userId, category || null]);
+            const filter = '($2::text IS NULL OR category=$2) AND (NOT $3::boolean OR read_at IS NULL)';
+            const params = [userId, category || null, unread];
+            const items = await client.query(`SELECT ${fields} FROM notifications WHERE user_id=$1 AND ${filter} ORDER BY created_at DESC,id DESC LIMIT $4 OFFSET $5`, [...params, limit, (page - 1) * limit]);
+            const counts = await client.query(`SELECT COUNT(*) FILTER(WHERE ${filter})::int total,COUNT(*) FILTER(WHERE read_at IS NULL)::int "unreadCount" FROM notifications WHERE user_id=$1`, params);
             await client.query('COMMIT');
             return { items: items.rows, ...counts.rows[0], page, limit };
         }

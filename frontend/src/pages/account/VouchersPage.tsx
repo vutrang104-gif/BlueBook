@@ -1,296 +1,192 @@
-import { Action } from "../../components/Action";
-import { Bookmark, History, TicketCheck, TicketX, Trash2 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { AccountModal } from "./AccountModal";
-import { api } from "../../services/api";
-import { VoucherCard } from "../../components/VoucherCard";
-import { voucherAllowanceLabel } from "../../features/store/voucherAllowance";
-import type { SavedVoucher, UsedVoucher } from "../../types/app";
-const money = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-});
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { api } from '../../services/api';
+import { useToast } from '../../components/Toast';
+import { VoucherCard } from '../../components/VoucherCard';
+import { useModalLifecycle } from '../../components/useModalLifecycle';
+import { voucherAllowanceLabel } from '../../features/store/voucherAllowance';
+import type { SavedVoucher, UsedVoucher } from '../../types/app';
+import './account-vouchers-version-a.css';
+
+const money = (value: number) => `${value.toLocaleString('vi-VN')}₫`;
+const date = (value: string) => new Date(value).toLocaleDateString('vi-VN');
+const PAGE_SIZE = 4;
 const labels = {
-  active: "Đang diễn ra",
-  scheduled: "Sắp diễn ra",
-  expired: "Đã hết hạn",
-  disabled: "Đã tắt",
-  exhausted: "Đã hết lượt",
-  user_exhausted: "Bạn đã dùng hết lượt",
-} as const;
-const orderLabels = {
-  pending: "Đang chờ",
-  approved: "Đã duyệt",
-  rejected: "Từ chối",
-  completed: "Hoàn tất",
-  cancelled: "Đã hủy",
-} as const;
-const voucherBenefit = (voucher: SavedVoucher) =>
-  voucher.discountType === "percentage"
-    ? `${voucher.discountValue}%`
-    : money.format(voucher.discountValue);
-const voucherScope = (voucher: SavedVoucher) =>
-  voucher.scope === "order"
-    ? "Toàn đơn"
-    : voucher.scope === "book"
-      ? "Theo sách"
-      : "Theo thể loại";
+  active: 'Đang diễn ra',
+  scheduled: 'Sắp diễn ra',
+  expired: 'Đã hết hạn',
+  disabled: 'Ngừng áp dụng',
+  exhausted: 'Hết lượt phát hành',
+  user_exhausted: 'Bạn đã dùng hết lượt',
+};
+const scopes = { order: 'Toàn đơn', book: 'Theo sách', category: 'Theo thể loại' };
+const benefit = (voucher: SavedVoucher) => voucher.discountType === 'percentage'
+  ? `${voucher.discountValue}%` : money(voucher.discountValue);
+const isValid = (voucher: SavedVoucher) => voucher.status === 'active' || voucher.status === 'scheduled';
+
+function walletLink(tab: string, page = 1, details?: number) {
+  const query = new URLSearchParams();
+  if (tab !== 'active') query.set('tab', tab);
+  if (page > 1) query.set('page', String(page));
+  if (details) query.set('voucher', String(details));
+  return `/account/vouchers${query.size ? `?${query}` : ''}`;
+}
+
+function voucherDate(voucher: SavedVoucher) {
+  switch (voucher.status) {
+    case 'scheduled': return `Từ ${date(voucher.startAt)}`;
+    case 'expired': return `Hết hạn ngày ${date(voucher.endAt)}`;
+    case 'disabled': return 'Ưu đãi đã ngừng áp dụng';
+    case 'exhausted': return 'Đã hết lượt toàn chương trình';
+    case 'user_exhausted': return 'Đã dùng hết lượt cá nhân';
+    default: return `HSD ${date(voucher.endAt)}`;
+  }
+}
+
 export function VouchersPage() {
-  const [details, setDetails] = useState<SavedVoucher | null>(null);
-  const [tab, setTab] = useState<"active" | "inactive" | "used">("active"),
-    [saved, setSaved] = useState<SavedVoucher[]>([]),
-    [used, setUsed] = useState<UsedVoucher[]>([]),
-    [code, setCode] = useState(""),
-    [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [message, setMessage] = useState("");
-  const [codeError,setCodeError]=useState('');
-  const load = () =>
-    Promise.all([api.savedVouchers(), api.usedVouchers()])
-      .then(([wallet, history]) => {
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const filter = params.get('tab');
+  const tab = filter === 'inactive' || filter === 'used' ? filter : 'active';
+  const [saved, setSaved] = useState<SavedVoucher[]>([]);
+  const [used, setUsed] = useState<UsedVoucher[]>([]);
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [codeError, setCodeError] = useState('');
+  const [reload, setReload] = useState(0);
+  const active = saved.filter(isValid);
+  const inactive = saved.filter(item => !isValid(item));
+  const list = tab === 'active' ? active : inactive;
+  const total = tab === 'used' ? used.length : list.length;
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.max(1, Math.min(lastPage, Math.floor(Number(params.get('page')) || 1)));
+  const start = (page - 1) * PAGE_SIZE;
+  const details = saved.find(item => String(item.id) === params.get('voucher'));
+
+  useEffect(() => {
+    let activeRequest = true;
+    setLoading(true);
+    Promise.all([api.savedVouchers(), api.usedVouchers()]).then(([wallet, history]) => {
+      if (activeRequest) {
         setSaved(wallet);
         setUsed(history);
-      })
-      .catch((reason) =>
-        setError(
-          reason instanceof Error ? reason.message : "Không thể tải ví voucher",
-        ),
-      )
-      .finally(() => setLoading(false));
-  useEffect(() => {
-    void load();
-  }, []);
-  const save = async () => {
-    if(busy)return;if(!code.trim()){setCodeError('Vui lòng nhập mã voucher.');return}
+      }
+    }).catch(() => { if (activeRequest) setError('Không thể tải ví voucher.'); })
+      .finally(() => { if (activeRequest) setLoading(false); });
+    return () => { activeRequest = false; };
+  }, [reload]);
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!code.trim()) { setCodeError('Vui lòng nhập mã voucher.'); toast.info('Vui lòng nhập mã voucher.'); return; }
     setBusy(true);
-    setError("");
-    setMessage("");
+    setCodeError('');
     try {
-      const existed = saved.some(
-        (item) => item.code === code.trim().toUpperCase(),
-      );
-      await api.saveVoucher(code);
-      setMessage(
-        existed ? "Voucher đã có trong ví." : "Đã lưu voucher vào ví.",
-      );
-      setCode('');setCodeError('');
-      await load();
-    } catch (reason) {
-      setCodeError(
-        reason instanceof Error ? reason.message : "Không thể lưu voucher",
-      );
+      const existed = saved.some(item => item.code === code.trim().toUpperCase());
+      await api.saveVoucher(code.trim());
+      if (existed) toast.info('Voucher đã có trong ví.');
+      else toast.success('Đã lưu voucher vào ví.');
+      setCode('');
+      setReload(value => value + 1);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Không thể lưu voucher.';
+      setCodeError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
   };
+
   const remove = async (id: number) => {
     setBusy(true);
-    setError("");
+    setError('');
     try {
       await api.removeSavedVoucher(id);
-      setSaved((current) => current.filter((item) => item.id !== id));
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Không thể bỏ voucher khỏi ví",
-      );
+      setSaved(wallet => wallet.filter(item => item.id !== id));
+      toast.info('Đã bỏ voucher khỏi ví.');
+    } catch (cause) {
+      const msg = cause instanceof Error ? cause.message : 'Không thể bỏ voucher khỏi ví.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
   };
-  const active = saved.filter(
-      (item) => item.status === "active" || item.status === "scheduled",
-    ),
-    inactive = saved.filter(
-      (item) => !["active", "scheduled"].includes(item.status),
-    ),
-    list = tab === "active" ? active : inactive;
-  return (
-    <div className="voucher-wallet-page">
-      <div className="account-section-heading">
-        <div>
-          <h2>Ví voucher</h2>
-          <p>Lưu và quản lý các ưu đãi của bạn.</p>
-        </div>
-      </div>
-      <div className="wallet-save-row">
-        <input data-control="" data-density="comfortable"
-          value={code}
-          aria-label="Mã voucher"
-          disabled={busy} aria-invalid={!!codeError} aria-describedby={codeError?'wallet-code-error':undefined} onChange={event=>{setCode(event.target.value.toUpperCase());setCodeError('')}}
-          placeholder="Nhập mã voucher..."
-        />
-        <Action loading={busy} loadingLabel="Đang lưu…"
-          className="primary-button"
-          disabled={busy}
-          onClick={() => void save()}
-        >
-          <Bookmark />
-          Lưu mã
-        </Action>
-      </div>
-      {codeError&&<div id="wallet-code-error" className="form-error" role="alert">{codeError}</div>}
-      {error && <div className="form-error" role="alert">{error}</div>}
-      {message && <div className="form-success" role="status">{message}</div>}
-      <div className="wallet-tabs" role="group" aria-label="Lọc ví voucher">
-        <button
-          aria-pressed={tab === "active"} className={tab === "active" ? "active" : ""}
-          onClick={() => setTab("active")}
-        >
-          <TicketCheck />
-          Có hiệu lực <b>{active.length}</b>
-        </button>
-        <button
-          aria-pressed={tab === "inactive"} className={tab === "inactive" ? "active" : ""}
-          onClick={() => setTab("inactive")}
-        >
-          <TicketX />
-          Hết hiệu lực <b>{inactive.length}</b>
-        </button>
-        <button
-          aria-pressed={tab === "used"} className={tab === "used" ? "active" : ""}
-          onClick={() => setTab("used")}
-        >
-          <History />
-          Đã sử dụng <b>{used.length}</b>
-        </button>
-      </div>
-      {loading ? (
-        <div className="notice">Đang tải ví voucher…</div>
-      ) : tab === "used" ? (
-        <div className="wallet-card-grid">
-          {used.length ? (
-            used.map((item) => (
-              <VoucherCard
-                key={item.id}
-                variant="history"
-                benefit={money.format(item.discountAmount)}
-                code={item.code}
-                name={item.name}
-                status={orderLabels[item.orderStatus]}
-                tone="used"
-                details={
-                  <>
-                    Đơn #{item.orderId} · Thành tiền{" "}
-                    {money.format(item.finalTotal)}
-                  </>
-                }
-                footer={`Đã dùng ${new Date(item.usedAt).toLocaleDateString("vi-VN")}`}
-              />
-            ))
-          ) : (
-            <WalletEmpty icon={<History />}>
-              Bạn chưa sử dụng voucher nào.
-            </WalletEmpty>
-          )}
-        </div>
-      ) : (
-        <>
-          <div className="wallet-list-heading">
-            <h3>Voucher của bạn</h3>
-            <p>Chọn ưu đãi phù hợp và dùng ngay khi mua sách.</p>
-          </div>
-          <div className="wallet-card-grid">
-            {list.length ? (
-              list.map((item) => (
-                <VoucherCard
-                  key={item.id}
-                  variant="wallet"
-                  allowance={voucherAllowanceLabel(item)}
-                  benefit={voucherBenefit(item)}
-                  code={item.code}
-                  name={item.name}
-                  status={labels[item.status]}
-                  tone={item.status}
-                  unavailable={!["active", "scheduled"].includes(item.status)}
-                  details={
-                    <>
-                      {voucherScope(item)}
-                      {item.minimumOrderAmount > 0 &&
-                        ` · Đơn từ ${money.format(item.minimumOrderAmount)}`}
-                      {item.maximumDiscount &&
-                        ` · Tối đa ${money.format(item.maximumDiscount)}`}
-                    </>
-                  }
-                  footer={`${item.status === "scheduled" ? "Bắt đầu" : "HSD"} ${new Date(item.status === "scheduled" ? item.startAt : item.endAt).toLocaleDateString("vi-VN")}`}
-                  action={
-                    <>
-                      <Action variant="secondary" density="compact" onClick={() => setDetails(item)}>
-                        Điều kiện
-                      </Action>
-                      {item.status === "active" && (
-                        <Link data-action="" data-variant="primary" data-density="compact" className="voucher-use" to="/books">
-                          Dùng ngay
-                        </Link>
-                      )}
-                      <Action variant="secondary" density="compact"
-                        aria-label={`Bỏ ${item.code} khỏi ví`}
-                        disabled={busy}
-                        onClick={() => void remove(item.id)}
-                      >
-                        <Trash2 size={14} />
-                      </Action>
-                    </>
-                  }
-                />
-              ))
-            ) : (
-              <WalletEmpty
-                icon={tab === "active" ? <TicketCheck /> : <TicketX />}
-              >
-                {tab === "active"
-                  ? "Bạn chưa có voucher nào đang khả dụng."
-                  : "Chưa có voucher hết hiệu lực."}
-              </WalletEmpty>
-            )}
-          </div>
-        </>
+
+
+  return <section className="version-a-voucher-wallet">
+    <header className="version-a-wallet-heading">
+      <h2>Ví voucher</h2>
+      <form onSubmit={save}>
+        <input aria-label="Mã voucher" placeholder="Nhập mã voucher" maxLength={100}
+          aria-invalid={Boolean(codeError)} value={code} disabled={busy}
+          onChange={event => { setCode(event.target.value.toUpperCase()); setCodeError(''); }}/>
+        <button className="version-a-voucher-primary" type="submit" disabled={busy}>Lưu mã</button>
+      </form>
+    </header>
+    {error && <p className="form-error" role="alert">{error}</p>}
+    <nav className="version-a-voucher-tabs" aria-label="Lọc ví voucher">
+      {[['active', 'Đã lưu', active.length], ['inactive', 'Hết hiệu lực', inactive.length], ['used', 'Đã sử dụng', used.length]].map(([value, label, count]) =>
+        <Link key={value} to={walletLink(String(value))} aria-current={value === tab ? 'page' : undefined}>{label} ({count})</Link>)}
+    </nav>
+    {loading ? <p role="status">Đang tải ví voucher…</p> : !total ? <p className="version-a-wallet-empty">
+      {tab === 'active' ? 'Bạn chưa lưu voucher nào còn hiệu lực.' : tab === 'inactive' ? 'Chưa có voucher hết hiệu lực.' : 'Bạn chưa sử dụng voucher nào.'}
+    </p> : <div className="version-a-voucher-grid">
+      {tab === 'used' ? used.slice(start, start + PAGE_SIZE).map(item =>
+        <VoucherCard key={item.id} variant="history" benefit={money(item.discountAmount)} code={item.code} name={item.name}
+          tone="used" status="Đã dùng" details={`Đã tiết kiệm ${money(item.discountAmount)}`}
+          footer={<><span>Ngày dùng {date(item.usedAt)}</span> · <Link to={`/orders?orderId=${item.orderId}`}>Đơn #{item.orderId}</Link></>}/>
+      ) : list.slice(start, start + PAGE_SIZE).map(item =>
+        <VoucherCard key={item.id} variant="wallet" benefit={benefit(item)} code={item.code} name={item.name}
+          tone={item.status} status={labels[item.status]} allowance={voucherAllowanceLabel(item)}
+          details={<>{scopes[item.scope]}{item.minimumOrderAmount > 0 && ` · Từ ${money(item.minimumOrderAmount)}`}{item.maximumDiscount && ` · Tối đa ${money(item.maximumDiscount)}`}</>}
+          footer={voucherDate(item)}
+          action={<>
+            <Link to={walletLink(tab, page, item.id)}>Điều kiện</Link>
+            {item.status === 'active' && <Link to="/books">Dùng ngay</Link>}
+            <button type="button" disabled={busy} aria-label={`Bỏ ${item.code} khỏi ví`} onClick={() => void remove(item.id)}>
+              <img src="/bluebook/version-a/account/voucher-trash.svg" alt=""/>
+            </button>
+          </>}/>
       )}
-      {details && (
-        <AccountModal
-          title={details.name}
-          description={details.code}
-          width={530}
-          onClose={() => setDetails(null)}
-          footer={
-            <Action className="primary-button" onClick={() => setDetails(null)}>
-              Đã hiểu
-            </Action>
-          }
-        >
-          <p>
-            <b>{voucherBenefit(details)}</b> · {voucherScope(details)}
-          </p>
-          {details.description && <p>{details.description}</p>}
-          <p>Đơn tối thiểu: {money.format(details.minimumOrderAmount)}</p>
-          {details.maximumDiscount && (
-            <p>Giảm tối đa: {money.format(details.maximumDiscount)}</p>
-          )}
-          <p>
-            Hiệu lực: {new Date(details.startAt).toLocaleDateString("vi-VN")} –{" "}
-            {new Date(details.endAt).toLocaleDateString("vi-VN")}
-          </p>
-          <p>{labels[details.status]}</p>
-          <p>Ưu đãi được kiểm tra lại theo giỏ hàng khi thanh toán.</p>
-        </AccountModal>
-      )}
-    </div>
-  );
+    </div>}
+    {lastPage > 1 && <nav className="version-a-voucher-pagination" aria-label="Phân trang voucher">
+      <span>{start + 1}–{Math.min(start + PAGE_SIZE, total)} trong {total} voucher</span>
+      <div>
+        {page > 1 && <Link to={walletLink(tab, page - 1)} aria-label="Trang trước">‹</Link>}
+        {Array.from({ length: Math.min(lastPage, 5) }, (_, index) => Math.max(1, Math.min(page - 2, lastPage - 4)) + index)
+          .map(number => <Link key={number} to={walletLink(tab, number)} aria-label={`Trang ${number}`} aria-current={page === number ? 'page' : undefined}>{number}</Link>)}
+        {page < lastPage && <Link to={walletLink(tab, page + 1)} aria-label="Trang sau">›</Link>}
+      </div>
+    </nav>}
+    {details && <VoucherConditions voucher={details} onClose={() => navigate(walletLink(tab, page))}/>}
+    {tab === 'used' && used.length > 0 && <p className="version-a-voucher-savings">
+      Tổng tiền đã tiết kiệm <strong>{money(used.reduce((sum, item) => sum + item.discountAmount, 0))}</strong>
+    </p>}
+  </section>;
 }
-function WalletEmpty({
-  icon,
-  children,
-}: {
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="wallet-empty">
-      {icon}
-      <p>{children}</p>
-    </div>
-  );
+
+function VoucherConditions({ voucher, onClose }: { voucher: SavedVoucher; onClose: () => void }) {
+  const dialog = useRef<HTMLElement>(null);
+  useModalLifecycle(dialog, onClose, { initialFocus: '[aria-label="Đóng"]' });
+  const conditions = [
+    ['Mã ưu đãi', voucher.code],
+    ['Mức giảm', `${benefit(voucher)}${voucher.discountType === 'percentage' ? ' giá trị đủ điều kiện' : ''}`],
+    ['Phạm vi', scopes[voucher.scope]],
+    ['Đơn tối thiểu', money(voucher.minimumOrderAmount)],
+    ...(voucher.maximumDiscount ? [['Giảm tối đa', money(voucher.maximumDiscount)]] : []),
+    ['Hạn sử dụng', date(voucher.endAt)],
+    ['Lượt còn lại', voucherAllowanceLabel(voucher) || labels[voucher.status]],
+  ];
+  return <div className="voucher-conditions-overlay" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <section ref={dialog} className="voucher-conditions-modal" role="dialog" aria-modal="true" aria-labelledby="voucher-conditions-title" tabIndex={-1}>
+      <header><div><span>ĐIỀU KIỆN ƯU ĐÃI</span><h2 id="voucher-conditions-title">{voucher.name}</h2></div><button type="button" aria-label="Đóng" onClick={onClose}>×</button></header>
+      <dl className="version-a-voucher-conditions">{conditions.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {voucher.description && <p className="voucher-conditions-description">{voucher.description}</p>}
+      <button className="version-a-voucher-primary" type="button" onClick={onClose}>Đã hiểu</button>
+    </section>
+  </div>;
 }

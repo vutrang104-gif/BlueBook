@@ -1,0 +1,1973 @@
+/* ==========================================================================
+   BlueBook Account Suite — Clean Modern Sans-Serif Layout
+   Matches the reference split sidebar + structured cards + crisp sans scale
+   while keeping BlueBook's exact Header, Footer, and warm brand palette.
+   ========================================================================== */
+
+/* Keep BlueBook's exact single-row top bar at full --storefront-width */
+.site-shell .site-header[data-editorial][data-page-area="account"] {
+  border-bottom: 1px solid #ebe5db;
+}
+
+.site-shell .site-header[data-editorial][data-page-area="account"] .header-inner {
+  grid-template-rows: 76px;
+}
+
+.site-shell[data-area="account"] {
+  background: #fffcf6;
+}
+
+/* Full-width split layout aligned cleanly to Header & Footer edges */
+.site-shell[data-area="account"] .account-customer-shell {
+  --account-primary: #1f4e41;
+  --account-primary-hover: #163b31;
+  --account-ink: #162e28;
+  --account-muted: #62736c;
+  --account-rule: #ebe6dd;
+  --account-border: #e5e0d6;
+  --account-surface: #ffffff;
+  --account-soft: #f6f4ee;
+  --account-plum: #162e28;
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 32px;
+  width: var(--storefront-width, min(90%, 1296px));
+  margin-inline: auto;
+  padding-block: 24px 64px;
+  min-height: calc(100svh - 260px);
+}
+
+@media (min-width: 1280px) {
+  .site-shell[data-area="account"] .account-customer-shell {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 36px;
+    width: var(--storefront-width, min(90%, 1296px));
+    padding-block: 24px 68px;
+  }
+}
+
+/* Clean focus rings */
+.site-shell[data-area="account"] .account-customer-shell :is(a, button, input, select, textarea, summary):focus {
+  outline: none !important;
+  box-shadow: none;
+}
+
+.site-shell[data-area="account"] .account-customer-shell :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--account-primary) !important;
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Left Sidebar — Restored BlueBook Peach & Sage Reader Card
+   -------------------------------------------------------------------------- */
+.site-shell[data-area="account"] .account-menu-panel {
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+  align-self: start;
+  border: 1px solid #e5e4da;
+  border-radius: 18px;
+  background: #f3f4ec;
+  box-shadow: 0 4px 16px rgba(31, 78, 65, 0.04);
+  padding: 0;
+  font: 500 13.5px/1.4 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+@media (min-width: 821px) {
+  .site-shell[data-area="account"] .account-customer-shell {
+    --account-layout-height: 592px;
+    align-items: start;
+  }
+  .site-shell[data-area="account"] .account-menu-panel {
+    position: sticky;
+    top: 20px;
+    min-height: var(--account-layout-height);
+  }
+  .site-shell[data-area="account"] .account-main-panel { min-height: var(--account-layout-height); }
+}
+
+.site-shell[data-area="account"] .account-panel-reader {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  min-height: 98px;
+  padding: 18px 20px 16px;
+  margin-bottom: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(92, 34, 56, 0.07);
+  border-radius: 0;
+  background: linear-gradient(145deg, #f9d8c9 0%, #f5cbb8 100%);
+}
+
+.site-shell[data-area="account"] .account-panel-reader > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.site-shell[data-area="account"] .account-panel-avatar {
+  width: 42px;
+  height: 42px;
+  font: 600 18px/1 "Be Vietnam Pro", sans-serif;
+  background: #1f4e41;
+  color: #fffcf6;
+  box-shadow: 0 0 0 2.5px rgba(255, 252, 246, 0.8);
+}
+
+.site-shell[data-area="account"] .account-panel-tier {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5c2238;
+  background: rgba(255, 252, 246, 0.92);
+  border: 1px solid rgba(92, 34, 56, 0.1);
+}
+
+.site-shell[data-area="account"] .account-panel-reader > strong {
+  display: block;
+  margin-top: 10px;
+  color: #5a2036;
+  font: 600 16px/1.3 "Be Vietnam Pro", sans-serif;
+}
+
+.site-shell[data-area="account"] .account-panel-orange {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  width: 82px;
+  height: auto;
+  top: 8px;
+  right: 6px;
+}
+
+.site-shell[data-area="account"] .account-panel-links {
+  gap: 10px;
+  padding: 18px 12px 0;
+}
+
+.site-shell[data-area="account"] .account-panel-links a,
+.site-shell[data-area="account"] .account-panel-footer button {
+  min-height: 44px;
+  padding: 10px 14px;
+  gap: 12px;
+  border-radius: 11px;
+  color: #214e41;
+  font: 500 14px/1.35 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.site-shell[data-area="account"] .account-panel-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.site-shell[data-area="account"] .account-panel-links a:hover:not([aria-current="page"]) {
+  background: rgba(31, 78, 65, 0.08);
+  color: var(--account-ink);
+}
+
+.site-shell[data-area="account"] .account-panel-links a[aria-current="page"] {
+  background: var(--account-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.site-shell[data-area="account"] .account-panel-footer {
+  margin: 20px 14px 0;
+  padding: 14px 0 18px;
+  border-top: 1px solid #d9dfd6;
+}
+
+@media (min-width: 821px) {
+  .site-shell[data-area="account"] .account-panel-footer { margin-top: auto; }
+}
+
+.site-shell[data-area="account"] .account-panel-footer button {
+  width: 100%;
+  color: #5c2238;
+  cursor: pointer;
+}
+
+.site-shell[data-area="account"] .account-panel-footer button:hover {
+  background: rgba(92, 34, 56, 0.07);
+}
+
+/* --------------------------------------------------------------------------
+   Right Content Area — Clean Modern Sans-Serif Scale
+   -------------------------------------------------------------------------- */
+.site-shell[data-area="account"] .account-main-panel {
+  min-width: 0;
+  padding: 0;
+}
+
+.site-shell[data-area="account"] .account-main-panel > section {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.site-shell[data-area="account"] .account-profile-view,
+.site-shell[data-area="account"] .version-a-orders,
+.site-shell[data-area="account"] .version-a-account-review,
+.site-shell[data-area="account"] .address-book,
+.site-shell[data-area="account"] .version-a-membership,
+.site-shell[data-area="account"] .version-a-security,
+.site-shell[data-area="account"] .version-a-voucher-wallet,
+.site-shell[data-area="account"] .version-a-refunds {
+  font: 400 13.5px/1.5 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+/* Page Headings — Clean Sans-Serif 22px Bold + 13px Muted Subtitle */
+.acct-page-head {
+  margin-bottom: 20px;
+}
+
+.acct-page-head p {
+  margin: 4px 0 0 !important;
+  color: var(--account-muted);
+  font-size: 13px;
+}
+
+.site-shell[data-area="account"] .account-main-panel > section > :is(h1, h2),
+.site-shell[data-area="account"] .acct-page-head :is(h1, h2),
+.site-shell[data-area="account"] .account-main-panel .address-book-heading h2,
+.site-shell[data-area="account"] .account-main-panel .version-a-wallet-heading h2,
+.site-shell[data-area="account"] .version-a-orders > h1,
+.site-shell[data-area="account"] .version-a-orders > h2,
+.site-shell[data-area="account"] .account-page .version-a-order-detail .order-detail-heading h1 {
+  margin: 0 0 18px;
+  color: var(--account-ink);
+  font: 700 22px/1.25 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.site-shell[data-area="account"] .acct-page-head :is(h1, h2),
+.site-shell[data-area="account"] .account-main-panel .address-book-heading h2,
+.site-shell[data-area="account"] .account-main-panel .version-a-wallet-heading h2 {
+  margin-bottom: 0;
+}
+
+/* Shared Clean Cards, Chips, Micro-Labels & Buttons */
+.acct-card {
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: var(--account-surface);
+  padding: 20px 22px;
+}
+
+.acct-kicker {
+  display: block;
+  color: var(--account-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.acct-muted {
+  color: var(--account-muted);
+  font-size: 12.5px;
+}
+
+.acct-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #edf2ee;
+  color: var(--account-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.acct-icon-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #edf3ef;
+  color: var(--account-primary);
+  margin-bottom: 10px;
+}
+
+.acct-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.acct-section-head h3,
+.acct-section-head-stack h3 {
+  margin: 0;
+  color: var(--account-ink);
+  font: 700 15.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.acct-section-head-stack {
+  margin-bottom: 12px;
+}
+
+.acct-section-head-stack p {
+  margin: 3px 0 0 !important;
+  color: var(--account-muted);
+  font-size: 12.5px;
+}
+
+/* Compact 9-10px Rounded Buttons (matching reference screenshots) */
+.site-shell[data-area="account"] :is(
+  .account-profile-primary,
+  .address-book-primary,
+  .account-version-primary,
+  .version-a-voucher-primary,
+  .refund-primary,
+  .version-a-order-primary
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  min-width: 110px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--account-primary);
+  color: #ffffff;
+  font: 600 13px/1.2 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.site-shell[data-area="account"] :is(
+  .account-profile-primary,
+  .address-book-primary,
+  .account-version-primary,
+  .version-a-voucher-primary,
+  .refund-primary,
+  .version-a-order-primary
+):hover:not(:disabled) {
+  background: var(--account-primary-hover);
+  color: #ffffff;
+  transform: none;
+}
+
+.site-shell[data-area="account"] :is(.acct-btn-outline, .outline-button, .account-profile-secondary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid #d9d5cc;
+  border-radius: 9px !important;
+  background: #ffffff;
+  color: var(--account-ink);
+  font: 600 12.5px/1.2 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.site-shell[data-area="account"] :is(.acct-btn-outline, .outline-button, .account-profile-secondary):hover:not(:disabled) {
+  background: #f5f4ef;
+  border-color: #c5c0b5;
+  text-decoration: none !important;
+}
+
+.site-shell[data-area="account"] .version-a-order-actions .outline-button,
+.site-shell[data-area="account"] .account-order-actions .outline-button {
+  border-color: #e4c5ca;
+  color: #962f3b;
+}
+
+.site-shell[data-area="account"] .version-a-order-actions .outline-button:hover:not(:disabled),
+.site-shell[data-area="account"] .account-order-actions .outline-button:hover:not(:disabled) {
+  background: #fdf4f5;
+  border-color: #cfa0a8;
+}
+
+.acct-link-inline {
+  color: var(--account-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.acct-link-inline:hover {
+  text-decoration: underline;
+}
+
+/* Crisp Inputs */
+.site-shell[data-area="account"] .account-main-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  min-height: 40px;
+  height: auto;
+  padding: 8px 13px;
+  border: 1px solid #d9d6ce;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--account-ink);
+  font-size: 13.5px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.site-shell[data-area="account"] .account-main-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea):focus {
+  border-color: var(--account-primary);
+  box-shadow: 0 0 0 3px rgba(31, 78, 65, 0.1) !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Profile Page — 2-Column Top (Avatar + Basic Info) + Bottom Security Card
+   -------------------------------------------------------------------------- */
+.acct-profile-grid {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.acct-profile-avatar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 24px 18px;
+}
+
+.acct-profile-avatar-card .account-profile-summary-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #eef2ef;
+  color: var(--account-primary);
+  font: 700 24px/1 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.acct-profile-avatar-card .account-profile-summary-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.acct-profile-avatar-card strong {
+  color: var(--account-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.acct-profile-avatar-card .acct-btn-outline {
+  margin-top: 8px;
+}
+
+.acct-profile-avatar-card small {
+  margin-top: 4px;
+  color: var(--account-muted);
+  font-size: 11px;
+}
+
+.acct-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--account-rule);
+}
+
+.acct-card-head h2 {
+  margin: 0 !important;
+  color: var(--account-ink) !important;
+  font: 700 15px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif !important;
+}
+
+.acct-card-head p {
+  margin: 3px 0 0 !important;
+  color: var(--account-muted);
+  font-size: 12.5px;
+}
+
+.acct-profile-fields {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.acct-profile-fields > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--account-rule);
+}
+
+.acct-profile-fields > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.acct-profile-fields dt {
+  color: var(--account-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+
+.acct-profile-fields dd {
+  margin: 0;
+  color: var(--account-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.acct-profile-fields dd small {
+  display: block;
+  margin-top: 2px;
+  color: var(--account-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.acct-profile-address-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.acct-profile-security-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+}
+
+.acct-profile-security-card h3 {
+  margin: 4px 0 2px;
+  font: 700 14.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+.acct-profile-security-card p {
+  margin: 0 !important;
+  font-size: 13px;
+  color: var(--account-ink);
+}
+
+.acct-profile-security-card small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--account-muted);
+}
+
+.site-shell[data-area="account"] .account-avatar-card {
+  max-width: 540px;
+  padding: 22px 24px;
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.account-avatar-layout {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-shell[data-area="account"] .account-avatar-preview {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  font: 700 28px/1 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.account-avatar-body {
+  display: grid;
+  gap: 8px;
+}
+
+.account-avatar-hint {
+  margin: 0 !important;
+  color: var(--account-muted);
+  font-size: 12.5px;
+}
+
+.site-shell[data-area="account"] .account-avatar-file {
+  justify-self: start;
+  min-height: 34px;
+  min-width: 130px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Membership Page — Sleek Banner + 4-Node Roadmap + 3 Benefit Cards + Next
+   -------------------------------------------------------------------------- */
+.acct-vip-banner {
+  border-radius: 16px;
+  padding: 18px 24px 20px;
+  background: linear-gradient(125deg, #f8e3d6 0%, #f5cdb9 100%);
+  border: 1px solid rgba(92, 34, 56, 0.1);
+  color: #3d1d29;
+}
+
+.acct-vip-banner[data-tier="silver"] {
+  background: linear-gradient(125deg, #edf2f6 0%, #dbe5ee 100%);
+  border-color: #cdd8e3;
+  color: #213447;
+}
+
+.acct-vip-banner[data-tier="gold"] {
+  background: linear-gradient(125deg, #fcebd7 0%, #f5cfa8 100%);
+  border-color: #e8c39b;
+  color: #4f2c14;
+}
+
+.acct-vip-banner[data-tier="platinum"] {
+  background: linear-gradient(125deg, #ece9fb 0%, #d8d4f5 100%);
+  border-color: #c8c2ea;
+  color: #2c2459;
+}
+
+.acct-vip-banner-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.acct-vip-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  font-weight: 700;
+}
+
+.acct-vip-since {
+  opacity: 0.78;
+}
+
+.acct-vip-banner-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.acct-vip-rank-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.acct-vip-code {
+  font: 800 34px/1 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  font-style: italic;
+  letter-spacing: -0.04em;
+}
+
+.acct-vip-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.acct-vip-mini-bar {
+  width: min(100%, 340px);
+  height: 5px;
+  margin: 10px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+
+.acct-vip-mini-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.acct-vip-spend-line {
+  margin: 0 0 2px !important;
+  font-size: 13.5px;
+}
+
+.acct-vip-banner-copy small {
+  font-size: 12.5px;
+  opacity: 0.85;
+}
+
+.acct-vip-banner-art img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.acct-vip-roadmap {
+  margin: 18px 0 24px;
+}
+
+.acct-vip-roadmap-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--account-muted);
+}
+
+.acct-vip-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #e5ebe7;
+  overflow: hidden;
+}
+
+.acct-vip-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--account-primary);
+}
+
+.acct-vip-milestones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.acct-vip-node {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.acct-vip-node-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid #cfd6d2;
+  background: #ffffff;
+  color: var(--account-muted);
+}
+
+.acct-vip-node[data-achieved] .acct-vip-node-icon {
+  border-color: var(--account-primary);
+  background: var(--account-primary);
+  color: #ffffff;
+}
+
+.acct-vip-node strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--account-ink);
+}
+
+.acct-vip-node small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--account-muted);
+}
+
+.acct-vip-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.acct-vip-benefit-grid h4 {
+  margin: 0 0 6px;
+  font: 700 14px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+.acct-vip-benefit-grid p {
+  margin: 0 !important;
+  font-size: 12.5px;
+  color: var(--account-muted);
+}
+
+.acct-vip-next-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.acct-vip-next-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.acct-vip-next-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f0f3f0;
+  color: var(--account-primary);
+}
+
+.acct-vip-next-left h4 {
+  margin: 2px 0 2px;
+  font: 700 15px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.acct-vip-next-left p {
+  margin: 0 !important;
+  font-size: 12.5px;
+  color: var(--account-muted);
+}
+
+.acct-vip-next-right ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.acct-vip-next-right li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--account-muted);
+}
+
+/* --------------------------------------------------------------------------
+   3. Refund Wallet — Balance Hero + 2-Column History & Bank Split
+   -------------------------------------------------------------------------- */
+.acct-refund-hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.acct-refund-hero-main {
+  padding: 20px 24px 16px;
+}
+
+.acct-refund-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.acct-refund-amount {
+  display: block;
+  margin: 6px 0 8px;
+  color: var(--account-ink);
+  font: 700 30px/1.15 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.acct-refund-hero-cta {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: 220px;
+  text-align: right;
+}
+
+.acct-refund-hero-cta small {
+  color: var(--account-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.acct-refund-note {
+  margin: 10px 0 14px !important;
+  color: var(--account-muted);
+  font-size: 12.5px;
+}
+
+.acct-refund-hold-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--account-rule);
+  font-size: 12.5px;
+  color: var(--account-muted);
+  margin-top: 16px;
+}
+
+.acct-refund-hold-row strong {
+  color: var(--account-ink);
+  font-size: 13.5px;
+}
+
+.acct-refund-hero-art {
+  display: grid;
+  place-items: center;
+  background: #edf3ef;
+  padding: 24px;
+  height: 100%;
+}
+
+.acct-refund-hero-art img {
+  width: 128px;
+  height: auto;
+  opacity: 0.94;
+}
+
+.acct-refund-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (min-width: 821px) {
+  .site-shell[data-area="account"] .version-a-refunds:not(:has(.account-version-form-panel, .version-a-banks-panel, .version-a-withdraw)) {
+    min-height: var(--account-layout-height);
+    display: flex;
+    flex-direction: column;
+  }
+  .site-shell[data-area="account"] .version-a-refunds > .acct-refund-split { flex: 1; }
+}
+
+.acct-refund-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.acct-refund-history-card,
+.acct-refund-bank-card {
+  flex: 1;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+}
+
+.acct-refund-history-card .version-a-refund-transactions {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.acct-refund-history-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--account-rule);
+}
+
+.acct-refund-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.acct-refund-pills a {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--account-soft);
+  color: var(--account-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.acct-refund-pills a[aria-current] {
+  background: var(--account-primary);
+  color: #ffffff;
+}
+
+.acct-empty-inline {
+  padding: 18px 14px;
+  text-align: center;
+}
+
+.acct-refund-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: #eef2ef;
+  color: var(--account-primary);
+}
+
+.acct-empty-inline strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13.5px;
+  color: var(--account-ink);
+}
+
+.acct-empty-inline p {
+  margin: 0 !important;
+  font-size: 12.5px;
+  color: var(--account-muted);
+}
+
+.acct-refund-bank-card {
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.acct-refund-bank-card .refund-primary,
+.acct-refund-bank-card .acct-refund-bank-actions {
+  margin-top: 6px;
+}
+
+.acct-bank-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #eef2ef;
+}
+
+.acct-bank-icon img {
+  width: 20px;
+  height: 20px;
+}
+
+.acct-refund-bank-card strong {
+  font-size: 14px;
+  color: var(--account-ink);
+}
+
+.acct-refund-bank-card p {
+  margin: 0 0 6px !important;
+  font-size: 12.5px;
+  color: var(--account-muted);
+}
+
+.acct-refund-bank-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.version-a-banks-empty {
+  max-width: 520px;
+  padding: 24px;
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.version-a-banks-empty h3 {
+  margin: 0 0 6px;
+  font: 700 15px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+.version-a-banks-empty p {
+  margin: 0 0 16px;
+  color: var(--account-muted);
+  font-size: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Orders, Vouchers, Addresses, Security — Same Crisp Sans System
+   -------------------------------------------------------------------------- */
+.site-shell[data-area="account"] .version-a-orders .account-order-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--account-rule);
+}
+
+.site-shell[data-area="account"] .version-a-orders .account-order-tabs button {
+  padding: 6px 13px;
+  border: 1px solid var(--account-border);
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--account-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.site-shell[data-area="account"] .version-a-orders .account-order-tabs button[aria-pressed="true"] {
+  background: var(--account-primary);
+  border-color: var(--account-primary);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.site-shell[data-area="account"] .version-a-order-item {
+  min-height: 0;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.site-shell[data-area="account"] .version-a-order-item header {
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--account-rule);
+}
+
+.site-shell[data-area="account"] .version-a-order-item header b {
+  font: 700 14.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+.site-shell[data-area="account"] .version-a-order-item header time {
+  font-size: 12.5px;
+  color: var(--account-muted);
+}
+
+.site-shell[data-area="account"] .version-a-order-item header > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fdf3e1;
+  color: #8b5114;
+  font-size: 11.5px;
+  font-weight: 600;
+  justify-self: end;
+}
+
+.site-shell[data-area="account"] .version-a-order-item header > span[data-tone="success"] {
+  background: #e6f3eb;
+  color: #1c5442;
+}
+
+.site-shell[data-area="account"] .version-a-order-item header > span[data-tone="danger"] {
+  background: #fae8ea;
+  color: #8f2d38;
+}
+
+.site-shell[data-area="account"] .version-a-order-products {
+  grid-template-columns: auto minmax(0, 1fr) 144px;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.site-shell[data-area="account"] .version-a-order-products p {
+  margin: 0 0 3px;
+  font: 600 14.5px/1.35 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+.site-shell[data-area="account"] .version-a-order-products strong {
+  font-size: 14px;
+  color: var(--account-primary);
+}
+
+.site-shell[data-area="account"] .version-a-order-covers > :is(img, span),
+.site-shell[data-area="account"] .version-a-order-lines img {
+  width: 52px;
+  height: 72px;
+  border-radius: 7px;
+  background: #f4efe6;
+  padding: 3px;
+}
+
+.site-shell[data-area="account"] .version-a-order-actions {
+  margin-top: 0;
+  gap: 6px;
+}
+
+.site-shell[data-area="account"] .version-a-order-actions > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.site-shell[data-area="account"] .version-a-orders-empty {
+  min-height: 180px;
+  padding: 26px 28px;
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.site-shell[data-area="account"] .version-a-orders-empty h3 {
+  margin: 0 0 6px;
+  font: 700 15.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+.site-shell[data-area="account"] .version-a-orders-empty p {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--account-muted);
+}
+
+.site-shell[data-area="account"] .version-a-orders-empty .commerce-primary {
+  min-width: 148px;
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+/* Order Detail */
+.site-shell[data-area="account"] .customer-order-back {
+  margin-bottom: 8px;
+  color: var(--account-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.order-detail-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.order-detail-title-group time {
+  color: var(--account-muted);
+  font-size: 13px;
+}
+
+.site-shell[data-area="account"] .customer-order-recipient {
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--account-muted);
+}
+
+.site-shell[data-area="account"] .customer-shipment-banner {
+  min-height: 0;
+  padding: 16px 20px;
+  gap: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 78, 65, 0.14);
+}
+
+.site-shell[data-area="account"] .customer-shipment-heading h2 {
+  font: 700 16px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.site-shell[data-area="account"] .customer-order-columns {
+  margin: 18px 0 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.site-shell[data-area="account"] .customer-order-columns h2,
+.site-shell[data-area="account"] .customer-order-payment h2 {
+  margin: 0 0 14px;
+  font: 700 15px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+.site-shell[data-area="account"] .customer-order-columns .version-a-order-lines article {
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 4px 0 12px;
+}
+
+.site-shell[data-area="account"] .customer-order-columns .version-a-order-lines article > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 70px;
+  border-radius: 7px;
+  background: #f4efe6;
+  color: var(--account-primary);
+}
+
+.site-shell[data-area="account"] .customer-order-columns .version-a-order-lines article a {
+  font: 600 14.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+/* Address Book */
+.site-shell[data-area="account"] .address-book-heading {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--account-rule);
+}
+
+.site-shell[data-area="account"] .address-book-card {
+  min-height: 160px;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.site-shell[data-area="account"] .address-book-card h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.site-shell[data-area="account"] .address-book-badge {
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.site-shell[data-area="account"] .address-book-single-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  padding: 18px;
+  border: 1.5px dashed #d5cfc3;
+  border-radius: 14px;
+  background: #faf8f2;
+  text-align: center;
+}
+
+.site-shell[data-area="account"] .address-book-single-art img {
+  width: 48px;
+  height: 48px;
+}
+
+.site-shell[data-area="account"] .address-book-single-art h3 {
+  margin: 0;
+  font: 700 14.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+/* Vouchers */
+.site-shell[data-area="account"] .version-a-wallet-heading form {
+  background: #ffffff;
+  border: 1px solid var(--account-border);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.site-shell[data-area="account"] .version-a-wallet-heading input {
+  border: 0 !important;
+  box-shadow: none !important;
+  height: 36px;
+}
+
+.site-shell[data-area="account"] .version-a-wallet-ticket {
+  border: 1px solid var(--account-border);
+  border-radius: 12px;
+}
+
+.site-shell[data-area="account"] .version-a-wallet-ticket-body h3 {
+  font: 700 14.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  color: var(--account-ink);
+}
+
+/* Security — Balanced 2-Column Layout */
+.acct-security-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.acct-security-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-shell[data-area="account"] .version-a-password-form {
+  width: 100%;
+  flex: 1;
+  padding: 22px 24px;
+  gap: 14px;
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.site-shell[data-area="account"] .version-a-password-form .acct-card-head {
+  margin-bottom: 4px;
+}
+
+.site-shell[data-area="account"] .version-a-password-form .acct-card-head h3 {
+  margin: 0;
+  color: var(--account-ink);
+  font: 700 15px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.site-shell[data-area="account"] .version-a-password-form .acct-icon-chip {
+  margin-bottom: 0;
+}
+
+.site-shell[data-area="account"] .version-a-password-form label {
+  margin: 0 0 6px;
+  color: var(--account-ink);
+  font: 600 13px/1.35 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.site-shell[data-area="account"] .version-a-password-form .account-version-primary {
+  margin-top: 6px;
+}
+
+.acct-password-rules {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--account-soft);
+  display: grid;
+  gap: 6px;
+}
+
+.acct-password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--account-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.acct-password-rules li[data-ok] {
+  color: var(--account-primary);
+  font-weight: 600;
+}
+
+.acct-security-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.acct-security-dl {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.acct-security-dl > div {
+  padding-top: 10px;
+  border-top: 1px solid var(--account-rule);
+}
+
+.acct-security-dl > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.acct-security-dl dt {
+  color: var(--account-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.acct-security-dl dd {
+  margin: 0;
+  color: var(--account-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.acct-security-tips-card {
+  flex: 1;
+}
+
+.acct-security-tips-card h3 {
+  margin: 0 0 12px;
+  color: var(--account-ink);
+  font: 700 14.5px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.acct-security-tips-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.acct-security-tips-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--account-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.acct-security-tips-card li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--account-primary);
+}
+
+.acct-security-google-card h3,
+.acct-security-success-card h3 {
+  margin: 8px 0 6px;
+  color: var(--account-ink);
+  font: 700 16px/1.3 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+
+.acct-security-google-card p,
+.acct-security-success-card p {
+  margin: 0 0 16px !important;
+  color: var(--account-muted);
+  font-size: 13px;
+}
+
+.acct-security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   Account Modals (Add/Edit Address, Bank Account, Withdraw, etc.)
+   Fixes: double blue focus ring, Chrome pale-blue autofill fill, cramped width
+   -------------------------------------------------------------------------- */
+.account-modal-overlay .account-modal {
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: 720px;
+  border-radius: 18px;
+  font-family: "Be Vietnam Pro", Inter, sans-serif;
+  color: #162e28;
+  scrollbar-gutter: stable;
+}
+
+/* Prevent sudden scrollbar jump ("lắc form") when opening province/ward dropdown */
+@media (min-height: 680px) {
+  .account-modal-overlay .account-modal,
+  .account-modal-overlay .account-modal-body {
+    overflow: visible;
+  }
+}
+
+.account-modal-overlay .account-modal .administrative-combobox-menu {
+  z-index: 50;
+  max-height: 220px;
+  overflow: hidden;
+  border-color: #d6d9d5;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(22, 46, 40, 0.14);
+}
+
+.account-modal-overlay .account-modal .administrative-combobox-options {
+  max-height: 158px;
+  overflow-y: auto;
+}
+
+/* Single crisp border for VN +84 combined phone control (no double inner focus border) */
+.account-modal-overlay .account-modal .address-phone-control {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid #d6d9d5;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.account-modal-overlay .account-modal .address-phone-control[data-invalid="true"] {
+  border-color: #b42318;
+}
+
+.account-modal-overlay .account-modal .address-phone-control:focus-within {
+  border-color: #1f4e41 !important;
+  box-shadow: 0 0 0 3px rgba(31, 78, 65, 0.12) !important;
+}
+
+.account-modal-overlay .account-modal .address-phone-control input,
+.account-modal-overlay .account-modal .address-phone-control input:focus {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-height: 44px;
+  flex: 1;
+  min-width: 0;
+}
+
+.account-modal-overlay .account-modal > header {
+  padding: 26px 32px 14px;
+}
+
+.account-modal-overlay .account-modal > header h2 {
+  font: 700 22px/1.3 "Be Vietnam Pro", Inter, sans-serif;
+  color: #162e28;
+}
+
+.account-modal-overlay .account-modal > header p {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: #62736c;
+}
+
+.account-modal-overlay .account-modal-body {
+  padding: 16px 32px 24px;
+  font-size: 14.5px;
+}
+
+.account-modal-overlay .account-modal > footer {
+  padding: 16px 32px 26px;
+  gap: 12px;
+}
+
+.account-modal-overlay .account-modal > footer button {
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-modal-overlay .account-modal label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1f4e41;
+}
+
+.account-modal-overlay .account-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: 46px;
+  font-size: 14.5px;
+  border-radius: 10px;
+  border-color: #d6d9d5;
+  background-color: #ffffff;
+  color: #162e28;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.account-modal-overlay .account-modal textarea {
+  min-height: 112px;
+  padding: 12px 14px;
+  line-height: 1.5;
+}
+
+/* Kill ugly double blue focus outline inside modals */
+.account-modal-overlay .account-modal :is(input, select, textarea, button, a):focus {
+  outline: none !important;
+  box-shadow: none;
+}
+
+.account-modal-overlay .account-modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+  border-color: #1f4e41 !important;
+  box-shadow: 0 0 0 3px rgba(31, 78, 65, 0.12) !important;
+}
+
+.account-modal-overlay .account-modal :is(button, a):focus-visible {
+  outline: 2px solid #1f4e41 !important;
+  outline-offset: 2px;
+}
+
+/* Remove Chrome/Edge pale-blue autofill box on inputs (including VN +84 phone) */
+:is(.account-modal, .account-main-panel) input:-webkit-autofill,
+:is(.account-modal, .account-main-panel) input:-webkit-autofill:hover,
+:is(.account-modal, .account-main-panel) input:-webkit-autofill:focus,
+:is(.account-modal, .account-main-panel) select:-webkit-autofill,
+:is(.account-modal, .account-main-panel) textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #162e28 !important;
+  caret-color: #162e28;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+@media (max-width: 600px) {
+  .account-modal-overlay .account-modal > :is(header, footer, .account-modal-body) {
+    padding-inline: 20px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .acct-profile-grid,
+  .acct-refund-split,
+  .acct-refund-hero-card,
+  .acct-vip-benefit-grid,
+  .acct-security-grid {
+    grid-template-columns: 1fr;
+  }
+  .acct-refund-hero-art {
+    display: none;
+  }
+  .acct-vip-milestones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .site-shell[data-area="account"] .account-customer-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-block: 18px 48px;
+    min-height: 0;
+  }
+  .site-shell[data-area="account"] .account-main-panel {
+    padding: 0;
+  }
+  .site-shell[data-area="account"] .version-a-order-products {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .site-shell[data-area="account"] .version-a-order-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .site-shell[data-area="account"] .version-a-order-actions > * {
+    width: auto;
+  }
+}
+
+/* A softer hierarchy for account details. */
+.site-shell[data-area="account"] .account-panel-links a:not([aria-current="page"]),
+.site-shell[data-area="account"] .account-panel-footer button { font-size: 13px; font-weight: 400; }
+.site-shell[data-area="account"] .account-profile-view .acct-page-head h1 { font-size: 21px; font-weight: 600; }
+.acct-profile-avatar-card strong, .acct-profile-fields dd { font-size: 13px; font-weight: 500; }
+.acct-card-head h2 { font-weight: 600 !important; }
+.acct-profile-fields dt { font-weight: 600; }
+.acct-profile-security-card h3 { font-weight: 600; }
+
+.profile-avatar-dialog { width: min(500px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 0; border-radius: 14px; background: #fff; color: #203e39; box-shadow: 0 18px 55px #172d2a40; font: 400 13px/1.5 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif; }
+.profile-avatar-dialog::backdrop { background: #253b3a80; }
+.profile-avatar-dialog-head { display: flex; justify-content: space-between; gap: 16px; }
+.profile-avatar-dialog-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.profile-avatar-dialog-head p { margin: 4px 0 0; color: #71817d; font-size: 12px; }
+.profile-avatar-close { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f0f3f2; color: #536c65; font-size: 20px; cursor: pointer; }
+.profile-avatar-dialog-preview { display: grid; place-items: center; padding: 30px 0; }
+.profile-avatar-dialog-preview .account-avatar-preview { width: 110px; height: 110px; background: #eaf0ed; color: #234f43; font: 600 28px/1 "Be Vietnam Pro", sans-serif; }
+.profile-avatar-upload { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 20px; border: 1px dashed #cbd9d5; border-radius: 9px; background: #f7f9f8; cursor: pointer; text-align: center; }
+.profile-avatar-upload > span { font-size: 22px; line-height: 1; }
+.profile-avatar-upload strong { font-size: 12px; font-weight: 600; }
+.profile-avatar-upload small, .profile-avatar-note { color: #84938f; font-size: 11px; }
+.profile-avatar-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.profile-avatar-upload:focus-within { outline: 2px solid #234f43; outline-offset: 2px; }
+.profile-avatar-filename { margin: 8px 0 0; text-align: center; overflow-wrap: anywhere; }
+.profile-avatar-note { margin: 18px 0 28px; text-align: center; }
+.profile-avatar-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.profile-avatar-actions button { min-width: 86px; min-height: 38px; padding: 7px 16px; border: 1px solid #d4dfdb; border-radius: 8px; background: #fff; color: #234f43; font: 600 12px "Be Vietnam Pro", sans-serif; cursor: pointer; }
+.profile-avatar-actions .account-profile-primary { border-color: #234f43; background: #234f43; color: white; }
+.profile-avatar-actions button:disabled { opacity: .55; cursor: default; }
+.acct-profile-fields dd input { width: min(100%, 460px); margin-top: 4px; font: inherit; }
+.profile-inline-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+/* Gentle visual anchors for the profile page. */
+.site-shell[data-area="account"] .acct-profile-avatar-card {
+  background: linear-gradient(160deg, #f9f2e9, #f1f5ee);
+}
+.site-shell[data-area="account"] .acct-profile-avatar-card .account-profile-summary-avatar {
+  background: #dce9df;
+  box-shadow: 0 0 0 8px #fff9;
+}
+.site-shell[data-area="account"] .acct-profile-security-card { background: #f3f6ef; }
+.acct-profile-info-card .acct-card-head h2,
+.acct-profile-security-card .acct-kicker { display: flex; align-items: center; gap: 10px; }
+.profile-section-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #e7f0e8;
+  color: #234f43;
+}
+.acct-profile-security-card .profile-section-icon { background: #dfece1; }
+.acct-profile-fields dd .profile-email-note { color: #9a5046; }
+
+/* Order list and detail share the account typography and spacing. */
+.site-shell[data-area="account"] .account-main-panel .version-a-orders {
+  color: var(--account-ink);
+  font: 400 13.5px/1.5 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.site-shell[data-area="account"] .account-main-panel .version-a-orders > h2,
+.site-shell[data-area="account"] .account-main-panel .version-a-wallet-heading h2,
+.site-shell[data-area="account"] .account-main-panel .version-a-order-detail .order-detail-heading h1 {
+  margin: 0;
+  color: var(--account-ink);
+  font: 600 21px/1.25 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  letter-spacing: -.02em;
+}
+.site-shell[data-area="account"] .version-a-voucher-tabs a { font-size: 12.5px; font-weight: 500; }
+.site-shell[data-area="account"] .version-a-voucher-tabs a[aria-current] { font-weight: 600; }
+.site-shell[data-area="account"] .version-a-orders > h2 { margin-bottom: 18px !important; }
+.site-shell[data-area="account"] .version-a-order-item header b { font-size: 13.5px; font-weight: 600; }
+.site-shell[data-area="account"] .version-a-order-products p { font-size: 13.5px; font-weight: 500; }
+.site-shell[data-area="account"] .version-a-order-products strong { font-size: 13px; font-weight: 600; }
+.site-shell[data-area="account"] .version-a-order-actions > * { min-height: 36px; font-size: 12.5px; font-weight: 600; }
+.site-shell[data-area="account"] .version-a-order-detail .order-detail-heading { margin: 0 0 14px; }
+.site-shell[data-area="account"] .version-a-order-detail .customer-order-recipient { margin: 0 0 18px; }
+.site-shell[data-area="account"] .version-a-order-detail .customer-shipment-banner {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 18px 20px;
+}
+.site-shell[data-area="account"] .version-a-order-detail .customer-shipment-heading h2,
+.site-shell[data-area="account"] .version-a-order-detail .customer-order-columns h2 {
+  font: 600 15px/1.35 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.site-shell[data-area="account"] .version-a-order-detail .customer-shipment-banner p { margin: 0; font-size: 13px; }
+.site-shell[data-area="account"] .version-a-order-detail .customer-shipment-banner > :is(a, button, strong) { font-size: 13px; font-weight: 600; }
+.site-shell[data-area="account"] .version-a-order-detail .customer-order-columns .version-a-order-lines article a { font-size: 13.5px; font-weight: 500; }
+
+/* Align the main account panels with the common sidebar on desktop. */
+@media (min-width: 821px) {
+  .site-shell[data-area="account"] .account-main-panel > :is(.version-a-security, .account-profile-view) {
+    min-height: var(--account-layout-height);
+    display: flex;
+    flex-direction: column;
+  }
+  .site-shell[data-area="account"] .version-a-security > .acct-security-grid { flex: 1; }
+  .site-shell[data-area="account"] .acct-security-tips-card { flex: 1; }
+  .site-shell[data-area="account"] .account-profile-view > .acct-profile-grid { flex: 1; }
+  .site-shell[data-area="account"] .version-a-orders:has(.version-a-orders-empty) {
+    min-height: var(--account-layout-height);
+    display: flex;
+    flex-direction: column;
+  }
+  .site-shell[data-area="account"] .version-a-orders-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .site-shell[data-area="account"] .version-a-membership .acct-vip-roadmap { margin-block: 14px 18px; }
+  .site-shell[data-area="account"] .version-a-membership .acct-vip-benefit-grid { margin-bottom: 10px; }
+}
+
+.site-shell[data-area="account"] .version-a-orders-empty {
+  background: linear-gradient(155deg, #fff 25%, #f4f7f1 100%);
+}
+.orders-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: #e5efe6;
+  color: #234f43;
+}
+.site-shell[data-area="account"] .version-a-orders-empty h3 { font-weight: 600; }
+.site-shell[data-area="account"] .acct-security-meta-card { background: #f5f8f3; }
+.site-shell[data-area="account"] .acct-security-tips-card { flex: 0 0 auto; background: #faf9f5; }
+.acct-security-tips-card summary { color: var(--account-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
+.acct-security-tips-card[open] summary { margin-bottom: 14px; }
+.acct-security-dl dd { font-weight: 500; }
+
+/* Membership artwork: original 3:1 tier images, full-height on the right.
+   The dynamic rank and progress remain live HTML, never baked into the art. */
+.version-a-membership .acct-vip-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container: acct-vip-art / inline-size;
+}
+.version-a-membership .acct-vip-banner[data-tier="member"] {
+  background: linear-gradient(105deg, #f9dfce, #fccfb5);
+}
+.version-a-membership .acct-vip-banner[data-tier="silver"] {
+  background: linear-gradient(105deg, #edf3f9, #e3eaf2);
+}
+.version-a-membership .acct-vip-banner[data-tier="gold"] {
+  background: linear-gradient(105deg, #fcead5, #fde0bc);
+}
+.version-a-membership .acct-vip-banner[data-tier="platinum"] {
+  background: linear-gradient(105deg, #eee8f7, #dfd8f0);
+}
+.version-a-membership .acct-vip-banner-top,
+.version-a-membership .acct-vip-banner-copy {
+  position: relative;
+  z-index: 1;
+}
+.version-a-membership .acct-vip-banner-body {
+  min-height: 96px;
+}
+.version-a-membership .acct-vip-banner-copy {
+  width: 72%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.version-a-membership .acct-vip-banner-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 0 auto;
+  width: min(68%, 650px);
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  pointer-events: none;
+  overflow: hidden;
+}
+.version-a-membership .acct-vip-banner-art img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: right center;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 27%);
+  mask-image: linear-gradient(to right, transparent, #000 27%);
+}
+@container acct-vip-art (max-width: 560px) {
+  .version-a-membership .acct-vip-banner-top {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .version-a-membership .acct-vip-banner-copy {
+    width: 68%;
+  }
+  .version-a-membership .acct-vip-banner-art {
+    top: auto;
+    width: 42%;
+    height: min(100%, 118px);
+  }
+  .version-a-membership .acct-vip-banner-art img {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 25%), linear-gradient(to bottom, transparent, #000 18%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 25%), linear-gradient(to bottom, transparent, #000 18%, #000 92%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}

@@ -1,0 +1,853 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/bluebook/version-a/BarlowCondensed-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-display: swap;
+}
+
+.site-shell .site-header[data-editorial] {
+  height: auto;
+  background: #fffcf6;
+  font: 500 14px/1.4 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+@media (min-width: 1280px) {
+  .site-shell { --storefront-width: min(94%, 1800px); }
+}
+.site-shell .site-header[data-editorial] .header-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 546px) auto;
+  grid-template-rows: 84px 48px;
+  gap: 0 clamp(14px, 3vw, 62px);
+  width: var(--storefront-width, min(90%, 1296px));
+  max-width: none;
+  height: auto;
+  padding: 0;
+}
+.site-shell .site-header[data-editorial] .brand,.editorial-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #234f43;
+  font: 700 36px/1.25 Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+  letter-spacing: -.07em;
+  text-decoration: none;
+  margin: 0;
+}
+.site-shell .site-header[data-editorial] :is(.brand-icon,.brand-logo) { width: 48px; height: 48px; }
+.site-shell .site-header[data-editorial] .header-search {
+  grid-area: 1 / 2;
+  width: 100%;
+  max-width: none;
+  height: 46px;
+  margin: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #f3efe6;
+}
+.site-shell .site-header[data-editorial] .header-search button { color: #572136; }
+.site-shell .site-header[data-editorial] .header-search input { font-size: 14px; }
+.site-shell .site-header[data-editorial] .header-actions { grid-area: 1 / 3; gap: clamp(9px, 1.4vw, 20px); min-width: 0; }
+.site-shell .site-header[data-editorial] :is(.header-saved-books,.account-button,.cart-button,.login-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  min-width: 25px;
+  height: 40px;
+  overflow: visible;
+  color: #572136;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.site-shell .site-header[data-editorial] :is(.account-button,.cart-button,.login-button) img { width: 22px; height: 22px; object-fit: contain; border-radius: 0; }
+.site-shell .site-header[data-editorial] .header-cart-label { font: inherit; }
+.site-shell .site-header[data-editorial] nav {
+  grid-area: 2 / 1 / 3 / -1;
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 0 16px 0 0;
+  border-top: 1px solid #ded6c9;
+}
+.site-shell .site-header[data-editorial] nav a { display: inline-flex; align-items: center; gap: 9px; color: #572136; font-size: 15px; }
+.site-shell .site-header[data-editorial] .header-category-link { color: #234f43; font-weight: 700; }
+.editorial-footer { background: #234f43; color: #fffcf6; font: 500 15px/1.5 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif; }
+.editorial-footer-content { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 24px; width: var(--storefront-width, min(90%, 1296px)); margin-inline: auto; padding-block: 50px 26px; }
+.editorial-footer-brand { color: inherit; margin-bottom: 8px; }
+.editorial-footer p { margin: 6px 0; }
+.editorial-footer h2 { margin: 6px 0 25px; color: #f6db98; font-size: 18px; font-weight: 700; }
+.editorial-footer nav { display: flex; flex-direction: column; gap: 8px; }
+.editorial-footer nav a { color: inherit; text-decoration: none; }
+.editorial-footer nav a:hover { text-decoration: underline; }
+.editorial-footer small { grid-column: 1 / -1; border-top: 1px solid #54776b; padding-top: 19px; }
+@media (max-width: 520px) {
+  .editorial-footer-content > div { grid-column: 1 / -1; }
+  .editorial-footer-content nav { min-width: 0; overflow-wrap: anywhere; }
+  .editorial-footer-content nav h2 { margin-bottom: 14px; }
+}
+
+.site-shell[data-area="home"] { background: #fffcf6; }
+.version-a-home {
+  --home-paper: #fffcf6;
+  --home-green: #234f43;
+  --home-plum: #572136;
+  background: var(--home-paper);
+  color: var(--home-plum);
+  font: 500 16px/1.5 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.home-editorial-section { width: var(--storefront-width, min(90%, 1296px)); margin-inline: auto; padding-block: 36px; scroll-margin-top: 24px; }
+.home-weekend { padding-block: 22px 28px; }
+.home-editorial-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.site-shell :is(.home-editorial-heading,.home-editorial-focus,.home-editorial-about) :is(h1,h2) {
+  margin: 0;
+  font: 500 clamp(28px, 2.35vw, 36px)/1.2 "Be Vietnam Pro", sans-serif;
+  letter-spacing: -.04em;
+}
+.home-editorial-heading small { color: var(--home-green); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.home-editorial-heading h1 em { font-family: Lora, Georgia, serif; font-style: italic; }
+.home-editorial-heading a,.home-editorial-bluk { display: inline-flex; align-items: center; gap: 13px; color: var(--home-green); text-decoration: none; font-weight: 700; }
+.home-weekend-grid { display: grid; grid-template-columns: minmax(0, 844fr) minmax(0, 436fr); gap: 16px; }
+.home-editorial-carousel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  aspect-ratio: 844 / 456;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f2b6bc;
+}
+.home-carousel-art,.home-collection-art { position: absolute; z-index: -1; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-carousel-art,.home-carousel-content { animation: home-banner-dissolve .4s ease-out both; }
+@keyframes home-banner-dissolve { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-carousel-art,.home-carousel-content { animation: none; }
+}
+.home-carousel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+  align-items: center;
+  gap: 18px;
+  padding: 16px 16% 0 12.4%;
+}
+.home-editorial-carousel[data-tone="harbor"] .home-carousel-content { padding-inline: 7% 31%; }
+.home-editorial-carousel[data-tone="seeing"] .home-carousel-content { padding-left: 7%; }
+.home-carousel-copy { min-width: 0; }
+.home-carousel-copy small,.home-editorial-side-card small,.home-editorial-focus small { display: block; font-size: clamp(9px, .85vw, 12px); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.site-shell .home-carousel-copy h2 {
+  margin: 13px 0 34px;
+  color: inherit;
+  font: 500 clamp(30px, 4.35vw, 62px)/1.08 "Be Vietnam Pro", sans-serif;
+  letter-spacing: -.06em;
+}
+.home-carousel-copy h2 em { display: block; }
+.site-shell [data-tone="seeing"] .home-carousel-copy h2 { color: #211e31; font: 800 clamp(35px, 5.8vw, 86px)/.95 "Barlow Condensed", "Be Vietnam Pro", sans-serif; text-transform: uppercase; }
+[data-tone="seeing"] .home-carousel-copy h2 em { display: inline; font: italic 500 .78em Lora, Georgia, serif; text-transform: none; }
+[data-tone="seeing"] .home-carousel-copy h2 span { display: block; }
+.home-carousel-cover,.home-focus-cover { display: block; width: 98%; max-height: 324px; aspect-ratio: 2 / 3; object-fit: contain; transform: rotate(-8deg); filter: drop-shadow(8px 10px 10px #21132140); }
+[data-tone="harbor"] .home-carousel-cover { transform: rotate(6deg); }
+.home-editorial-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 7px 20px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--home-plum);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.home-editorial-cta svg { flex: none; }
+.home-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 6px 6px 12px;
+}
+.home-carousel-controls > div {
+  display: flex;
+  min-height: 42px;
+  padding-inline: 8px;
+  border-radius: 24px;
+  background: white;
+}
+.home-carousel-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 28px;
+  min-height: 38px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 24px;
+  background: white;
+  color: var(--home-plum);
+  font-weight: 700;
+}
+.home-carousel-controls button span { width: 7px; height: 7px; border-radius: 6px; background: #c3bdb7; }
+.home-carousel-controls button[aria-pressed="true"] span { width: 22px; background: var(--home-green); }
+.home-carousel-controls .home-carousel-play { min-width: 100px; min-height: 42px; }
+.home-editorial-side { display: grid; grid-template-rows: 1fr 1fr; gap: 16px; }
+.home-editorial-side-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  align-items: center;
+  gap: 9px;
+  padding: 20px 12% 20px 7%;
+  border: 0;
+  border-radius: 16px;
+  color: var(--home-plum);
+  background: #f1e1b4;
+  text-align: left;
+  text-decoration: none;
+}
+.home-editorial-side-card.plum { color: #fffaf3; background: var(--home-plum); }
+.home-editorial-side-card > span { display: grid; align-content: space-between; min-height: 100%; gap: 10px; }
+.home-editorial-side-card strong { font: 500 clamp(19px, 2.15vw, 32px)/1.15 "Be Vietnam Pro", sans-serif; letter-spacing: -.04em; }
+.home-editorial-side-card strong em { display: block; }
+.home-editorial-side-card > span > span { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 15px; font-weight: 700; }
+.home-editorial-side-card img { width: 100%; max-height: 168px; object-fit: contain; transform: rotate(8deg); filter: drop-shadow(5px 6px 6px #21132140); }
+.home-editorial-book-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(14px, 2.3vw, 32px); margin: 0; padding: 0; list-style: none; }
+.home-editorial-book-list li { position: relative; min-width: 0; }
+.home-editorial-book-list .home-ranking { position: absolute; z-index: 3; top: 7px; left: 7px; display: grid; place-items: center; width: 32px; height: 32px; color: white; background: var(--home-green); border-radius: 50%; }
+.site-shell .home-editorial-book-list .book-card .book-cover {
+  padding: 12%;
+  margin: 0;
+  height: auto;
+  aspect-ratio: 232 / 240;
+  border-radius: 15px;
+  background: #e4e8f4;
+}
+.site-shell .home-editorial-book-list .book-card[data-presentation="cream"] .book-cover { background: #eee3c9; }
+.site-shell .home-editorial-book-list .book-card[data-presentation="mint"] .book-cover { background: #e3ede8; }
+.site-shell .home-editorial-book-list .book-card[data-presentation="peach"] .book-cover { background: #f4e5dc; }
+.site-shell .home-editorial-book-list .book-cover > img { width: 77%; height: auto; max-height: 100%; }
+.site-shell .home-editorial-book-list .book-info h3 { color: var(--home-plum); font: 500 16px/1.27 "Be Vietnam Pro", sans-serif; }
+.site-shell .home-editorial-book-list .book-bottom strong { color: var(--home-green); }
+.home-editorial-book-list .quick-book-trigger { justify-self: start; padding: 7px 16px; border-radius: 20px; background: #f0ebdf; text-decoration: none; }
+.home-collection-field { background: #f4eadd; }
+.home-collection-grid { display: grid; grid-template-columns: 1.38fr 1fr 1fr; gap: 24px; }
+.home-collection-grid > a {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 266px;
+  overflow: hidden;
+  padding: 22px;
+  border-radius: 14px;
+  background: #cedbc9;
+  color: var(--home-plum);
+  text-decoration: none;
+}
+.home-collection-grid > a[data-tone="navy"] { background: #283d56; color: #fffbf2; }
+.home-collection-grid h3,.home-pair-grid h3 { margin: 0; max-width: 64%; font: 500 24px/1.24 "Be Vietnam Pro", sans-serif; letter-spacing: -.04em; }
+.home-collection-cover { align-self: center; width: 39%; height: 155px; object-fit: contain; transform: rotate(-9deg); filter: drop-shadow(4px 5px 6px #21132140); }
+.home-editorial-focus {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 340px;
+  overflow: hidden;
+  padding: clamp(22px, 5vw, 66px);
+  border-radius: 20px;
+  background: #f3dfc8;
+}
+.home-editorial-focus > div { color: #fffaf0; }
+.site-shell .home-editorial-focus h2 { padding-block: 10px 20px; color: inherit; }
+.home-editorial-focus > .home-collection-art { z-index: -2; }
+.home-editorial-focus::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #102f2c99, transparent 70%);
+  z-index: -1;
+}
+.home-focus-cover { width: min(80%, 210px); justify-self: center; }
+.home-current-campaign { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 18px 20px; margin-top: 20px; border: 1px solid #ded6c9; border-radius: 14px; }
+.home-current-campaign h3 { margin: 0; font: 500 22px/1.25 "Be Vietnam Pro", sans-serif; }
+.home-pair-field { background: #ecefdf; }
+.home-pair-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.home-pair-grid article { padding: 22px; border: 1px solid #d4dbcb; border-radius: 15px; background: var(--home-paper); }
+.home-pair-cover { display: flex; justify-content: center; gap: 9px; margin: -22px -22px 18px; padding: 20px 14px; border-radius: 14px 14px 0 0; background: #dfe8d5; }
+.home-pair-cover img { width: min(35%, 104px); height: 138px; object-fit: contain; transform: rotate(-8deg); }
+.home-pair-cover img + img { transform: rotate(8deg); }
+.home-pair-grid h3 { max-width: 100%; }
+.home-pair-grid ul { margin-bottom: 0; padding-left: 18px; }
+.home-pair-grid li { margin-top: 9px; }
+.home-pair-grid a { color: var(--home-green); text-decoration: none; }
+.home-pair-grid svg { vertical-align: middle; }
+.home-editorial-about { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; gap: 30px; }
+.home-editorial-about p { max-width: 650px; margin: 18px 0; }
+.home-editorial-bluk { margin-left: 18px; }
+.home-about-covers { display: flex; justify-content: center; gap: 12px; }
+.home-about-covers img { width: min(40%, 110px); max-height: 156px; object-fit: contain; transform: rotate(-8deg); }
+.home-about-covers img + img { transform: rotate(9deg); }
+
+.site-shell[data-area="catalog"] { background: #fffcf6; }
+.version-a-catalog {
+  --catalog-plum: #572136;
+  --catalog-green: #234f43;
+  color: var(--catalog-plum);
+  font: 500 15px/1.45 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.catalog-editorial-wrap { width: var(--storefront-width, min(90%, 1296px)); margin-inline: auto; }
+.catalog-editorial-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: 22px 28px;
+  color: var(--catalog-green);
+  font-size: 14px;
+}
+.catalog-editorial-breadcrumb a { color: inherit; text-decoration: none; }
+.catalog-editorial-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #dfdbd1;
+}
+.site-shell .catalog-editorial-heading h1 { margin: 0; font: 500 clamp(28px, 3vw, 38px)/1.25 "Be Vietnam Pro", sans-serif; letter-spacing: -.04em; }
+.catalog-editorial-heading > span { color: var(--catalog-green); }
+.catalog-editorial-layout { display: grid; grid-template-columns: minmax(200px, 262px) minmax(0, 1fr); gap: 34px; padding-top: 30px; }
+.catalog-editorial-filters {
+  align-self: start;
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  padding: 24px 22px;
+  border-radius: 19px;
+  background: #f3efe4;
+}
+.catalog-editorial-filters h2 { margin: 0; padding-bottom: 18px; border-bottom: 1px solid #dfdbd1; font-size: 20px; }
+.catalog-editorial-filters h3 { margin: 0 0 10px; color: var(--catalog-green); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.catalog-price-cap {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--catalog-plum);
+  font-weight: 700;
+}
+.catalog-price-cap[aria-pressed="true"] { background: var(--catalog-green); color: #fff; }
+.catalog-editorial-categories { display: grid; gap: 6px; }
+.catalog-editorial-categories button { padding: 6px 0; border: 0; background: none; text-align: left; color: var(--catalog-plum); }
+.catalog-editorial-categories button[aria-pressed="true"] { color: var(--catalog-green); font-weight: 700; }
+.catalog-editorial-filters label { display: grid; gap: 7px; color: var(--catalog-green); }
+.catalog-editorial-filters :is(input,select) { width: 100%; min-width: 0; min-height: 38px; padding: 5px 9px; border: 1px solid #d7ded5; border-radius: 8px; background: white; color: var(--catalog-plum); }
+.catalog-editorial-filters .catalog-editorial-search { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.version-a-catalog .editorial-book-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 34px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1600px) {
+  .site-shell .site-header[data-editorial] .header-inner {
+    grid-template-columns: minmax(210px, .55fr) minmax(0, 1fr) auto;
+  }
+  .site-shell .version-a-catalog .editorial-book-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .home-carousel-cover { max-height: 400px; }
+  .home-editorial-side-card img { max-height: 220px; }
+}
+.version-a-catalog .editorial-book-list li { min-width: 0; }
+.site-shell .version-a-catalog .book-card .book-cover { margin: 0; padding: 12%; height: auto; aspect-ratio: 232 / 240; border-radius: 15px; background: #e4e8f4; }
+.site-shell .version-a-catalog .book-card[data-presentation="cream"] .book-cover { background: #eee3c9; }
+.site-shell .version-a-catalog .book-card[data-presentation="mint"] .book-cover { background: #e3ede8; }
+.site-shell .version-a-catalog .book-card[data-presentation="peach"] .book-cover { background: #f4e5dc; }
+.site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card[data-catalog-artwork] .book-cover { background: var(--book-catalog-paper); }
+.site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card.editorial { display: flex; flex-direction: column; height: 100%; }
+.site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card.editorial .book-info { flex: 1; }
+.site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card.editorial .book-bottom { margin-top: auto; }
+.site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card.editorial .book-info>p { font: 400 13px/1.4 "Be Vietnam Pro",sans-serif; color: #605858; }
+.site-shell .version-a-catalog .catalog-pagination button { border: 0; border-radius: 0; background: transparent; color: #234f43; box-shadow: none; font-size: 15px; }
+.site-shell .version-a-catalog .catalog-pagination button.active { border-bottom: 3px solid #234f43; }
+.site-shell .version-a-catalog .catalog-pagination button:hover:not(:disabled) { background: #f0ebdf; }
+.site-shell .version-a-catalog .book-card .book-cover > img { width: 77%; height: auto; max-height: 100%; }
+.site-shell .version-a-catalog .book-info h3 { color: var(--catalog-plum); font: 500 16px/1.27 "Be Vietnam Pro", sans-serif; }
+.site-shell .version-a-catalog .book-bottom strong { color: var(--catalog-green); }
+.version-a-catalog .quick-book-trigger { padding: 7px 16px; border-radius: 20px; background: #f0ebdf; text-decoration: none; }
+.site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card .book-bottom {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 9px;
+}
+@media (min-width: 1101px) {
+  .site-shell .version-a-catalog .book-card .book-bottom { flex-wrap: nowrap; gap: 6px; }
+  .site-shell .version-a-catalog .book-card .book-bottom strong { font-size: 14px; white-space: nowrap; }
+  .site-shell .version-a-catalog .bb-book-card.editorial .book-bottom > .quick-book-trigger { min-width: 0; padding-inline: 10px; font-size: 12px; }
+}
+.site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .bb-book-card.editorial .book-bottom > .quick-book-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: min(108px,100%);
+  height: auto;
+  min-height: 40px;
+  border: 0;
+  padding: 7px 14px;
+  border-radius: 24px;
+  background: #f0ebdf;
+  color: #234f43;
+  white-space: nowrap;
+  font: 500 13px/1.4 "Be Vietnam Pro",sans-serif;
+  text-decoration: none;
+}
+
+@media (max-width: 1024px) {
+  .home-carousel-copy h2 { margin: 8px 0 16px; }
+  .home-editorial-side-card { padding: 14px; }
+  .home-editorial-side-card strong { font-size: 20px; }
+  .catalog-editorial-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+  .version-a-catalog .editorial-book-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .home-weekend-grid { grid-template-columns: 1fr; }
+  .home-editorial-side { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .home-editorial-side-card img { max-height: 110px; }
+  .home-editorial-book-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 980px) {
+  .site-shell .site-header[data-editorial] .header-inner { grid-template-columns: minmax(150px, auto) minmax(0, 1fr) auto; }
+  .site-shell .site-header[data-editorial] .brand { font-size: 27px; }
+  .site-shell .site-header[data-editorial] :is(.brand-icon,.brand-logo) { width: 38px; height: 38px; }
+  .site-shell .site-header[data-editorial] :is(.header-saved-books span,.account-button span,.login-button span,.header-cart-label) { display: none; }
+  .site-shell .site-header[data-editorial] nav a { font-size: 13px; }
+}
+@media (max-width: 740px) {
+  .site-shell .site-header[data-editorial] { min-height: 0; }
+  .site-shell .site-header[data-editorial] .header-inner { grid-template-rows: 54px 49px; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 8px; }
+  .site-shell .site-header[data-editorial] .brand { grid-area: 1 / 1; font-size: 23px; }
+  .site-shell .site-header[data-editorial] .header-actions { grid-area: 1 / 2; }
+  .site-shell .site-header[data-editorial] .mobile-nav-trigger { grid-area: 1 / 3; }
+  .site-shell .site-header[data-editorial] .header-search { grid-area: 2 / 1 / 3 / -1; height: 38px; }
+  .site-shell .site-header[data-editorial] nav { display: none; position: absolute; inset: 100% 0 auto; z-index: 50; max-width: 100%; padding: 12px; background: #fffcf6; }
+  .site-shell .site-header[data-editorial] nav[data-open="true"] { display: flex; align-items: stretch; }
+  .editorial-footer-content { grid-template-columns: 1fr 1fr; padding-top: 30px; }
+  .catalog-editorial-layout { grid-template-columns: minmax(0, 1fr); }
+  .catalog-editorial-filters { grid-template-columns: 1fr 1fr; gap: 13px; padding: 16px; }
+  .catalog-editorial-filters h2 { grid-column: 1 / -1; padding-bottom: 8px; }
+  .catalog-editorial-filters .catalog-editorial-categories { grid-row: span 3; }
+}
+@media (max-width: 540px) {
+  .home-editorial-section { padding-block: 24px; }
+  .home-editorial-carousel { aspect-ratio: auto; min-height: 270px; }
+  .home-carousel-content { padding: 14px 11% 0 7%; }
+  .home-editorial-carousel[data-tone="harbor"] .home-carousel-content { padding-inline: 7% 22%; }
+  .home-editorial-cta { padding-inline: 12px; gap: 6px; font-size: 12px; }
+  .home-editorial-side { gap: 10px; }
+  .home-editorial-side-card { padding: 10px; gap: 6px; }
+  .home-editorial-side-card strong { font-size: 15px; }
+  .home-editorial-side-card small { display: none; }
+  .home-editorial-side-card > span > span { gap: 5px; font-size: 12px; }
+  .home-editorial-book-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-collection-grid,.home-pair-grid,.home-editorial-about { grid-template-columns: 1fr; gap: 14px; }
+  .home-collection-grid > a { min-height: 205px; }
+  .home-editorial-focus { min-height: 240px; }
+  .home-editorial-focus h2 { font-size: 24px; }
+  .version-a-catalog .editorial-book-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+}
+
+@media (min-width: 1600px) {
+  .site-shell .site-header[data-editorial] .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 4vw; }
+  .site-shell .site-header[data-editorial] .header-search { max-width: 850px; justify-self: center; }
+  .site-shell .home-carousel-copy h2 { font-size: clamp(60px, 4.4vw, 84px); }
+  .home-editorial-side-card > span > span { font-size: 18px; }
+  .home-editorial-side-card img { max-height: 236px; }
+  .home-carousel-cover { max-height: 420px; }
+  .home-pair-cover img { width: 32%; height: 184px; }
+  .site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card .book-info h3 { font-size: 19px; }
+  .site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card.editorial .book-info>p { font-size: 15px; }
+  .site-shell .version-a-catalog .book-card .book-cover > img { width: 86%; }
+  .catalog-editorial-layout { grid-template-columns: 290px minmax(0, 1fr); }
+  .catalog-editorial-filters { padding: 28px 26px; font-size: 16px; }
+}
+
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .home-carousel-cover { max-height: clamp(320px, 24vw, 380px); }
+  .home-editorial-side-card img { max-height: 182px; }
+  .site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card .book-info h3 { font-size: 17px; }
+  .site-shell :is(.version-a-catalog,.home-editorial-book-list,.version-a-related-grid) .book-card.editorial .book-info>p { font-size: 14px; }
+  .site-shell .version-a-catalog .book-card .book-cover > img { width: 82%; }
+  .home-pair-cover img { height: 155px; }
+}
+
+.site-shell .version-a-related-grid .book-card .book-cover {
+  inset: auto;
+  margin: 0;
+  height: auto;
+  aspect-ratio: 232 / 240;
+  padding: 10%;
+  border-radius: 15px;
+  background: #e4e8f4;
+}
+.site-shell .version-a-related-grid .book-card[data-presentation="cream"] .book-cover { background: #eee3c9; }
+.site-shell .version-a-related-grid .book-card[data-presentation="mint"] .book-cover { background: #e3ede8; }
+.site-shell .version-a-related-grid .book-card[data-presentation="peach"] .book-cover { background: #f4e5dc; }
+.site-shell .version-a-related-grid .book-card[data-catalog-artwork] .book-cover { background: var(--book-catalog-paper); }
+.site-shell .version-a-related-grid .book-card .book-cover > img { height: 100%; width: 100%; }
+.site-shell .version-a-related-grid .book-card .book-info h3 { font: 500 17px/1.3 "Be Vietnam Pro", sans-serif; color: #572136; }
+.site-shell .version-a-related-grid .book-card .book-bottom strong { color: #234f43; }
+.site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card .book-cover { inset: auto; }
+.site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card:hover { box-shadow: none; }
+.site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .bb-cover-placeholder { width: 72%; height: 100%; max-width: 165px; }
+
+@media (min-width: 1280px) {
+  .site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card .book-info h3 {
+    min-height: 3.9em;
+    line-height: 1.3;
+    font-size: 16px;
+  }
+  .site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card .book-bottom strong {
+    font-size: 16px;
+  }
+  .site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card .book-info > p {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-editorial-section { padding-block: 20px; }
+  .home-weekend { padding-block: 6px 12px; }
+  .home-editorial-heading { margin-bottom: 14px; }
+  .home-editorial-carousel { aspect-ratio: 2.25 / 1; }
+  .home-weekend-grid { align-items: stretch; aspect-ratio: 3.43; }
+  .home-weekend-grid .home-editorial-carousel { width: 100%; height: 100%; aspect-ratio: auto; }
+  .home-editorial-side { min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .home-editorial-side-card { min-height: 0; overflow: hidden; padding-block: 14px; }
+  .home-editorial-side-card > span { min-height: 0; height: 100%; }
+  .home-editorial-side-card img { max-height: min(9vw, 155px); }
+  .home-carousel-cover { max-height: 300px; }
+  .home-carousel-controls { bottom: 10px; }
+  .home-editorial-focus { min-height: 300px; }
+  .site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card .book-info h3 { min-height: 0; }
+  .site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card.editorial .book-info { justify-content: flex-start; }
+  .site-shell :is(.home-editorial-book-list,.version-a-related-grid,.version-a-catalog) .book-card.editorial .book-bottom { margin-top: 6px; }
+}
+
+@media (min-width: 1024px) {
+  .home-editorial-focus {
+    min-height: 0;
+    aspect-ratio: 1800 / 570;
+    grid-template-columns: 52% 48%;
+    padding: 3% 7% 3% 23.5%;
+  }
+  .home-editorial-focus > div { position: relative; z-index: 1; }
+  .site-shell .home-editorial-focus h2 { padding-block: 22px 34px; font-size: clamp(30px, 3vw, 54px); line-height: 1.2; white-space: nowrap; }
+  .home-editorial-focus h2 em { color: #f8d6a9; font-weight: 500; }
+  .home-editorial-focus .home-editorial-cta { background: #fffcf4; color: #572136; }
+  .home-editorial-focus .home-focus-cover { width: min(100%, 250px); max-height: 80%; }
+}
+
+@media (min-width: 1024px) {
+  .home-editorial-shelf:has(+ #featured-stage) { padding-bottom: 8px; }
+  .home-editorial-shelf:has(+ #featured-stage) .home-editorial-heading { margin-bottom: 6px; }
+  .home-editorial-shelf:has(+ #featured-stage) > p { margin: 0; }
+  #featured-stage { padding-top: 8px; }
+}
+
+.home-pair-grid article { text-align: center; background: #f6d5c0; border: 0; }
+.home-pair-grid article:nth-child(2) { background: #f6e6b9; }
+.home-pair-grid article:nth-child(3) { background: #c9e0da; }
+.home-pair-grid .home-pair-cover { background: transparent; margin: 0 0 12px; padding: 8px 0; }
+.home-pair-grid h3 { color: #572136; font-size: 22px; }
+.home-pair-grid .home-pair-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-weight: 700; }
+
+@media (min-width: 1024px) {
+  .home-editorial-about { min-height: 300px; padding-block: 38px; }
+  .site-shell .home-editorial-about h2 { font-size: clamp(34px, 2.8vw, 48px); font-style: italic; }
+  .home-editorial-about p { max-width: 590px; margin: 30px 0 24px; line-height: 1.55; }
+  .home-editorial-about .home-editorial-cta { background: #214f42; color: #fff; }
+  .home-about-covers { gap: 0; }
+  .home-about-covers img { width: min(45%, 155px); max-height: 230px; filter: drop-shadow(4px 6px 5px #21132130); }
+  .home-about-covers img + img { margin-left: -18px; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-editorial-breadcrumb { padding-block: 14px 12px; font-size: 13px; }
+  .catalog-editorial-heading { padding-bottom: 14px; }
+  .site-shell .catalog-editorial-heading h1 { font-size: 30px; }
+  .catalog-editorial-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding-top: 18px; }
+  .catalog-editorial-filters { gap: 16px; padding: 18px; border-radius: 14px; font-size: 14px; }
+  .catalog-editorial-filters h2 { font-size: 17px; padding-bottom: 12px; }
+  .catalog-editorial-filters h3 { font-size: 12px; margin-bottom: 6px; }
+  .catalog-price-cap { min-height: 38px; font-size: 13px; }
+  .catalog-editorial-categories { gap: 2px; }
+  .catalog-editorial-categories button { padding: 4px 0; }
+  .version-a-catalog .catalog-editorial-layout > section > .notice { min-height: 0; padding: 28px; }
+  .site-shell .version-a-catalog .notice h2 { font-size: 19px; margin: 0 0 16px; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-editorial-breadcrumb { padding-block: 6px 8px; gap: 10px; color: #63756d; font-size: 12px; }
+  .catalog-editorial-heading { justify-content: flex-start; padding-bottom: 12px; }
+  .catalog-heading-group { display: flex; align-items: baseline; gap: 12px; }
+  .site-shell .catalog-editorial-heading h1 { font-size: 26px; }
+  .catalog-heading-group > span { color: #6d7971; font-size: 13px; }
+  .catalog-editorial-layout { padding-top: 14px; grid-template-columns: 220px minmax(0, 1fr); gap: 26px; }
+  .catalog-editorial-filters { padding: 18px 14px; gap: 18px; background: #f2f0e8; border: 1px solid #e1e3d8; }
+  .catalog-editorial-filters h2 { color: #234f43; font-size: 16px; padding: 0 6px 12px; }
+  .catalog-editorial-filters h3 { color: #60766b; padding-inline: 6px; font-size: 11px; letter-spacing: .08em; }
+  .catalog-editorial-categories button { padding: 7px 10px; border-radius: 8px; color: #40594e; font-size: 13px; font-weight: 500; }
+  .catalog-editorial-categories button:hover { background: #e4ebe1; }
+  .catalog-editorial-categories button[aria-pressed="true"] { background: #dce8dd; color: #194d40; font-weight: 700; }
+  .catalog-editorial-categories button[data-subcategory] { padding-inline-start: 20px; }
+  .catalog-price-cap { width: auto; min-height: 34px; margin-left: 6px; border: 1px solid #d8dfd3; color: #234f43; font-weight: 600; }
+  .catalog-empty-message { padding: 22px 24px; border: 1px solid #dfe5d8; border-radius: 14px; background: #f2f6ee; color: #234f43; }
+  .site-shell .catalog-empty-message h2 { margin: 0; color: #234f43; font: 600 18px/1.4 "Be Vietnam Pro", sans-serif; }
+  .site-shell .catalog-empty-message p { margin: 6px 0 12px; color: #566e61; font-size: 13px; }
+  .catalog-empty-message button { border: 0; background: transparent; padding: 0; color: #234f43; font-weight: 700; cursor: pointer; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-empty-message {
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+  }
+  .catalog-empty-message button { margin-top: 4px; }
+}
+
+.catalog-price-range { display: grid; gap: 9px; }
+.catalog-price-range h3 { margin: 0; }
+.catalog-price-inputs { display: flex; align-items: center; gap: 7px; }
+.catalog-price-inputs input { width: 0; flex: 1; min-width: 0; height: 36px; border: 1px solid #cdd9d0; border-radius: 7px; padding: 6px 8px; color: #234f43; background: #fff; font: inherit; }
+.catalog-price-inputs span { color: #75877a; }
+.catalog-price-range > button { min-height: 35px; border: 0; border-radius: 7px; background: #234f43; color: white; font-weight: 700; cursor: pointer; }
+.catalog-price-range > p { margin: 0; color: #b42335; font-size: 12px; }
+@media (min-width: 1024px) {
+  .catalog-editorial-filters { font-size: 15px; }
+  .catalog-editorial-categories button { font-size: 15px; }
+  .catalog-editorial-filters h3 { font-size: 13px; }
+  .catalog-editorial-filters h2 { font-size: 18px; }
+}
+
+.catalog-price-inputs input { appearance: textfield; -moz-appearance: textfield; font-size: 13px; }
+.catalog-price-inputs input::-webkit-inner-spin-button, .catalog-price-inputs input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+@media (min-width: 1024px) {
+  .catalog-editorial-layout { grid-template-columns: 280px minmax(0, 1fr); }
+  .catalog-editorial-filters { font-size: 16px; padding: 22px 18px; gap: 20px; }
+  .catalog-editorial-filters h2 { font-size: 20px; }
+  .catalog-editorial-filters h3 { font-size: 14px; }
+  .catalog-editorial-categories button { font-size: 16px; }
+  .catalog-price-inputs input { font-size: 15px; height: 40px; }
+  .catalog-price-range > button { min-height: 40px; font-size: 15px; }
+  .site-shell .catalog-empty-message h2 { font-size: 21px; }
+  .site-shell .catalog-empty-message p { font-size: 15px; }
+  .catalog-empty-message button { font-size: 15px; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-editorial-filters { background: transparent; border: 0; border-radius: 0; padding: 4px 12px 20px 0; gap: 20px; color: #3d3d3d; }
+  .catalog-editorial-filters h2 { color: #303030; padding: 0 0 14px; border-color: #dedbd5; }
+  .catalog-editorial-filters h3 { padding: 0; color: #444; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .catalog-price-range { padding-bottom: 20px; border-bottom: 1px solid #dedbd5; }
+  .catalog-editorial-categories { gap: 4px; padding-bottom: 18px; border-bottom: 1px solid #dedbd5; }
+  .catalog-editorial-categories .catalog-category-option { display: flex; align-items: center; gap: 10px; min-height: 30px; color: #3d3d3d; font-size: 15px; cursor: pointer; }
+  .catalog-editorial-categories .catalog-category-option[data-subcategory] { padding-left: 18px; }
+  .catalog-category-option input { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: #234f43; }
+  .catalog-editorial-filters > label { color: #444; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-editorial-filters {
+    border-right: 1px solid #dedbd5;
+    padding-right: 22px;
+    font-family: "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  }
+  .catalog-editorial-filters :is(h2, h3, label, input, select, button) {
+    font-family: inherit;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-shell .catalog-editorial-filters :is(h2, h3, .catalog-price-range > button) {
+    font-family: "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+    font-weight: 500;
+  }
+}
+
+.catalog-editorial-heading { justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.catalog-heading-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; color: #54665d; font-size: 14px; }
+.catalog-heading-tools label { display: flex; align-items: center; gap: 9px; }
+.catalog-heading-tools select { min-width: 160px; min-height: 36px; padding: 6px 10px; border: 1px solid #d5ddd3; border-radius: 7px; background: #fff; color: #3d4942; font: inherit; }
+
+@media (min-width: 1024px) {
+  .site-shell .catalog-editorial-filters h2 { font-size: 15px; line-height: 1.45; padding-bottom: 10px; }
+  .site-shell .catalog-editorial-filters h3,
+  .site-shell .catalog-price-range input,
+  .site-shell .catalog-price-range > button { font-size: 15px; line-height: 1.45; }
+  .catalog-editorial-filters { gap: 14px; }
+  .catalog-price-range { gap: 8px; padding-bottom: 14px; }
+  .catalog-price-inputs input { height: 38px; }
+  .catalog-price-range > button { min-height: 38px; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-editorial-breadcrumb { font-size: 14px; font-weight: 400; }
+  .catalog-heading-tools label { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .catalog-heading-tools { align-items: flex-end; }
+  .catalog-heading-tools > span { padding-bottom: 8px; }
+  .catalog-heading-tools label, .catalog-heading-tools select,
+  .catalog-editorial-filters, .catalog-category-option,
+  .site-shell .catalog-editorial-filters :is(h3, input, button) { font-weight: 400; }
+  .catalog-editorial-layout { padding-top: 8px; }
+  .catalog-editorial-filters { padding-top: 0; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-price-range, .catalog-editorial-categories { border-bottom: 0; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-price-range { border-bottom: 1px solid #dedbd5; }
+  .catalog-price-range > button { margin-top: 5px; }
+  .catalog-price-inputs input, .catalog-price-inputs input::placeholder { font-weight: 400; }
+}
+
+/* Keep the catalog heading and filters in the shared, lighter type scale. */
+.site-shell .catalog-editorial-heading h1 {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-weight: 500;
+}
+.site-shell .catalog-editorial-filters :is(h3, label, input, button) {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-weight: 400;
+}
+.site-shell .catalog-editorial-filters h3 { font-size: 14px; }
+.site-shell .catalog-editorial-categories .catalog-category-option { font-size: 14px; font-weight: 400; }
+.site-shell .catalog-price-range > button { font-weight: 500; }
+.site-shell .catalog-editorial-filters :is(h3, label, input, button) {
+  font: 400 13px/1.35 "Be Vietnam Pro", sans-serif;
+}
+.site-shell .catalog-editorial-categories .catalog-category-option { font-size: 13px; }
+.site-shell .catalog-price-range > button { font-weight: 600; }
+
+@media (min-width: 1024px) {
+  .catalog-empty { min-height: max(230px, calc(100vh - 310px)); display: flex; align-items: center; }
+  .catalog-empty-message { width: 100%; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-empty-message { background: transparent; border: 0; }
+  .site-shell .catalog-empty-message h2 { color: #3d3d3d; font: 400 19px/1.5 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif; }
+  .site-shell .catalog-empty-message p { color: #666; font-weight: 400; }
+  .catalog-empty-message button { color: #234f43; font-weight: 400; text-decoration: underline; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-empty-message button {
+    min-height: 40px;
+    padding: 8px 22px;
+    border-radius: 7px;
+    background: #234f43;
+    color: #fff;
+    font: 500 15px/1.45 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+    text-decoration: none;
+  }
+  .catalog-empty-message button:hover { background: #316353; }
+}
+
+@media (min-width: 1024px) {
+  .site-shell .catalog-editorial-heading h1.catalog-search-title {
+    font: 400 14px/1.45 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+    letter-spacing: normal;
+    color: #63756d;
+  }
+}
+
+@media (min-width: 1024px) {
+  .catalog-editorial-heading { align-items: center; }
+  .catalog-heading-tools { align-items: center; }
+  .catalog-heading-tools > span { padding-bottom: 0; }
+  .site-shell .catalog-heading-tools select { color: #3d3d3d; border-color: #d8d5cf; }
+  .site-shell .catalog-heading-tools select:focus-visible { outline: 2px solid #777; outline-offset: 2px; }
+  .site-shell .catalog-heading-tools option { color: #3d3d3d; background: #fff; }
+}
+
+.site-shell .site-header[data-editorial] nav :is(a, .store-category-trigger):hover {
+  color: #234f43;
+  background: transparent;
+}
+
+.book-badges { position: absolute; z-index: 4; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.book-badge { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 5px 10px; border: 1px solid rgba(255, 252, 246, .2); border-radius: 999px; color: #fffcf6; font: 700 10px/1 "Be Vietnam Pro", sans-serif; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 2px 8px rgba(6, 19, 58, .12); }
+.book-badge-new { background: #234f43; }
+.book-badge-hot { background: #9e352b; }
+.store-editorial-tile-art[data-rank] .book-badges { top: 12px; left: auto; right: 12px; }
+.store-editorial-tile-art[data-rank]:has(.store-ranked-stock) .book-badges { top: 44px; }
+
+/* Compact titles in the catalog grid only; keep the complete linked text. */
+.site-shell .version-a-catalog .editorial-book-list .book-card .book-info h3 {
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+}
+
+
+.site-shell .version-a-catalog .editorial-book-list .book-card .book-info h3 > .book-detail-link {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.site-shell .home-editorial-book-list .book-card .book-info h3,
+.site-shell .home-editorial-book-list .book-card .book-info h3 > .book-detail-link {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+}
+.site-shell .home-editorial-book-list .book-card .book-info { min-width: 0; }
+.home-editorial-book-list li:has(.home-ranking) .book-badges { left: 45px; }

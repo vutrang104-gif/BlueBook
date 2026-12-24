@@ -1,4 +1,3 @@
-import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -26,7 +25,7 @@ import { RewardsModule } from './modules/rewards/rewards.module';
 import { ShippingModule } from './modules/shipping/shipping.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: [join(__dirname, '..', '.env'), join(__dirname, '..', '..', '.env')] }), DatabaseModule, CampaignsModule, NotificationsModule, AuthModule, ReportingModule, AuthorsModule, BooksModule, CategoriesModule, InventoryModule, AddressesModule, AccountModule, VipModule, OrdersModule, AdminModule, PromotionsModule, UploadsModule, RecommendationsModule, ReviewsModule, PaymentsModule, RefundsModule, RewardsModule, ShippingModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: [join(__dirname, '..', '.env'), join(__dirname, '..', '..', '.env')] }), DatabaseModule, NotificationsModule, AuthModule, ReportingModule, AuthorsModule, BooksModule, CategoriesModule, InventoryModule, AddressesModule, AccountModule, VipModule, OrdersModule, AdminModule, PromotionsModule, UploadsModule, RecommendationsModule, ReviewsModule, PaymentsModule, RefundsModule, RewardsModule, ShippingModule],
   controllers: [HealthController],
 })
 export class AppModule {}

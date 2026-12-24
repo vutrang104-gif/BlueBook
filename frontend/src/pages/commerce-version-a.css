@@ -1,0 +1,372 @@
+.site-shell:is([data-area="cart"],[data-area="checkout"]) {
+  --commerce-paper: #fffcf6;
+  --commerce-plum: #572136;
+  --commerce-green: #234f43;
+  --commerce-line: #e1d8ca;
+  background: var(--commerce-paper);
+  font-family: "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.site-shell:is([data-area="cart"],[data-area="checkout"]) .site-page-content { padding-top: 0; }
+.commerce-wrap,.checkout-progress-header,.site-shell .version-a-checkout .checkout-shell { width: var(--storefront-width, min(90%, 1296px)); max-width: none; margin-inline: auto; }
+.commerce-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 23px;
+  border: 0;
+  border-radius: 26px;
+  background: #234f43;
+  color: #fff;
+  font: 700 14px/1.4 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+  text-decoration: none;
+}
+.commerce-primary:disabled { opacity: .55; cursor: not-allowed; }
+.commerce-cart { min-height: 590px; padding: 18px 0 52px; color: var(--commerce-plum); }
+.commerce-cart-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--commerce-line); }
+.commerce-cart-heading h1,.commerce-cart-summary h2,.commerce-cart-empty h2 {
+  margin: 0;
+  font: 500 29px/1.25 "Be Vietnam Pro", sans-serif;
+}
+.commerce-cart-layout { display: grid; grid-template-columns: minmax(0, 798fr) minmax(290px, 452fr); gap: clamp(20px, 3.1vw, 46px); padding-top: 26px; }
+.commerce-cart-select { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.commerce-cart-select label { display: flex; gap: 8px; align-items: center; }
+.commerce-cart input[type="checkbox"] { flex: none; width: 17px; height: 17px; accent-color: var(--commerce-green); }
+.commerce-cart-select button,.commerce-cart-delete { border: 0; padding: 7px 0; background: transparent; color: var(--commerce-plum); font-weight: 700; }
+.commerce-cart-select button:disabled { opacity: .5; }
+.commerce-cart-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, .34fr) minmax(98px, .49fr) minmax(91px, .37fr) auto; gap: 12px; align-items: center; }
+.commerce-cart-labels { padding: 12px 0; border-bottom: 1px solid var(--commerce-line); font-size: 13px; }
+.commerce-cart-labels span:last-child { width: 34px; }
+.commerce-cart-line { padding: 16px 0; border-bottom: 1px solid var(--commerce-line); font-size: 15px; }
+.commerce-cart-book { display: grid; grid-template-columns: auto minmax(44px, 74px) minmax(0, 1fr); align-items: center; gap: 10px; }
+.commerce-cart-cover { display: grid; place-items: center; padding: 5px; height: 98px; border-radius: 8px; background: #f0e3ca; }
+.commerce-cart-cover img { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; }
+.commerce-cart-copy { min-width: 0; overflow-wrap: anywhere; }
+.commerce-cart-copy a { font: 500 17px/1.35 "Be Vietnam Pro", sans-serif; }
+.commerce-cart-copy small { display: block; margin-top: 5px; color: #60534f; font-size: 12px; }
+.commerce-cart-copy .commerce-stock-error { color: #8d273c; }
+.commerce-cart-unit { color: var(--commerce-green); }
+.commerce-cart-stepper { display: flex; justify-content: space-between; align-items: center; gap: 5px; max-width: 144px; }
+.commerce-cart-stepper button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid var(--commerce-line); color: inherit; background: white; }
+.commerce-cart-stepper button:disabled { opacity: .5; }
+.commerce-cart-summary { align-self: start; padding: 27px 30px 24px; border: 1px solid var(--commerce-line); border-radius: 19px; background: #fff; }
+.commerce-cart-summary dl { margin: 23px 0 12px; }
+.commerce-cart-summary dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-block: 10px; }
+.commerce-cart-summary dl div + div { border-top: 1px solid var(--commerce-line); font-size: 17px; }
+.commerce-cart-summary dd { margin: 0; font-weight: 700; }
+.commerce-cart-summary dl div:last-child dd { font-size: 24px; }
+.commerce-cart-summary p { font-size: 13px; }
+.commerce-cart-summary .commerce-primary { width: 100%; margin-top: 10px; }
+.commerce-cart-warning { background: #fae8e6; color: #a12b34; border-radius: 11px; padding: 14px 16px; margin-top: 10px; }
+.site-shell .commerce-cart-warning p { margin: 6px 0 12px; font-size: 14px; color: inherit; }
+.commerce-cart-warning button { color: #234f43; background: transparent; border: 0; padding: 0; font: 650 15px/1.4 "Be Vietnam Pro",sans-serif; cursor: pointer; }
+.commerce-cart-empty { margin-top: 28px; }
+.commerce-empty-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; min-height: 240px; padding: clamp(22px, 3.6vw, 48px); border-radius: 19px; background: #f0ebdf; color: var(--commerce-plum); }
+.commerce-empty-panel :is(h1,h2) { margin: 0; font: 500 30px/1.25 "Be Vietnam Pro", sans-serif; }
+.commerce-empty-panel p { margin: 12px 0 23px; }
+.commerce-empty-panel h3 { margin: 0 0 12px; font-size: 13px; color: var(--commerce-green); text-transform: uppercase; }
+.commerce-empty-suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.commerce-empty-suggestions article { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: #fff; font-size: 14px; }
+.commerce-empty-suggestions img { flex: none; width: 55px; height: 82px; object-fit: contain; }
+.commerce-empty-suggestions p { margin: 8px 0; color: var(--commerce-green); }
+.commerce-empty-suggestions a { display: inline-block; padding: 5px 12px; border: 1px solid var(--commerce-green); border-radius: 20px; color: var(--commerce-green); }
+.commerce-empty-checkout { min-height: 630px; padding-block: 90px 45px; }
+.commerce-empty-art { display: flex; justify-content: center; gap: 20px; }
+.commerce-empty-art img { width: min(41%, 132px); height: 194px; object-fit: contain; }
+.commerce-empty-art img + img { margin-top: 28px; }
+
+.version-a-drawer-backdrop { background: #221a1766; }
+.cart-drawer.version-a-cart-drawer {
+  --drawer-plum: #572136;
+  --drawer-green: #234f43;
+  width: min(500px, 100%);
+  padding: 28px 32px;
+  background: white;
+  color: var(--drawer-plum);
+  font-family: "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.version-a-cart-drawer .drawer-head { padding: 0 0 22px; background: transparent; border: 0; }
+.version-a-cart-drawer .drawer-head .eyebrow { color: var(--drawer-green); letter-spacing: 0; font-weight: 700; }
+.version-a-cart-drawer .drawer-head h2 { margin: 12px 0 0; color: var(--drawer-plum); font: 500 29px/1.25 "Be Vietnam Pro", sans-serif; }
+.version-a-cart-drawer .cart-lines { padding: 0; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.version-a-cart-drawer .drawer-head .eyebrow { font-size: 14px; }
+.version-a-cart-drawer .cart-line-info { min-width: 0; overflow-wrap: anywhere; }
+.version-a-cart-drawer .cart-line { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 17px; padding: 17px 0; border: 0; border-bottom: 1px solid #e1d8ca; border-radius: 0; background: none; box-shadow: none; }
+.version-a-cart-drawer .mini-cover { display: block; width: 76px; height: 112px; min-width: 0; border-radius: 0; background: #f2ede1; }
+.version-a-cart-drawer .mini-cover img { width: 100%; height: 100%; object-fit: contain; }
+.version-a-cart-drawer .cart-line-info strong { color: var(--drawer-plum); font: 500 18px/1.25 "Be Vietnam Pro", sans-serif; }
+.version-a-cart-drawer .cart-line-info > span { color: var(--drawer-green); font-size: 16px; }
+.commerce-drawer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.version-a-cart-drawer .commerce-drawer-actions .quantity { display: flex; align-items: center; justify-content: center; width: 145px; max-width: 100%; height: 48px; border: 1px solid #e1d8ca; border-radius: 25px; color: var(--drawer-green); }
+.version-a-cart-drawer .commerce-drawer-actions .quantity button { width: 40px; height: 44px; border: 0; background: transparent; color: inherit; }
+.version-a-cart-drawer .cart-summary { margin-top: 0; }
+.version-a-cart-drawer .cart-summary p { color: #685a52; font-size: 14px; line-height: 1.5; }
+.version-a-cart-drawer .cart-summary strong { font-size: 23px; }
+.commerce-drawer-delete { border: 0; background: transparent; color: var(--drawer-plum); }
+.version-a-cart-drawer .cart-summary { padding: 48px 0 0; border: 0; background: transparent; }
+.version-a-cart-drawer .cart-summary > div,.version-a-cart-drawer .cart-summary strong { color: var(--drawer-plum); }
+.version-a-cart-drawer .cart-summary .commerce-primary { width: 100%; margin: 16px 0 10px; }
+
+.checkout-progress-header { display: grid; align-items: center; grid-template-columns: 1fr auto 1fr; gap: 14px; min-height: 96px; border-bottom: 1px solid var(--commerce-line); color: var(--commerce-green); }
+.checkout-progress-header ol { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(12px, 2.7vw, 40px); margin: 0; padding: 0; list-style: none; }
+.checkout-progress-header li { display: inline-flex; align-items: center; gap: 8px; color: #5e5552; font-size: 13px; }
+.checkout-progress-header li > span { display: inline-grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #eee7db; }
+.checkout-progress-header li[data-passed] > span { color: var(--commerce-green); background: #dce8df; }
+.checkout-progress-header li[aria-current] { color: var(--commerce-green); font-weight: 700; }
+.checkout-progress-header li[aria-current] > span { color: white; background: var(--commerce-green); }
+.checkout-progress-header .checkout-final-confirm,.checkout-progress-header .checkout-final-payment { display: none; }
+.site-shell:has(.commerce-receipt[data-result="pending"]) .checkout-final-complete { display: none; }
+.site-shell:has(.commerce-receipt[data-result="pending"]) .checkout-final-confirm { display: inline; }
+.site-shell:has(.commerce-receipt:is([data-result="failed"],[data-result="payment-cancelled"],[data-result="cancelled"],[data-result="stopped"],[data-result="expired"])) .checkout-final-complete { display: none; }
+.site-shell:has(.commerce-receipt:is([data-result="failed"],[data-result="payment-cancelled"],[data-result="cancelled"],[data-result="stopped"],[data-result="expired"])) .checkout-final-payment { display: inline; }
+.checkout-progress-return { justify-self: end; font-weight: 700; font-size: 14px; }
+.site-shell .site-page-content > .version-a-checkout { padding: 44px 0 56px; color: var(--commerce-green); }
+.site-shell .version-a-checkout .checkout-composition { grid-template-columns: minmax(0, 690fr) minmax(0, 548fr); gap: clamp(24px, 4.1vw, 60px); align-items: start; }
+.site-shell .version-a-checkout :is(.panel-heading h2,.checkout-payment-method legend,.checkout-bluk-payment h2) { font: 500 29px/1.25 "Be Vietnam Pro", sans-serif; color: var(--commerce-plum); }
+.site-shell .version-a-checkout .checkout-shipping-column > .panel-heading { padding: 3px 0 21px; background: none; }
+.site-shell .version-a-checkout .checkout-selected-address { min-height: 98px; padding: 18px 23px; border-radius: 16px; background: #f2ede1; }
+.site-shell .version-a-checkout .checkout-selected-address :is(b,p) { color: var(--commerce-green); }
+.site-shell .version-a-checkout .checkout-address-actions { flex-wrap: wrap; padding: 8px 0; gap: 12px; background: transparent; }
+.site-shell .version-a-checkout .checkout-address-actions::after { display: none; }
+body:has(.checkout-address-picker[open]) { overflow: hidden; }
+.checkout-address-picker {
+  width: min(620px, calc(100% - 32px));
+  max-height: calc(100dvh - 38px);
+  margin: min(16vh, 145px) auto auto;
+  padding: 0;
+  border: 1px solid #ded4c6;
+  border-radius: 18px;
+  background: #fff;
+  color: #214f42;
+  font: 500 15px/1.45 "Be Vietnam Pro", sans-serif;
+}
+.checkout-address-picker::backdrop { background: #28271955; }
+.checkout-address-picker form { display: grid; gap: 18px; padding: 28px 32px 32px; }
+.checkout-address-picker header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.checkout-address-picker h2 { margin: 3px 0 0; color: #62233a; font: 500 clamp(23px, 3vw, 29px)/1.25 "Be Vietnam Pro", sans-serif; }
+.checkout-address-picker header button { border: 0; background: transparent; color: inherit; padding: 3px; cursor: pointer; }
+.checkout-address-picker fieldset { display: grid; gap: 17px; min-width: 0; padding: 0; margin: 0; border: 0; }
+.checkout-address-picker label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 86px;
+  padding: 12px 18px;
+  border: 1px solid #ded4c6;
+  border-radius: 12px;
+  background: #fbf8f1;
+  cursor: pointer;
+}
+.checkout-address-picker label:has(input:checked) { background: #dae7dd; }
+.checkout-address-picker input { margin: 0; accent-color: #214f42; }
+.checkout-address-picker label span { grid-column: 1 / -1; color: #655851; font-size: 14px; overflow-wrap: anywhere; }
+.checkout-address-picker footer { display: flex; gap: 12px; flex-wrap: wrap; }
+.checkout-address-picker footer button {
+  flex: 0 1 180px;
+  min-height: 44px;
+  padding-inline: 15px;
+  border: 1px solid #ded4c6;
+  border-radius: 25px;
+  background: #fff;
+  color: #214f42;
+  font: 650 14px/1.3 "Be Vietnam Pro", sans-serif;
+  cursor: pointer;
+}
+.checkout-address-picker footer button[type="submit"] { border-color: #214f42; background: #214f42; color: white; }
+.checkout-address-picker footer button:disabled { opacity: .65; cursor: default; }
+.modal-backdrop.voucher-picker-backdrop { align-items: start; padding: min(16vh, 145px) 16px 16px; background: #28271955; }
+.voucher-picker.version-a-voucher-picker {
+  width: min(620px, 100%); max-height: calc(100dvh - min(16vh, 145px) - 16px); overflow: auto;
+  border: 1px solid #ded4c6; border-radius: 18px; padding: 27px 32px 31px;
+  background: #fff; color: #214f42; font: 500 15px/1.4 "Be Vietnam Pro", sans-serif;
+}
+.version-a-voucher-picker > header { display: flex; align-items: flex-start; justify-content: space-between; padding: 0; border: 0; margin-bottom: 13px; }
+.version-a-voucher-picker > header h2 { margin: 0; color: #62233a; font: 500 clamp(23px, 3vw, 29px)/1.25 "Be Vietnam Pro", sans-serif; }
+.version-a-voucher-picker > header button { color: #214f42; background: none; border: 0; }
+.version-a-voucher-picker .voucher-picker-code, .version-a-voucher-picker .voucher-picker-body { padding: 0; border: 0; margin: 0 0 16px; }
+.version-a-voucher-picker .voucher-picker-code > label { color: #655851; font-size: 14px; font-weight: 500; }
+.version-a-voucher-picker .voucher-entry { display: block; margin-top: 5px; }
+.version-a-voucher-picker .voucher-entry input { width: 100%; height: 49px; border: 1px solid #ded4c6; border-radius: 10px; background: #fff; color: #293e37; padding: 10px 15px; font: inherit; }
+.version-a-voucher-picker fieldset { display: grid; gap: 17px; margin: 0; padding: 0; min-width: 0; border: 0; }
+.version-a-voucher-picker fieldset label {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px 8px;
+  min-height: 79px; padding: 11px 16px; border: 1px solid #ded4c6; border-radius: 12px; background: #fbf8f1;
+}
+.version-a-voucher-picker fieldset label:has(:checked) { background: #dae7dd; }
+.version-a-voucher-picker fieldset label:has(:disabled) { color: #655851; }
+.version-a-voucher-picker fieldset input { margin: 0; accent-color: #214f42; }
+.version-a-voucher-picker fieldset span { grid-column: 1 / -1; font-size: 14px; color: #655851; overflow-wrap: anywhere; }
+.version-a-voucher-picker > footer { display: flex; justify-content: flex-start; gap: 12px; margin: 0; padding: 0; border: 0; }
+.version-a-voucher-picker > footer button {
+  min-height: 44px; padding: 8px 26px; border: 1px solid #ded4c6; border-radius: 24px;
+  background: #fff; color: #214f42; font: 650 14px/1.35 "Be Vietnam Pro", sans-serif; cursor: pointer;
+}
+.version-a-voucher-picker > footer button[type="submit"] { background: #214f42; border-color: #214f42; color: white; }
+.version-a-voucher-picker > footer button:disabled { opacity: .6; }
+@media (max-width: 620px) {
+  .checkout-address-picker { margin-top: 18px; }
+  .checkout-address-picker form { padding: 17px; }
+  .checkout-address-picker footer button { flex: 1 1 115px; }
+  .modal-backdrop.voucher-picker-backdrop { padding-top: 18px; }
+  .voucher-picker.version-a-voucher-picker { padding: 17px; max-height: calc(100dvh - 36px); }
+}
+.site-shell .version-a-checkout .checkout-shipping-column .order-note { margin: 25px 0 0; padding-top: 0; border-top: 0; color: var(--commerce-green); }
+.site-shell .version-a-checkout .order-note textarea { min-height: 96px; border-color: var(--commerce-line); border-radius: 13px; color: var(--commerce-plum); background: #fff; }
+.site-shell .version-a-checkout .checkout-payment-method { gap: 0; margin-top: 38px; }
+.site-shell .version-a-checkout .checkout-payment-method label,
+.site-shell .version-a-checkout .checkout-payment-method label:has(input:checked) { padding: 16px 0; border: 0; border-top: 1px solid var(--commerce-line); border-radius: 0; color: var(--commerce-green); background: none; }
+.version-a-checkout .checkout-payment-method input { accent-color: var(--commerce-green); }
+.checkout-bluk-payment { margin-top: 38px; color: var(--commerce-green); }
+.checkout-bluk-payment dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 10px; }
+.checkout-bluk-payment dl > div:last-child { border-top: 1px solid var(--commerce-line); font-weight: 700; }
+.checkout-bluk-payment dd { margin: 0; }
+.site-shell .version-a-checkout .checkout-order-column { padding: 28px 32px 0; border: 0; border-radius: 20px; background: #f2ede1; }
+.site-shell .version-a-checkout .checkout-order-column .panel-heading small { padding: 0; color: #60534f; background: transparent; }
+.site-shell .version-a-checkout .checkout-items > div { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 16px; }
+.site-shell .version-a-checkout .checkout-thumb { width: 56px; height: 84px; border: 0; border-radius: 0; background-color: transparent; background-size: contain; background-repeat: no-repeat; }
+.site-shell .version-a-checkout .checkout-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.site-shell .version-a-checkout .checkout-items b { color: var(--commerce-plum); font: 500 17px/1.25 "Be Vietnam Pro", sans-serif; }
+.site-shell .version-a-checkout .checkout-items strong { color: var(--commerce-green); font-weight: 700; }
+.site-shell .version-a-checkout .checkout-order-footer { width: auto; margin: 8px -32px 0; padding: 18px 28px 22px; border-radius: 20px 20px 0 0; background: #fff; }
+.site-shell .version-a-checkout :is(.checkout-voucher-main,.checkout-bluk-row) { margin: 0; padding: 12px 13px; color: var(--commerce-green); }
+.site-shell .version-a-checkout .checkout-voucher-main { border-radius: 12px; background: #f6f1e7; }
+.site-shell .version-a-checkout .checkout-voucher-main.is-applied { background: transparent; }
+.site-shell .version-a-checkout .checkout-voucher-main :is(svg,button),
+.site-shell .version-a-checkout .checkout-bluk-row .bluk-applied { color: var(--commerce-green); }
+.site-shell .version-a-checkout .checkout-bluk-row { margin-top: 10px; border-radius: 14px; background: #e2eee6; }
+.site-shell .version-a-checkout .checkout-bluk-row .bluk-coin-art { font-size: 30px; }
+.site-shell .version-a-checkout .checkout-bluk-row button[aria-checked="true"],
+.site-shell .version-a-checkout .checkout-cta .primary-button { background: #194d40; color: #fff; border-radius: 25px; }
+.site-shell .version-a-checkout .checkout-order-footer dl { padding-top: 12px; }
+.site-shell .version-a-checkout :is(.checkout-order-footer dd,.checkout-total-row strong) { color: var(--commerce-plum); }
+.site-shell .version-a-checkout .checkout-total-row { color: var(--commerce-plum); }
+
+.commerce-receipt { min-height: calc(100svh - 96px); padding-block: 32px 70px; color: var(--commerce-green); }
+.commerce-receipt-heading { text-align: center; margin: 0 0 42px; }
+.commerce-receipt-heading h1 { margin: 0 0 12px; font: 500 clamp(32px, 3vw, 44px)/1.2 "Be Vietnam Pro", sans-serif; }
+.site-shell .commerce-receipt-heading p { color: #60534f; font-size: 18px; }
+.commerce-receipt-card { width: min(100%, 1016px); margin-inline: auto; border-radius: 20px; background: #fff; overflow: hidden; }
+@media (min-width: 1280px) {
+  .commerce-receipt-card { width: min(90%, 1560px); }
+}
+.commerce-receipt-card header { display: flex; align-items: center; min-height: 98px; gap: 16px; justify-content: space-between; flex-wrap: wrap; padding: 17px 38px; background: var(--commerce-green); color: white; border-radius: 18px; }
+.commerce-receipt-card header div:last-child { text-align: right; }
+.commerce-receipt-card header strong { display: block; font-size: 26px; margin-top: 4px; }
+.commerce-receipt[data-tone="danger"],.commerce-receipt[data-tone="neutral"] { --receipt-tone: #672138; }
+.commerce-receipt[data-tone="warning"],.commerce-receipt[data-result="pending"] { --receipt-tone: #80511d; }
+.commerce-receipt .commerce-receipt-heading h1 { color: var(--receipt-tone, var(--commerce-green)); }
+.commerce-receipt .commerce-receipt-card header { background: var(--receipt-tone, var(--commerce-green)); }
+.commerce-payment-feedback { margin: 18px auto 0; text-align: center; color: var(--commerce-plum); }
+.commerce-receipt-card header span { font-size: 15px; }
+.commerce-receipt-body { padding: 22px 38px 29px; }
+.commerce-receipt-body ul { display: grid; gap: 19px; margin: 0; padding: 0 0 19px; list-style: none; }
+.commerce-receipt-body li { display: grid; grid-template-columns: 51px minmax(0, 1fr) minmax(75px, 120px) minmax(90px, 160px); align-items: center; gap: 14px 24px; color: var(--commerce-green); }
+.commerce-receipt-body li div { min-width: 0; overflow-wrap: anywhere; }
+.commerce-receipt-body li strong { color: var(--commerce-plum); font: 500 21px/1.3 "Be Vietnam Pro", sans-serif; }
+.commerce-receipt-body li b { text-align: right; font-size: 18px; }
+.commerce-receipt-body li img,.commerce-receipt-cover { width: 51px; height: 76px; object-fit: contain; background: #f2ede1; }
+.commerce-receipt-body small { display: block; margin-top: 8px; color: #60534f; font-size: 15px; }
+.commerce-receipt-delivery,.commerce-receipt-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
+.commerce-receipt-delivery { padding-top: 20px; border-top: 1px solid var(--commerce-line); font-size: 16px; align-items: flex-start; }
+.commerce-receipt-delivery > div:last-child { text-align: right; }
+.commerce-receipt-delivery > div:last-child strong { color: var(--commerce-plum); }
+.commerce-receipt-delivery p { margin: 5px 0; overflow-wrap: anywhere; }
+.commerce-receipt-delivery > div { min-width: 0; overflow-wrap: anywhere; }
+.commerce-receipt-body li > span:not(.commerce-receipt-cover) { text-align: right; }
+.commerce-receipt-body li > div { overflow-wrap: anywhere; }
+.commerce-receipt-body li b { white-space: nowrap; }
+.commerce-receipt-body li small { margin-top: 6px; }
+.commerce-receipt-heading p { margin-bottom: 0; }
+.commerce-receipt-card header strong { font-weight: 600; }
+.commerce-receipt-actions a { font-size: 16px; }
+.commerce-receipt-actions .commerce-primary { min-height: 48px; }
+@media(min-width: 951px) {
+  .checkout-progress-header li { font-size: 15px; font-weight: 600; }
+  .checkout-progress-header ol { gap: 58px; }
+  .checkout-progress-header li > span { width: 31px; height: 31px; }
+  .checkout-progress-header .checkout-progress-return { font-size: 15px; }
+}
+.commerce-receipt-actions { justify-content: center; margin-top: 44px; gap: 16px 80px; font-weight: 700; }
+.commerce-receipt-actions .commerce-primary { min-width: min(100%, 290px); }
+
+@media (max-width: 950px) {
+  .commerce-cart-layout,.site-shell .version-a-checkout .checkout-composition { grid-template-columns: 1fr; }
+  .checkout-progress-header .editorial-footer-brand { font-size: 27px; }
+}
+@media (max-width: 620px) {
+  .commerce-empty-panel { grid-template-columns: 1fr; }
+  .commerce-empty-checkout { padding-block: 35px; }
+  .commerce-empty-suggestions { grid-template-columns: 1fr; }
+  .cart-drawer.version-a-cart-drawer { padding: 22px 20px; }
+  .site-shell .site-page-content > .version-a-checkout { padding-top: 26px; }
+  .checkout-progress-header { grid-template-columns: 1fr 1fr; padding-block: 9px; }
+  .checkout-progress-header ol { grid-area: 2 / 1 / 3 / -1; gap: 15px; }
+  .checkout-progress-header li { gap: 4px; font-size: 11px; }
+  .checkout-progress-header li > span { width: 23px; height: 23px; }
+  .checkout-progress-return { font-size: 12px; }
+  .commerce-cart-labels { display: none; }
+  .commerce-cart-line { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .commerce-cart-book { grid-column: 1 / -1; grid-template-columns: auto 54px minmax(0, 1fr); }
+  .commerce-cart-cover { height: 74px; }
+  .commerce-cart-subtotal { justify-self: start; }
+  .commerce-cart-delete { justify-self: end; }
+  .commerce-cart-summary { padding: 20px; }
+  .site-shell .version-a-checkout .checkout-order-column { padding: 20px 16px 0; }
+  .site-shell .version-a-checkout .checkout-order-footer { margin-inline: -16px; padding-inline: 16px; }
+  .commerce-receipt { padding-block: 33px 42px; }
+  .commerce-receipt-card header,.commerce-receipt-body { padding-inline: 16px; }
+}
+@media (max-width: 600px) {
+  .commerce-receipt-body li { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 5px 12px; }
+  .commerce-receipt-body li img, .commerce-receipt-cover { width: 42px; height: 62px; grid-row: span 2; }
+  .commerce-receipt-body li strong { font-size: 17px; }
+  .commerce-receipt-body li b { grid-column: 3; grid-row: 2; font-size: 14px; }
+  .commerce-receipt-body li > div { grid-row: span 2; }
+  .commerce-receipt-delivery > div:last-child { text-align: left; }
+}
+@media (max-width: 420px) {
+  .commerce-receipt-body li { grid-template-columns: 42px minmax(0, 1fr); gap: 6px 12px; }
+  .commerce-receipt-body li > div { grid-row: auto; }
+  .commerce-receipt-body li > span:not(.commerce-receipt-cover) { grid-column: 2; text-align: left; }
+  .commerce-receipt-body li b { grid-column: 2; grid-row: auto; text-align: left; }
+  .commerce-receipt-card header div:last-child { text-align: left; }
+}
+
+@media (min-width: 1600px) {
+  .commerce-cart-layout { grid-template-columns: minmax(0, 1fr) minmax(400px, 31%); gap: 3.5vw; }
+  .commerce-cart-book { grid-template-columns: auto 100px minmax(0, 1fr); gap: 17px; }
+  .commerce-cart-cover { height: 138px; padding: 7px; }
+  .commerce-cart-copy a { font-size: 20px; }
+  .commerce-cart-copy small,.commerce-cart-labels { font-size: 14px; }
+  .commerce-cart-line { font-size: 17px; padding-block: 22px; }
+  .commerce-cart-stepper button { width: 42px; height: 42px; }
+  .commerce-cart-summary { padding: 32px 36px; }
+  .commerce-cart-summary p { font-size: 15px; }
+  .site-shell .version-a-checkout .checkout-composition { grid-template-columns: minmax(0, 1fr) minmax(480px, 40%); }
+  .site-shell .version-a-checkout .checkout-items > div { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px 20px; }
+  .site-shell .version-a-checkout .checkout-thumb { width: 76px; height: 114px; }
+  .site-shell .version-a-checkout .checkout-items b { font-size: 20px; }
+  .site-shell .version-a-checkout .checkout-items strong { font-size: 17px; }
+  .site-shell .version-a-checkout :is(.checkout-selected-address,.checkout-payment-method label,.checkout-order-footer,.checkout-address-actions) { font-size: 16px; }
+  .site-shell .version-a-checkout :is(.checkout-selected-address,.checkout-payment-method,.checkout-items,.checkout-order-footer) small { font-size: 14px; }
+  .site-shell .version-a-checkout .checkout-cta .primary-button { min-height: 54px; font-size: 16px; }
+  .commerce-receipt-card { width: min(84%, 1440px); }
+  .commerce-receipt-body li { grid-template-columns: 66px minmax(0,1fr) 120px 180px; }
+  .commerce-receipt-body li img,.commerce-receipt-cover { width: 66px; height: 98px; }
+}
+
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .commerce-cart-book { grid-template-columns: auto 84px minmax(0, 1fr); gap: 12px; }
+  .commerce-cart-cover { height: 116px; }
+  .commerce-cart-copy a { font-size: 18px; }
+  .commerce-cart-copy small,.commerce-cart-labels { font-size: 13px; }
+  .commerce-cart-stepper button { width: 40px; height: 40px; }
+  .site-shell .version-a-checkout .checkout-items > div { grid-template-columns: 65px minmax(0, 1fr) auto; }
+  .site-shell .version-a-checkout .checkout-thumb { width: 65px; height: 98px; }
+  .site-shell .version-a-checkout .checkout-items b { font-size: 18px; }
+  .site-shell .version-a-checkout :is(.checkout-selected-address,.checkout-payment-method label,.checkout-order-footer,.checkout-address-actions) { font-size: 15px; }
+  .site-shell .version-a-checkout :is(.checkout-selected-address,.checkout-payment-method,.checkout-items,.checkout-order-footer) small { font-size: 13px; }
+  .site-shell .version-a-checkout .checkout-cta .primary-button { min-height: 49px; font-size: 15px; }
+}

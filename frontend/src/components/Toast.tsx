@@ -16,8 +16,17 @@ export function ToastProvider({children}:{children:ReactNode}) {
  },[]);
  const show=useCallback((message:string,kind:Toast['kind'])=>{
   const id=++next.current;
-  setItems(current=>[...current,{id,message,kind}]);
-  timers.current.set(id,setTimeout(()=>dismiss(id),kind==='error'?4500:3000));
+  setItems(current=>{
+   const kept=current.filter(item=>!item.leaving);
+   if(kept.length>=2){
+    const oldest=kept[0];
+    clearTimeout(timers.current.get(oldest.id));
+    timers.current.delete(oldest.id);
+    return [...kept.slice(1),{id,message,kind}];
+   }
+   return [...current,{id,message,kind}];
+  });
+  timers.current.set(id,setTimeout(()=>dismiss(id),kind==='error'?4500:2800));
  },[dismiss]);
  useEffect(()=>()=>{timers.current.forEach(clearTimeout);timers.current.clear()},[]);
  const value=useMemo(()=>({success:(message:string)=>show(message,'success'),error:(message:string)=>show(message,'error'),info:(message:string)=>show(message,'info')}),[show]);

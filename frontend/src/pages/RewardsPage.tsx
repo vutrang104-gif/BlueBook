@@ -1,106 +1,154 @@
-import { ArrowDownLeft, ArrowRight, CalendarCheck2, Check, Flame, Gift, History, Info, LoaderCircle, RotateCcw, ShoppingBag } from 'lucide-react';
-import { useState } from 'react';
-import { useRewards } from '../features/rewards/useRewards';
-import { RewardsHelp } from '../features/rewards/RewardsHelp';
+import { Check } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { RewardsCountdown } from '../features/rewards/RewardsCountdown';
-import type { BlukTransaction } from '../types/rewards';
+import { useRewards } from '../features/rewards/useRewards';
 import '../rewards.css';
 
-const assets = '/rewards-assets/';
+const gifts = ['Rừng xanh', 'Mận chín', 'Bạc hà', 'Mật ong', 'Hoa đào', 'Lá biếc'];
 const number = (amount: number) => amount.toLocaleString('vi-VN');
 const dateLabel = (value: string) => value.split('-').reverse().join('/');
 const time = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
-const transactionIcon = (type: string) => {
-  if (type === 'CHECKIN_EARN') return <CalendarCheck2 size={18}/>;
-  if (type === 'EVENT_EARN') return <Gift size={18}/>;
-  if (type === 'BLUK_SPEND' || type === 'BLUK_RESERVE') return <ShoppingBag size={18}/>;
-  if (type === 'ORDER_CANCEL_RESTORE' || type === 'BLUK_RELEASE') return <RotateCcw size={18}/>;
-  return <ArrowDownLeft size={18}/>;
-};
+const eventStatus = { active: '', upcoming: 'Sự kiện chưa bắt đầu', ended: 'Sự kiện đã kết thúc', inactive: 'Sự kiện đang tạm dừng' };
+const luckyBox = 'LUCKY_BOX_2026';
+
+function GiftArtwork({ box }: { box: number }) {
+  return <span className="rewards-gift-art" data-box={box} aria-hidden="true">
+    <span className="rewards-gift-part rewards-gift-base"/>
+    <span className="rewards-gift-part rewards-gift-lid"/>
+  </span>;
+}
 
 export function RewardsPage() {
   const { state, refreshing, pending, error, historyError, historyBusy, feedback, refresh, claim, loadMore } = useRewards();
-  const [allHistory, setAllHistory] = useState(false);
-  const blocked = refreshing || pending !== null || Boolean(error);
+  const [params] = useSearchParams();
+  const [dismissedReceipt, setDismissedReceipt] = useState<number | null>(null);
+  const view = params.get('view');
   const event = state?.campaign;
-  const groups = new Map<string, BlukTransaction[]>();
-  const history = state?.history.items || [];
-  (allHistory ? history : history.slice(0, 8)).forEach(item => groups.set(item.date, [...(groups.get(item.date) || []), item]));
+  const daily = state?.daily;
+  const today = daily?.rewards.find(day => day.day === daily.rewardCycleDay);
+  const blocked = refreshing || pending !== null || Boolean(error);
+  const receipt = !view && feedback?.kind === 'box' && feedback.key !== dismissedReceipt && event?.selectedBox && event.todayClaimed
+    ? { box: event.selectedBox, amount: feedback.amount, key: feedback.key }
+    : null;
+  const receiptKey = receipt?.key;
+  const openingBox = !view && typeof pending === 'number' ? pending : null;
+
+  useEffect(() => { window.scrollTo({ top: 0, left: 0 }); }, [view, receiptKey, openingBox]);
 
   return <main className="rewards-page" aria-label="Bluk Rewards">
-    <div className="page-container rewards-wrap">
-      {error && <div className="rewards-error" role="alert"><Info size={18}/><span>{error}</span><button onClick={() => void refresh()} disabled={refreshing || pending !== null}>{refreshing ? 'Đang tải…' : 'Tải lại trạng thái'}</button></div>}
+    <div className="rewards-wrap">
+      {error && <div className="rewards-error" role="alert">
+        <span>{error}</span><button onClick={() => void refresh()} disabled={blocked && (refreshing || pending !== null)}>Tải lại trạng thái</button>
+      </div>}
       {historyError && <p className="rewards-error" role="alert">{historyError}</p>}
-      {!state ? <div className="rewards-skeleton" aria-busy="true" role="status"><span>Đang tải Bluk Rewards…</span><div/><div/></div> : <>
-        <section className="rewards-card rewards-daily" aria-labelledby="daily-title">
-          <div className="rewards-card-heading">
-            <div className="rewards-daily-heading">
-              <div className="rewards-section-title rewards-title-row"><CalendarCheck2 size={32} aria-hidden="true"/><h1 id="daily-title">Điểm danh hằng ngày</h1><RewardsHelp label="Thông tin điểm danh">Mỗi ngày nhận Bluk một lần. Bỏ lỡ một ngày sẽ reset chuỗi. Sau ngày 7, chu kỳ quay lại ngày 1 và chuỗi điểm danh vẫn tiếp tục.</RewardsHelp></div>
-              <p className="rewards-subtitle">Điểm danh mỗi ngày để nhận Bluk và duy trì chuỗi của bạn.</p>
-            </div>
-            <div className="rewards-streak"><Flame size={32} aria-hidden="true"/><div><strong>{state.daily.streak} ngày liên tiếp</strong><small>Duy trì mỗi ngày nhé!</small></div></div>
+      {!state || !daily ? (!error && <p role="status">Đang tải Bluk…</p>) : view === 'history' ? (
+        <section className="rewards-subpage rewards-history-page" aria-labelledby="rewards-history-title">
+          <header className="rewards-history-heading">
+            <h1 id="rewards-history-title">Lịch sử Bluk</h1>
+            <Link className="rewards-primary" to="/rewards">Về Bluk</Link>
+          </header>
+          {state.history.items.length ? <ul className="rewards-history-list">
+            {state.history.items.map(item => <li key={item.id}>
+              <span className="bluk-coin-art" aria-hidden="true"/>
+              <b>{item.reason}</b>
+              <time dateTime={item.createdAt} title={time.format(new Date(item.createdAt))}>{dateLabel(item.date)}</time>
+              <strong data-negative={item.amount < 0}>{item.amount > 0 ? '+' : ''}{number(item.amount)} Bluk</strong>
+            </li>)}
+          </ul> : <div className="rewards-history-empty"><span className="bluk-coin-art" aria-hidden="true"/><p>Chưa có giao dịch Bluk</p></div>}
+          {state.history.nextCursor && <button className="rewards-secondary" onClick={() => void loadMore()} disabled={historyBusy || blocked}>{historyBusy ? 'Đang tải…' : 'Xem thêm'}</button>}
+        </section>
+      ) : view === 'rules' ? (
+        <section className="rewards-subpage" aria-labelledby="rewards-rules-title">
+          <h1 id="rewards-rules-title">Cách nhận Bluk</h1>
+          <ul className="rewards-rules">
+            <li>Điểm danh mỗi ngày để nhận Bluk theo mốc trên lịch.</li>
+            {event && <li>Mỗi ngày bạn được chọn một trong {event.boxCount} hộp quà.</li>}
+            {!!event?.maxRewardAmount && <li>Quà có giá trị tới {number(event.maxRewardAmount)} Bluk và được cộng vào số dư.</li>}
+          </ul>
+          <Link className="rewards-primary" to="/rewards">Quay lại bàn quà</Link>
+        </section>
+      ) : openingBox !== null ? (
+        <section className="rewards-subpage rewards-receipt rewards-opening" aria-label="Đang mở hộp quà" aria-busy="true">
+          <GiftArtwork box={openingBox}/>
+          <span className="bluk-coin-art rewards-receipt-coin rewards-coin-back" aria-hidden="true"/>
+          <p className="rewards-sr-only" role="status">Đang mở hộp…</p>
+        </section>
+      ) : receipt ? (
+        <section className="rewards-subpage rewards-receipt" key={receipt.key} aria-label="Phần thưởng hộp quà">
+          <GiftArtwork box={receipt.box}/>
+          <span className="bluk-coin-art rewards-receipt-coin" aria-hidden="true"/>
+          <p className="rewards-receipt-box">Hộp {gifts[receipt.box - 1]}</p>
+          <h1 role="status">+{number(receipt.amount)} Bluk</h1>
+          <p>Đã cộng vào số dư Bluk</p>
+          <button className="rewards-primary" onClick={() => setDismissedReceipt(receipt.key)}>Xem số dư mới <span aria-hidden="true">→</span></button>
+        </section>
+      ) : <>
+        <section className="rewards-daily" aria-labelledby="daily-title">
+          <div className="rewards-daily-heading">
+            <h1 id="daily-title">Điểm danh</h1>
+            <p>{daily.streak} ngày liên tiếp</p>
+            <button className="rewards-claim rewards-primary" data-claimed={daily.todayClaimed || undefined} disabled={blocked || daily.todayClaimed || !today} onClick={() => void claim('checkin')}>
+              {pending === 'checkin' ? 'Đang nhận…' : daily.todayClaimed && today ? `Đã nhận ${number(today.amount)} Bluk` : today ? `Nhận ${number(today.amount)} Bluk →` : 'Điểm danh'}
+            </button>
           </div>
           <ol className="rewards-days" aria-label="Chu kỳ điểm danh 7 ngày">
-            {state.daily.rewards.map(day => <li key={day.day} className={`rewards-day is-${day.state}`} aria-current={day.day === state.daily.rewardCycleDay ? 'step' : undefined}>
-              <span className="rewards-day-label">Ngày {day.day}</span>
-              {day.state === 'received' && <span className="rewards-day-tick" aria-hidden="true"><Check size={14} strokeWidth={3}/></span>}
-              <span className="rewards-coin"><img src={`${assets}bluk-coin.png`} alt="Đồng Bluk" width="62" height="62"/></span>
-              <strong>+{number(day.amount)} <span>Bluk</span></strong>
-              {day.state === 'current' ? <button className="rewards-claim" disabled={blocked} onClick={() => void claim('checkin')}>
-                {pending === 'checkin' && <LoaderCircle className="rewards-spin" size={14}/>}{pending === 'checkin' ? 'Đang nhận…' : 'Điểm danh ngay'}
-              </button> : <span className="rewards-day-state" aria-label={day.day === state.daily.rewardCycleDay && state.daily.todayClaimed ? 'Đã điểm danh hôm nay' : undefined}>
-                {day.state === 'received' ? 'Đã nhận' : 'Chưa nhận'}
-              </span>}
-            </li>)}
+            {daily.rewards.map(day => {
+              const current = day.day === daily.rewardCycleDay;
+              return <li key={day.day} className={`rewards-day is-${day.state}`} aria-current={current ? 'step' : undefined}>
+                <span>{current ? 'Hôm nay' : `Ngày ${day.day}`}</span>
+                {day.state === 'received'
+                  ? <span className="rewards-day-tick" aria-label="Đã nhận"><Check size={21}/></span>
+                  : <span className="bluk-coin-art" aria-hidden="true"/>}
+                <strong>+{number(day.amount)}</strong>
+              </li>;
+            })}
           </ol>
           {feedback?.kind === 'checkin' && <span className="rewards-sr-only" role="status">Đã nhận {number(feedback.amount)} Bluk.</span>}
         </section>
 
-        <div className="rewards-columns">
-          <section className="rewards-card rewards-game" aria-labelledby="game-title">
-            <div className="rewards-card-heading"><div className="rewards-section-title rewards-title-row"><Gift size={27} aria-hidden="true"/><h2 id="game-title">Mini game</h2><RewardsHelp label="Thông tin mini game">Mỗi ngày có một lượt mở một trong sáu hộp. Phần thưởng được xác định khi mở hộp. Lượt chơi không cộng dồn sang ngày tiếp theo.</RewardsHelp></div>
-              {event?.status === 'active' && (event.todayClaimed ? <RewardsCountdown serverTime={state.serverTime} nextRefreshAt={state.nextRefreshAt}/> : <span className="rewards-small-badge">Còn 1 lượt hôm nay</span>)}
+        {event && <section className="rewards-game" aria-labelledby="game-title">
+          <div className="rewards-banner">
+            <div className="rewards-banner-art">
+              <img src={event.code === luckyBox && event.bannerUrl === '/rewards-assets/event-banner.png'
+                ? '/bluebook/version-a/bluk/daily-banner.png' : event.bannerUrl} alt=""/>
             </div>
-            {event ? <>
-              <div className="rewards-banner-frame"><img className="rewards-banner" src={event.bannerUrl} alt={`${event.name} — Tới 50.000 Bluk mỗi ngày — ${dateLabel(event.startDate)} đến ${dateLabel(event.endDate)}`} width="2172" height="486"/></div>
-              {event.status !== 'active' && <p className="rewards-event-status" role="status">{event.status === 'upcoming' ? 'Sự kiện chưa bắt đầu' : event.status === 'ended' ? 'Sự kiện đã kết thúc' : 'Sự kiện đang tạm dừng'}</p>}
-              <div className="rewards-boxes" aria-label="Chọn một trong sáu hộp quà" aria-busy={typeof pending === 'number'}>
-                {Array.from({ length: 6 }, (_, index) => index + 1).map(box => {
-                  const opened = event.todayClaimed && event.selectedBox === box;
-                  const opening = pending === box;
-                  return <button key={box} className={`rewards-box ${opened ? 'is-opened' : ''} ${opening ? 'is-opening' : ''}`}
-                    disabled={blocked || event.todayClaimed || event.status !== 'active'} onClick={() => void claim(box)}
-                    aria-disabled={blocked || event.todayClaimed || event.status !== 'active'}
-                    aria-label={opened ? `Hộp quà ${box} đã mở, nhận ${number(event.rewardAmount || 0)} Bluk` : `Mở hộp quà ${box}`}>
-                    <img src={`${assets}${opened ? 'gift-opened' : 'gift-closed'}.png`} alt="" width="102" height="102"/>
-                    {opening && <LoaderCircle className="rewards-box-loader rewards-spin" size={17} aria-label="Đang mở"/>}
-                    {opened && <span className="rewards-box-reward">+{number(event.rewardAmount || 0)} Bluk</span>}
-                  </button>;
-                })}
-              </div>
-              {event.todayClaimed && <p className="rewards-used-note">Hôm nay bạn đã dùng lượt chơi — hẹn gặp lại ngày mai.</p>}
-              {feedback?.kind === 'box' && <span className="rewards-sr-only" role="status">Bạn nhận được {number(feedback.amount)} Bluk từ hộp may mắn.</span>}
-            </> : <div className="rewards-empty"><Gift size={30}/><p>Chưa có sự kiện</p></div>}
-          </section>
-
-          <section className="rewards-card rewards-history" aria-labelledby="history-title">
-            <div className="rewards-card-heading"><div className="rewards-section-title"><History size={25}/><h2 id="history-title">Lịch sử Bluk</h2></div>
-              {(history.length > 8 || state.history.nextCursor) && <button className="rewards-history-toggle" onClick={() => {
-                setAllHistory(value => !value);
-                const list = document.getElementById('rewards-history-list');
-                if (list) list.scrollTop = 0;
-              }} aria-expanded={allHistory} aria-controls="rewards-history-list">{allHistory ? 'Thu gọn' : 'Xem tất cả'}<ArrowRight size={13}/></button>}
+            <div className="rewards-banner-copy">
+              <small>BLUEBOOK &nbsp; / &nbsp; {event.todayClaimed ? 'QUÀ HÔM NAY' : 'QUÀ MỖI NGÀY'}</small>
+              <h2 id="game-title">{event.todayClaimed ? `+${number(event.rewardAmount ?? 0)} Bluk` : event.code === luckyBox ? <>Mở hộp <em>may mắn</em></> : event.name}</h2>
+              {event.todayClaimed ? <strong>Đã cộng vào số dư của bạn</strong> : !!event.maxRewardAmount && <strong>Nhận tới {number(event.maxRewardAmount)} Bluk mỗi ngày</strong>}
+              <p>{event.status !== 'active' ? eventStatus[event.status] : event.todayClaimed
+                ? 'Ngày mai lại có một hộp quà mới!'
+                : 'Chọn một trong sáu hộp quà. Bạn còn 1 lượt hôm nay.'}</p>
+              {event.status === 'active' && event.todayClaimed && <RewardsCountdown serverTime={state.serverTime} nextRefreshAt={state.nextRefreshAt}/>}
             </div>
-            <div id="rewards-history-list" className="rewards-history-list">{groups.size ? [...groups].map(([date, items]) => <div className="rewards-history-group" key={date}>
-              <h3 className="rewards-sr-only">{date === state.businessDate ? 'Hôm nay' : dateLabel(date)}</h3>
-              {items.map(item => <article className="rewards-transaction" key={item.id}><span className="rewards-transaction-icon" aria-hidden="true">{transactionIcon(item.type)}</span>
-                <div><p>{item.reason}</p><time dateTime={item.createdAt}>{dateLabel(item.date)} {time.format(new Date(item.createdAt))}</time></div>
-                <strong className={item.amount > 0 ? 'is-positive' : 'is-negative'}>{item.amount > 0 ? '+' : ''}{number(item.amount)} <span>Bluk</span></strong></article>)}
-            </div>) : <div className="rewards-empty"><History size={30}/><p>Chưa có giao dịch</p></div>}
-              {allHistory && state.history.nextCursor && <button className="rewards-more" onClick={() => void loadMore()} disabled={historyBusy || blocked}>{historyBusy ? 'Đang tải…' : 'Xem thêm'}<ArrowRight size={14}/></button>}
-            </div>
-          </section>
-        </div>
+          </div>
+          {event.todayClaimed ? <section className="rewards-inline-history" aria-label="Lịch sử Bluk">
+            <h2><Link to="/rewards?view=history" aria-label="Lịch sử giao dịch">Lịch sử Bluk</Link></h2>
+            <ul>{state.history.items.slice(0, 2).map(item => <li key={item.id}>
+              <span className="bluk-coin-art" aria-hidden="true"/><span>{item.reason}</span><time dateTime={item.createdAt}>{item.date === state.businessDate ? 'Hôm nay' : dateLabel(item.date)}</time><strong>{item.amount > 0 ? '+' : ''}{number(item.amount)} Bluk</strong>
+            </li>)}</ul>
+          </section> : <div className="rewards-boxes" aria-label="Chọn hộp quà" aria-busy={typeof pending === 'number'}>
+            {gifts.map((name, index) => {
+              const box = index + 1;
+              return <button
+                key={name}
+                className="rewards-box"
+                disabled={blocked || event.status !== 'active' || event.todayClaimed}
+                onClick={() => void claim(box)}
+                aria-label={`Mở hộp quà ${box} · ${name}`}
+              >
+                <GiftArtwork box={box}/>
+                <span>{name} →</span>
+              </button>;
+            })}
+          </div>}
+        </section>}
+        {!event && <p className="rewards-empty">Chưa có sự kiện mở hộp.</p>}
+        <nav className="rewards-links" aria-label="Thông tin Bluk">
+          {!event?.todayClaimed && <Link to="/rewards?view=history">Lịch sử giao dịch <span aria-hidden="true">→</span></Link>}
+          <Link to="/rewards?view=rules">Thể lệ nhận Bluk <span aria-hidden="true">→</span></Link>
+        </nav>
       </>}
     </div>
   </main>;

@@ -1,0 +1,157 @@
+.site-shell .site-header[data-editorial] .store-search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 18px;
+  color: #67594e;
+  text-align: left;
+}
+.store-search-trigger svg { flex: none; color: #572136; }
+.store-search-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-shell .site-header .store-category-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #234f43;
+  font-size: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+.store-discovery-dialog {
+  --discovery-paper: #fffcf4;
+  --discovery-plum: #572136;
+  --discovery-green: #234f43;
+  width: min(94vw, 1320px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--discovery-paper);
+  color: var(--discovery-plum);
+  box-shadow: 0 20px 44px #211e3140;
+  font: 500 15px/1.45 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.store-discovery-dialog::backdrop { background: #211e3133; }
+body:has(.store-discovery-dialog[open]) { overflow: hidden; }
+.store-discovery-panel { position: relative; min-width: 0; padding: clamp(24px, 3.6vw, 50px); }
+.site-shell .store-discovery-panel h2 { margin: 0 44px 20px 0; font: 500 clamp(25px, 3vw, 38px)/1.25 "Be Vietnam Pro", sans-serif; }
+.store-discovery-close {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1ebdf;
+  color: var(--discovery-plum);
+}
+.store-category-menu-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 24px 36px; margin-top: 30px; }
+.store-discovery-dialog:has(.store-category-menu-grid) { width: min(94vw, 1000px); }
+.store-discovery-panel:has(.store-category-menu-grid) { padding: 28px 36px 52px; }
+.store-category-group {
+  display: grid;
+  gap: 5px;
+  color: #292635;
+  text-align: left;
+}
+.store-category-group a { text-decoration: none; overflow-wrap: anywhere; }
+.store-category-group a:hover { text-decoration: underline; }
+.store-category-group strong { color: var(--discovery-green); font-size: 16px; display: block; margin-bottom: 6px; }
+.catalog-editorial-categories button[data-subcategory] { padding-inline-start: 15px; font-size: 13px; }
+.catalog-error-panel { background: #fff; border: 1px solid #ded6c9; border-radius: 18px; padding: 26px 29px; }
+.site-shell .catalog-error-panel h2 { color: #572136; font: 500 27px/1.25 "Be Vietnam Pro", sans-serif; margin: 0 0 16px; }
+.site-shell .catalog-error-panel p { color: #655950; margin: 0 0 18px; }
+.catalog-error-panel button { min-width: 150px; }
+.store-category-browse { justify-self: stretch; align-self: center; }
+.store-search-form { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.store-search-form input { flex: 1 1 210px; min-width: 0; min-height: 48px; padding: 8px 17px; border-radius: 25px; border: 1px solid #dfd7c7; background: white; color: var(--discovery-plum); }
+.store-search-keywords,.store-search-filters { display: flex; flex-wrap: wrap; gap: 8px 13px; align-items: center; margin-bottom: 15px; }
+.store-search-keywords button,.store-search-filters button { min-height: 40px; border: 0; padding: 6px 18px; border-radius: 24px; background: #f0ebdf; color: var(--discovery-plum); font-weight: 700; }
+.store-search-filters button { background: white; }
+.store-search-filters button[aria-pressed="true"] { background: var(--discovery-green); color: #fff; }
+.store-search-filters button:last-child { margin-left: auto; background: var(--discovery-plum); color: #fff; }
+.store-search-results { max-height: 53dvh; overflow: auto; border-top: 1px solid #e1d8ca; }
+.store-search-results > p { margin: 15px 0; }
+.store-search-results ul { margin: 0; padding: 0; list-style: none; }
+.store-search-result {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) minmax(0, 130px) 25px;
+  align-items: center;
+  width: 100%;
+  gap: 20px;
+  padding: 11px 8px;
+  border: 0;
+  border-bottom: 1px solid #e1d8ca;
+  background: transparent;
+  color: var(--discovery-plum);
+  text-align: left;
+}
+.store-search-result:hover { background: #f7f2e9; }
+.store-search-cover { width: 61px; height: 82px; display: grid; place-items: center; background: #f0ebdf; }
+.store-search-cover img { width: 100%; height: 100%; object-fit: contain; }
+.store-search-result strong,.store-search-result small { display: block; overflow-wrap: anywhere; }
+.store-search-result small { margin-top: 5px; }
+.store-search-result b,.store-search-result > svg { color: var(--discovery-green); }
+.store-search-all { display: inline-flex; align-items: center; gap: 9px; margin-top: 18px; color: var(--discovery-green); font-weight: 700; }
+@media (max-width: 780px) {
+  .store-category-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+}
+@media (max-width: 540px) {
+  .store-discovery-close { top: 12px; right: 12px; width: 36px; height: 36px; }
+  .store-discovery-panel { padding: 20px 16px; }
+  .store-discovery-panel:has(.store-category-menu-grid) { padding: 20px 16px; }
+  .store-search-form button,.store-search-keywords button,.store-search-filters button { font-size: 12px; padding-inline: 12px; }
+  .store-search-filters button:last-child { margin-left: 0; }
+  .store-search-result { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+  .store-search-cover { width: 40px; height: 58px; }
+  .store-search-result > svg { display: none; }
+}
+
+/* Search keeps one scrollable surface, including the results. */
+@media (min-width: 781px) {
+  .store-discovery-dialog:has(.store-search-form) {
+    width: min(90vw, 840px);
+    max-height: min(86dvh, 760px);
+    overflow-y: auto;
+  }
+  .store-discovery-panel:has(.store-search-form) { padding: 30px 36px 32px; }
+  .site-shell .store-discovery-panel:has(.store-search-form) h2 {
+    margin: 0 50px 18px 0;
+    font-size: 28px;
+  }
+  .store-search-form { margin-bottom: 16px; }
+  .store-search-form input { min-height: 44px; }
+  .store-search-form .commerce-primary { min-height: 44px; }
+  .store-search-keywords { gap: 8px; margin-bottom: 12px; }
+  .store-search-keywords strong { flex-basis: 100%; font-size: 13px; }
+  .store-search-keywords button {
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .store-search-keywords button,.store-search-filters button { min-height: 34px; padding: 6px 13px; font-size: 13px; font-weight: 600; }
+  .store-search-filters { gap: 8px; margin-bottom: 14px; }
+  .store-search-filters button:last-child { background: transparent; color: var(--discovery-plum); text-decoration: underline; }
+  .store-search-results { max-height: none; overflow: visible; }
+  .store-search-result { grid-template-columns: 52px minmax(0, 1fr) auto 20px; gap: 14px; padding: 10px 4px; }
+  .store-search-cover { width: 48px; height: 64px; }
+  .store-search-result strong { font-size: 14px; }
+  .store-search-result small { font-size: 13px; }
+  .store-search-result b { font-size: 14px; white-space: nowrap; }
+}
+
+.site-shell .site-header[data-editorial] .store-search-inline { display: flex; align-items: center; gap: 10px; padding: 0 15px; }
+.site-shell .store-search-inline button { display: grid; place-items: center; flex: none; padding: 4px; border: 0; background: none; color: #572136; }
+.site-shell .store-search-inline input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: #572136; font: inherit; }
+.site-shell .store-search-inline:focus-within { outline: 2px solid #234f43; outline-offset: 2px; }
+
+.site-shell .site-header .store-search-inline input:focus-visible { outline: none; box-shadow: none; }

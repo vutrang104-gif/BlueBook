@@ -1,15 +1,15 @@
-import type { ReactNode } from 'react';
-import { useRef } from 'react';
+import type { ReactNode, FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { useModalLifecycle } from '../../components/useModalLifecycle';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Ellipsis, LoaderCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Ellipsis, LoaderCircle, X } from 'lucide-react';
 import type { ChartPoint } from '../types';
 
 export const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
 export const statusLabel: Record<string, string> = { pending: 'Chờ xử lý', approved: 'Đã xác nhận', completed: 'Hoàn tất', rejected: 'Đã từ chối', cancelled: 'Đã hủy' };
 
-export function PageHeader({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
-  return <header className="bo-page-head"><div className="bo-page-heading"><span className="bo-overline">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action && <div className="bo-page-action">{action}</div>}</header>;
+export function PageHeader({ title, description, action }: { eyebrow?: string; title: string; description: string; action?: ReactNode }) {
+  return <header className="bo-page-head"><div className="bo-page-heading"><h1>{title}</h1><p>{description}</p></div>{action && <div className="bo-page-action">{action}</div>}</header>;
 }
 
 export function StatCard({ label, value, icon, note, tone = 'green', to }: { label: string; value: string | number; icon?: ReactNode; note?: string; tone?: 'green' | 'blue' | 'gold' | 'clay' | 'sage'; to?:string }) {
@@ -22,7 +22,19 @@ export function StatusBadge({ status, children }: { status: string; children?: R
 }
 
 export function ActionMenu({ children, label = 'Thêm thao tác' }: { children: ReactNode; label?: string }) {
-  return <details className="bo-action-menu"><summary aria-label={label} title={label}><Ellipsis/></summary><div>{children}</div></details>;
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  return (
+    <details ref={detailsRef} className="bo-action-menu">
+      <summary aria-label={label} title={label}><Ellipsis/></summary>
+      <div onClick={event => {
+        if ((event.target as HTMLElement).closest('button, a') && detailsRef.current) {
+          detailsRef.current.open = false;
+        }
+      }}>
+        {children}
+      </div>
+    </details>
+  );
 }
 
 export function Loading() { return <div className="bo-state"><LoaderCircle className="bo-spinner"/><b>Đang tải dữ liệu</b><span>BlueBook đang chuẩn bị thông tin cho bạn…</span></div>; }
@@ -52,8 +64,30 @@ export function RevenueChart({ points }: { points: ChartPoint[] }) {
   </svg>{values.every(value => value === 0) && <div className="bo-chart-zero">Chưa phát sinh doanh thu hoàn tất trong kỳ này</div>}</div>;
 }
 
+function invalidFieldMessage(event: FormEvent<HTMLElement>) {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement)) return;
+  const validity = field.validity;
+  event.preventDefault();
+  if (field.form?.querySelector(':invalid') !== field) return;
+  field.focus();
+  const label = field.closest('label')?.firstChild?.textContent?.trim();
+  if (validity.customError) return field.validationMessage;
+  const message = validity.valueMissing ? 'Vui lòng điền thông tin này.' :
+    validity.rangeUnderflow ? `Giá trị tối thiểu là ${field.getAttribute('min')}.` :
+    validity.rangeOverflow ? `Giá trị tối đa là ${field.getAttribute('max')}.` :
+    validity.tooShort ? `Vui lòng nhập ít nhất ${field.getAttribute('minlength')} ký tự.` :
+    validity.stepMismatch ? 'Vui lòng nhập giá trị đúng bước quy định.' : 'Vui lòng kiểm tra định dạng của trường này.';
+  return label ? label + ' — ' + message : message;
+}
+
 export function Modal({ title, children, onClose, wide = false, busy = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; busy?: boolean }) {
   const dialog = useRef<HTMLElement>(null);
+  const [validation, setValidation] = useState('');
+  const handleInvalid = (event: FormEvent<HTMLElement>) => {
+    const message = invalidFieldMessage(event);
+    if (message) setValidation(message);
+  };
   useModalLifecycle(dialog, onClose, { busy, initialFocus: 'input:not(:disabled), textarea:not(:disabled)' });
-  return <div className="bo-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) { event.preventDefault(); onClose(); } }}><section ref={dialog} tabIndex={-1} data-dialog-density="compact" className={`bo-modal${wide?' is-wide':''}`} role="dialog" aria-modal="true" aria-label={title}><button disabled={busy} className="bo-close" aria-label="Đóng" onClick={onClose}>×</button><span className="bo-overline">BLUEBOOK BACK OFFICE</span><h2>{title}</h2>{children}</section></div>;
+  return <div className="bo-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) { event.preventDefault(); onClose(); } }}><section ref={dialog} onInvalidCapture={handleInvalid} onInputCapture={() => setValidation('')} tabIndex={-1} data-dialog-density="compact" className={`bo-modal${wide?' is-wide':''}`} role="dialog" aria-modal="true" aria-label={title}><button disabled={busy} className="bo-close" aria-label="Đóng" onClick={onClose}><X size={18} strokeWidth={2.2}/></button><span className="bo-overline">BLUEBOOK BACK OFFICE</span><h2>{title}</h2>{validation && <p className="bo-form-error" role="alert">{validation}</p>}{children}</section></div>;
 }

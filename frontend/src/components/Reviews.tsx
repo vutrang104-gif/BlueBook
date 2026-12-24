@@ -48,8 +48,21 @@ export function BookReviews({bookId,user,presentation='default',onSummary}:{book
   const shownReviews=detail&&!expanded?publicReviews.slice(0,3):publicReviews;
   const reviews=<div className="review-list">{shownReviews.map(review=><article key={review.id}>{!detail&&<div className="review-avatar">{review.userName?.charAt(0).toUpperCase()}</div>}<div>{!detail&&<header><b>{review.userName}</b><span><CheckCircle2/>Đã mua hàng</span></header>}<Stars value={review.rating}/><p>{review.comment||'Đã đánh giá sản phẩm.'}</p>{detail?<b className="review-reader" title={`Đã mua hàng · ${new Date(review.createdAt).toLocaleDateString('vi-VN')}`}>{review.userName}</b>:<time>{new Date(review.createdAt).toLocaleDateString('vi-VN')}</time>}</div></article>)}</div>;
   return <section id="book-reviews" className={`book-reviews${detail?' book-reviews--detail':''}`}>
-    <header>{!detail&&<span className="eyebrow">ĐÁNH GIÁ SÁCH</span>}<h2>{detail&&<MessageSquare size={17} aria-hidden="true"/>}{detail?'Sau trang sách cuối cùng.':'Nhận xét từ độc giả'}</h2>{detail?<p>Chỉ hiển thị đánh giá từ sản phẩm thuộc đơn đã hoàn tất.</p>:page&&page.count>0?<div className="review-summary"><Stars value={page.average}/><strong>{page.average.toFixed(1)}</strong><span>{page.count} đánh giá</span></div>:<p>{page?'Chưa có đánh giá nào.':'Đang tải đánh giá…'}</p>}</header>
-    {detail?<div className={`review-overview${expanded?' is-expanded':''}`}><div className="review-summary-card"><div><strong>{page?.count?page.average.toFixed(1):'—'}</strong><span>/ 5</span></div><Stars value={page?.average??0}/><small>{page?`${page.count} đánh giá`:'Đang tải…'}</small></div>{reviews}{page&&!page.count&&<p className="review-empty">Chưa có đánh giá nào.</p>}</div>:reviews}
+    <header>
+      {!detail && <span className="eyebrow">ĐÁNH GIÁ SÁCH</span>}
+      <h2>{detail && <MessageSquare size={17} aria-hidden="true"/>}Nhận xét từ độc giả</h2>
+      {!detail && (page?.count ? <div className="review-summary">
+        <Stars value={page.average}/><strong>{page.average.toFixed(1)}</strong><span>{page.count} đánh giá</span>
+      </div> : <p>{page?'Chưa có đánh giá nào.':'Đang tải đánh giá…'}</p>)}
+    </header>
+    {detail ? <div className={`review-overview${expanded ? ' is-expanded' : ''}`}>
+      {page?.count ? <div className="review-summary-card">
+        <div><strong>{page.average.toFixed(1)}</strong><span>/ 5</span></div>
+        <Stars value={page.average}/>
+        <small>{page.count} đánh giá</small>
+      </div> : <p className="review-empty">{page?'Chưa có đánh giá nào.':'Đang tải đánh giá…'}</p>}
+      {reviews}
+    </div> : reviews}
     {detail&&publicReviews.length>3&&<button className="review-expand" onClick={()=>setExpanded(current=>!current)} aria-expanded={expanded}>{expanded?'Thu gọn':'Xem thêm đánh giá'}</button>}
     {detail&&expanded&&page&&page.count>page.limit&&<nav className="review-pagination" aria-label="Trang đánh giá"><button disabled={pageNumber<=1} onClick={()=>changePage(pageNumber-1)}>Trang trước</button><span>Trang {page.page} / {Math.ceil(page.count/page.limit)}</span><button disabled={pageNumber*page.limit>=page.count} onClick={()=>changePage(pageNumber+1)}>Trang sau</button></nav>}
     {state?.review?<div className="own-review"><b>Đánh giá của bạn</b><Stars value={state.review.rating}/>{state.review.comment&&<p>{state.review.comment}</p>}{editing?<Editor bookId={bookId} initial={state.review} onSaved={saved} onCancel={()=>setEditing(false)}/>:<div>{state.review.canEdit?<button onClick={()=>setEditing(true)}><Pencil/>Sửa đánh giá</button>:<p className="review-readonly-note">Đã đánh giá · Bạn đã dùng hết lượt chỉnh sửa đánh giá này.</p>}</div>}</div>:state?.eligible?(editing?<Editor bookId={bookId} onSaved={saved} onCancel={()=>setEditing(false)}/>:<button className="primary-button review-write" onClick={()=>setEditing(true)}>Viết đánh giá</button>):user?.role==='customer'?<p className="review-eligibility">Chỉ khách hàng đã mua và hoàn thành đơn hàng mới có thể đánh giá.</p>:null}

@@ -34,7 +34,7 @@ async function getDivisions(path: string) {
 }
 
 function getFallbackData() {
-  fallbackData ||= fetchJson<{ data: FallbackDivision[] }>(FALLBACK_DATA, 10000).then(result => result.data);
+  fallbackData ||= fetchJson<{ data: FallbackDivision[] }>(FALLBACK_DATA, 10000).then(result => result.data).catch(error => { fallbackData = null; throw error; });
   return fallbackData;
 }
 

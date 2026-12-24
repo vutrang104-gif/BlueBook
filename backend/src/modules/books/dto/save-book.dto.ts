@@ -10,4 +10,7 @@ export class SaveBookDto {
   @IsString() categorySlug!: string;
   @IsOptional() @IsString() imageUrl?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(12) @IsString({ each: true }) imageUrls?: string[];
+  @IsOptional() @IsString() @MaxLength(80) publicationLanguage?: string | null;
+  @IsOptional() @IsInt() @Min(1) publicationPages?: number | null;
+  @IsOptional() @IsString() @MaxLength(80) publicationFormat?: string | null;
 }

@@ -1,4 +1,4 @@
-import { bookAvailabilitySelect } from '../books/book-availability';
+import { bookAvailabilitySelect, bookBadgeSelect } from '../books/book-availability';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { DB_POOL } from '../../database/database.module';
@@ -44,7 +44,7 @@ export class RecommendationsService {
         b.description,b.price::float8 AS price,b.stock,
         COALESCE((SELECT bi.url FROM book_images bi WHERE bi.book_id=b.id ORDER BY bi.sort_order,bi.id LIMIT 1),b.image_url) AS image_url,
         COALESCE((SELECT json_agg(bi.url ORDER BY bi.sort_order,bi.id) FROM book_images bi WHERE bi.book_id=b.id),'[]'::json) AS images,
-        c.id AS category_id,c.name AS category,c.slug AS category_slug,${bookAvailabilitySelect},
+        c.id AS category_id,c.name AS category,c.slug AS category_slug,${bookBadgeSelect},${bookAvailabilitySelect},
         COALESCE((SELECT SUM(CASE e.event_type WHEN 'view' THEN 1 WHEN 'add_to_cart' THEN 3 ELSE 6 END) FROM user_book_events e WHERE e.book_id=b.id),0)::float8 AS popularity
         FROM books b LEFT JOIN categories c ON c.id=b.category_id WHERE b.stock>0 AND b.is_active=TRUE AND c.is_active=TRUE`),
     ]);

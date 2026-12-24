@@ -22,7 +22,15 @@ class UpdateUserDto { @IsOptional() @IsIn(['active','disabled']) status?: 'activ
 class UpdateOrderDto { @IsIn(['approved','rejected','completed','cancelled']) status!: 'approved'|'rejected'|'completed'|'cancelled'; @IsOptional() @IsString() @MaxLength(500) reason?: string }
 class AvailabilityDto { @IsBoolean() isActive!: boolean }
 class CategoryNameDto { @IsString() @MinLength(2) @MaxLength(120) name!: string }
-class PasswordDto { @IsString() @MinLength(6) @MaxLength(72) @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/) password!:string }
+class PasswordDto {
+  @IsString({ message: 'Mật khẩu không hợp lệ' })
+  @MinLength(8, { message: 'Mật khẩu phải có ít nhất 8 ký tự' })
+  @MaxLength(72, { message: 'Mật khẩu tối đa 72 ký tự' })
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/, {
+    message: 'Mật khẩu phải có chữ hoa, chữ thường, số, ký tự đặc biệt và không chứa khoảng trắng',
+  })
+  password!: string;
+}
 class ReviewCancellationDto { @IsBoolean() approve!:boolean; @IsOptional() @IsString() @MaxLength(500) note?:string }
 class ReviewWithdrawalDto { @IsIn(['completed','rejected']) status!:'completed'|'rejected'; @IsOptional() @IsString() @MaxLength(500) note?:string; @IsOptional() @IsString() @MaxLength(180) bankReference?:string }
 

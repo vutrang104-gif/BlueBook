@@ -451,5 +451,107 @@ rewardsMigration,
 blukCheckoutMigration,
 notificationsMigration,
 campaignsMigration,
-shippingMigration
+shippingMigration,
+{
+  id: 'version_a_saved_books',
+  sql: `
+    CREATE TABLE user_saved_books (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+      saved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (user_id, book_id)
+    );
+    CREATE INDEX idx_saved_books_book ON user_saved_books(book_id);
+  `,
+},
+{
+  id: 'version_a_profile_phone',
+  sql: 'ALTER TABLE users ADD COLUMN profile_phone VARCHAR(30);',
+},
+{
+  id: 'version_a_book_publication',
+  sql: `
+    ALTER TABLE books ADD COLUMN publication_language VARCHAR(80),
+      ADD COLUMN publication_pages INTEGER CHECK(publication_pages > 0),
+      ADD COLUMN publication_format VARCHAR(80);
+  `,
+},
+{
+  id: 'version_a_category_hierarchy',
+  sql: `
+    ALTER TABLE categories ADD COLUMN parent_id INTEGER REFERENCES categories(id) ON DELETE SET NULL;
+    ALTER TABLE categories ADD CONSTRAINT categories_not_own_parent CHECK(parent_id IS NULL OR parent_id <> id);
+    CREATE INDEX categories_parent_idx ON categories(parent_id);
+
+    INSERT INTO categories(name,slug) VALUES
+      ('Văn học','van-hoc'), ('Tâm lý & kỹ năng','tam-ly-ky-nang'),
+      ('Kinh tế & kinh doanh','kinh-te-kinh-doanh'), ('Giáo dục & ngoại ngữ','giao-duc-ngoai-ngu'),
+      ('Khoa học & tri thức','khoa-hoc-tri-thuc'), ('Thiếu nhi','thieu-nhi'),
+      ('Đời sống & nghệ thuật','doi-song-nghe-thuat') ON CONFLICT DO NOTHING;
+
+    WITH taxonomy(name,slug,parent_slug) AS (VALUES
+      ('Tiểu thuyết','tieu-thuyet','van-hoc'), ('Truyện ngắn & tản văn','truyen-ngan-tan-van','van-hoc'),
+      ('Trinh thám & kinh dị','trinh-tham-kinh-di','van-hoc'), ('Kỳ ảo & viễn tưởng','ky-ao-vien-tuong','van-hoc'), ('Kinh điển','kinh-dien','van-hoc'),
+      ('Tâm lý học','tam-ly-hoc','tam-ly-ky-nang'), ('Phát triển bản thân','phat-trien-ban-than','tam-ly-ky-nang'),
+      ('Giao tiếp & ứng xử','giao-tiep-ung-xu','tam-ly-ky-nang'), ('Thói quen & năng suất','thoi-quen-nang-suat','tam-ly-ky-nang'),
+      ('Quản trị & lãnh đạo','quan-tri-lanh-dao','kinh-te-kinh-doanh'), ('Marketing & bán hàng','marketing-ban-hang','kinh-te-kinh-doanh'),
+      ('Tài chính cá nhân','tai-chinh-ca-nhan','kinh-te-kinh-doanh'), ('Khởi nghiệp','khoi-nghiep','kinh-te-kinh-doanh'),
+      ('Học ngoại ngữ','hoc-ngoai-ngu','giao-duc-ngoai-ngu'), ('Sách tham khảo','sach-tham-khao','giao-duc-ngoai-ngu'),
+      ('Giáo trình','giao-trinh','giao-duc-ngoai-ngu'), ('Phương pháp học tập','phuong-phap-hoc-tap','giao-duc-ngoai-ngu'),
+      ('Khoa học phổ thông','khoa-hoc-pho-thong','khoa-hoc-tri-thuc'), ('Công nghệ','cong-nghe','khoa-hoc-tri-thuc'),
+      ('Lịch sử & văn hóa','lich-su-van-hoa','khoa-hoc-tri-thuc'), ('Triết học & xã hội','triet-hoc-xa-hoi','khoa-hoc-tri-thuc'),
+      ('Sách tranh','sach-tranh','thieu-nhi'), ('Truyện thiếu nhi','truyen-thieu-nhi','thieu-nhi'),
+      ('Kiến thức cho trẻ','kien-thuc-cho-tre','thieu-nhi'), ('Sách tương tác','sach-tuong-tac','thieu-nhi'),
+      ('Sức khỏe & đời sống','suc-khoe-doi-song','doi-song-nghe-thuat'), ('Nghệ thuật & thiết kế','nghe-thuat-thiet-ke','doi-song-nghe-thuat'),
+      ('Ẩm thực','am-thuc','doi-song-nghe-thuat'), ('Gia đình & nuôi dạy con','gia-dinh-nuoi-day-con','doi-song-nghe-thuat')
+    ), assigned AS (
+      UPDATE categories SET parent_id=parent.id FROM taxonomy child JOIN categories parent ON parent.slug=child.parent_slug
+      WHERE categories.parent_id IS NULL AND categories.id<>parent.id
+        AND (categories.slug=child.slug OR categories.name=child.name) RETURNING categories.id
+    )
+    INSERT INTO categories(name,slug,parent_id)
+    SELECT child.name,child.slug,parent.id FROM taxonomy child JOIN categories parent ON parent.slug=child.parent_slug
+    ON CONFLICT DO NOTHING;
+
+    UPDATE categories SET parent_id=parent.id FROM categories parent
+    WHERE categories.parent_id IS NULL AND (categories.slug,parent.slug) IN
+      (('cong-nghe','khoa-hoc-tri-thuc'),('ky-nang','tam-ly-ky-nang'),('kinh-te','kinh-te-kinh-doanh'),
+       ('giao-duc','giao-duc-ngoai-ngu'),('khoa-hoc','khoa-hoc-tri-thuc'),('nghe-thuat','doi-song-nghe-thuat'));
+  `,
+},
+{
+  id: 'version_a_password_recovery',
+  sql: `
+    ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0 CHECK(session_version>=0);
+    CREATE TABLE customer_password_resets (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      token_hash VARCHAR(64) NOT NULL UNIQUE,
+      credential_hash VARCHAR(64) NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL
+    );
+    CREATE TABLE password_reset_limits (
+      key_hash VARCHAR(64) PRIMARY KEY,
+      window_start TIMESTAMPTZ NOT NULL,
+      attempts INTEGER NOT NULL CHECK(attempts>0)
+    );
+    CREATE INDEX password_reset_limits_window ON password_reset_limits(window_start);
+  `,
+},
+{
+  id: 'version_a_legacy_category_parents',
+  sql: `
+    UPDATE categories SET parent_id=parent.id FROM categories parent
+    WHERE categories.parent_id IS NULL AND (categories.slug,parent.slug) IN
+      (('kinh-doanh','kinh-te-kinh-doanh'),
+       ('khoa-hoc-kham-pha','khoa-hoc-tri-thuc'),
+       ('nghe-thuat-sang-tao','doi-song-nghe-thuat'));
+  `,
+},
+{
+  id: 'version_a_book_badge_indexes',
+  sql: `
+    CREATE INDEX IF NOT EXISTS idx_order_items_book_order ON order_items(book_id, order_id) WHERE book_id IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS idx_books_active_release_created ON books(is_active, COALESCE(release_at, created_at) DESC, id DESC);
+  `,
+}
 ];

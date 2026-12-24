@@ -6,8 +6,8 @@ import { DB_POOL } from '../../database/database.module';
 export class CategoriesService {
   constructor(@Inject(DB_POOL) private readonly db: Pool) {}
   async list() {
-    const result = await this.db.query(`SELECT c.id,c.name,c.slug,COUNT(b.id)::int AS book_count
-      FROM categories c LEFT JOIN books b ON b.category_id=c.id AND b.is_active=TRUE
+    const result = await this.db.query(`SELECT c.id,c.name,c.slug,c.parent_id,COUNT(b.id)::int AS book_count
+      FROM categories c LEFT JOIN books b ON (b.category_id=c.id OR b.category_id IN (SELECT child.id FROM categories child WHERE child.parent_id=c.id AND child.is_active=TRUE)) AND b.is_active=TRUE
       WHERE c.is_active=TRUE
       GROUP BY c.id ORDER BY c.name COLLATE "vi-x-icu" ASC`);
     return result.rows;

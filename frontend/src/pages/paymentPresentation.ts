@@ -17,12 +17,12 @@ export function paymentPresentation(id: number, state: PaymentState, error: stri
   };
   if (state.orderStatus === 'cancelled') return { kind: 'cancelled', tone: 'neutral', title: 'Đơn hàng đã hủy', description: 'Đơn hàng không tiếp tục được xử lý. Xem chi tiết để kiểm tra thanh toán và số dư được hoàn, nếu có.' };
   if (state.orderStatus === 'rejected') return { kind: 'rejected', tone: 'danger', title: 'Đơn hàng đã bị từ chối', description: 'Xem chi tiết đơn để biết lý do và thông tin thanh toán.' };
-  if (status === 'failed') return { kind: 'failed', tone: 'danger', title: 'Thanh toán không thành công', description: 'Xem đơn hàng để kiểm tra trạng thái và sử dụng thao tác thanh toán lại nếu còn khả dụng.' };
+  if (status === 'failed') return { kind: 'failed', tone: 'danger', title: 'Thanh toán thất bại', description: 'Kiểm tra giao dịch trong ngân hàng trước khi thử lại.' };
   if (status === 'expired') return { kind: 'expired', tone: 'warning', title: 'Thanh toán đã hết hạn', description: 'Xem đơn hàng để kiểm tra các thao tác thanh toán hiện còn khả dụng.' };
-  if (status === 'cancelled') return { kind: 'payment-cancelled', tone: 'neutral', title: 'Thanh toán đã bị hủy', description: 'Trạng thái thanh toán khác với trạng thái đơn hàng. Xem đơn để kiểm tra bước tiếp theo.' };
+  if (status === 'cancelled') return { kind: 'payment-cancelled', tone: 'neutral', title: 'Đã hủy thanh toán', description: 'Bạn có thể kiểm tra đơn và Bluk trong lịch sử giao dịch.' };
   if (status === 'unpaid') return { kind: 'unpaid', tone: 'info', title: 'Đơn hàng chưa thanh toán', description: 'Kiểm tra phương thức và hướng dẫn thanh toán trong chi tiết đơn hàng.' };
   if (status === 'pending') return cancelReturn
     ? { kind: 'stopped', tone: 'warning', title: 'Bạn đã dừng thanh toán', description: 'Giao dịch chưa được xác nhận đã thanh toán. Kiểm tra trạng thái mới nhất trong đơn hàng.' }
-    : { kind: 'pending', tone: 'info', title: 'Đang xác nhận thanh toán…', description: `Đơn hàng #${id} đang chờ kết quả thanh toán. Trang sẽ cập nhật khi nhận được trạng thái mới.` };
+    : { kind: 'pending', tone: 'info', title: 'Đang xác nhận thanh toán…', description: 'Đang chờ phản hồi từ payOS. Vui lòng chưa thanh toán lại.' };
   return { kind: 'no-record', tone: 'neutral', title: 'Chưa có thông tin thanh toán', description: 'Đã tìm thấy đơn hàng nhưng chưa có bản ghi thanh toán. Xem chi tiết đơn để kiểm tra.' };
 }

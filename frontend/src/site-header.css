@@ -7,7 +7,7 @@
   pointer-events: none;
   border: 0;
   background: transparent;
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
 }
 .site-header .header-inner {
   display: grid;
@@ -49,7 +49,7 @@
 .site-header .login-button { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-radius: 22px; background: #2467d4; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
 .site-header .header-bluk-link { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 3px 10px 3px 4px; border: 1px solid #bdd3ed; border-radius: 24px; background: #e9f2ff88; color: #214d85; }
 .site-header .header-bluk-link img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; }
-.site-header .header-bluk-link strong { font: 700 15px/1.2 Inter, sans-serif; letter-spacing: -.3px; }
+.site-header .header-bluk-link strong { font: 700 15px/1.2 "Be Vietnam Pro", sans-serif; letter-spacing: -.3px; }
 .site-header .header-bluk-link small { font-size: 10px; font-weight: 500; }
 .site-header .header-bluk-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .site-header .cart-button { position: relative; }
@@ -57,13 +57,14 @@
 .site-header .detail-cart-background { position: absolute; width: 100%; height: 100%; }
 .site-header .detail-cart-icon { position: relative; width: 20px; height: 20px; }
 .site-header .account-dropdown { position: relative; display: flex; align-items: center; }
-.site-header .account-menu { position: absolute; z-index: 30; right: 0; top: calc(100% + 10px); width: 230px; padding: 9px; border: 1px solid var(--surface-border); border-radius: 10px; background: #fff; color: var(--page-ink); box-shadow: 0 15px 40px #36629326; }
-.site-header .account-menu > div { padding: 10px 11px; border-bottom: 1px solid var(--surface-border); }
+.site-header .account-menu { position: absolute; z-index: 30; right: 0; top: calc(100% + 10px); width: 272px; padding: 12px; border: 1px solid #e5dfd4; border-radius: 14px; background: #fff; color: #162e28; box-shadow: 0 16px 40px rgba(22, 46, 40, .14); }
+.site-header .account-menu > div { padding: 10px 12px 13px; margin-bottom: 6px; border-bottom: 1px solid #ebe5db; }
 .site-header .account-menu b, .site-header .account-menu small { display: block; }
-.site-header .account-menu small { margin-top: 3px; font-size: 10px; color: #647789; overflow: hidden; text-overflow: ellipsis; }
-.site-header .account-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px; border: 0; border-radius: 6px; background: transparent; text-align: left; color: inherit; font-size: 12px; }
-.site-header .account-menu button:hover { background: #eef5ff; }
-.site-header .account-menu svg { width: 16px; }
+.site-header .account-menu b { font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+.site-header .account-menu small { margin-top: 4px; font-size: 12.5px; color: #62736c; overflow: hidden; text-overflow: ellipsis; }
+.site-header .account-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 13px; border: 0; border-radius: 9px; background: transparent; text-align: left; color: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: background-color 140ms ease; }
+.site-header .account-menu button:hover { background: #f1f5f2; }
+.site-header .account-menu svg { width: 18px; height: 18px; flex: none; }
 @media (max-width: 900px) and (min-width: 601px) {
   .site-header nav { gap: 20px; }
   .site-header nav a { padding-inline: 4px;
@@ -161,4 +162,28 @@
   /* Keep the wordmark and all actions reachable alongside the mobile disclosure. */
   .site-header .header-bluk-link { width: 32px; height: 32px; padding: 2px; justify-content: center; }
   .site-header .header-bluk-link strong { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.site-shell .site-header[data-compact] .header-inner {
+  align-items: center;
+  align-content: center;
+  height: auto;
+  min-height: 78px;
+}
+
+.site-shell .site-header[data-compact] .header-actions { margin-left: auto; }
+
+.header-store-return {
+  color: #234f43;
+  font-size: 14px;
+  text-underline-offset: 3px;
+  text-decoration: none;
+}
+
+.header-store-return:hover { text-decoration: underline; }
+
+@media (max-width: 740px) {
+  .site-shell .site-header[data-compact] { min-height: 0; }
+  .site-shell .site-header[data-compact] .header-inner { min-height: 0; padding-block: 8px; }
+  .site-shell .site-header[data-compact] .header-actions { gap: 4px; }
+  .site-shell .site-header[data-compact] .header-store-return { flex-basis: 100%; order: 3; padding: 4px 0; }
 }

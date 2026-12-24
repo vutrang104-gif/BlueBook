@@ -19,6 +19,22 @@ type VoucherCardProps = {
 };
 
 export function VoucherCard({variant,benefit,code,name,status,tone,details,footer,action,selected=false,unavailable=false,scopeLabel,allowance}:VoucherCardProps){
+  if (variant === 'wallet' || variant === 'history') {
+    return <article className="version-a-wallet-ticket" data-tone={tone}>
+      <div className="version-a-wallet-stub">
+        <img src="/bluebook/version-a/account/voucher-ticket.svg" alt=""/>
+        <strong>{benefit}</strong>
+        <span title={code}>{code}</span>
+      </div>
+      <div className="version-a-wallet-ticket-body">
+        <header><strong>{status}</strong>{allowance && <span>{allowance}</span>}</header>
+        <h3>{name}</h3>
+        <div>{details}</div>
+        <small>{footer}</small>
+        {action && <footer>{action}</footer>}
+      </div>
+    </article>;
+  }
   return <article className={`voucher-ticket voucher-ticket--${variant}${selected?' is-selected':''}${unavailable?' is-unavailable':''}`}>
     <div className="voucher-ticket-stub"><strong>{benefit}</strong><small>{scopeLabel ?? 'BLUEBOOK'}</small>{allowance&&<span className="voucher-allowance">{allowance}</span>}</div>
     <div className="voucher-ticket-body">

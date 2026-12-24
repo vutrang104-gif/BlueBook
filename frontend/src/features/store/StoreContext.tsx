@@ -6,6 +6,7 @@ import type { CartLine, User } from '../../types/app';
 import type { Book } from '../../types/book';
 import { fetchBookQuotes } from '../../services/books';
 import { addCartBook, createCartReconcileSequence } from './cartState';
+import { useToast } from '../../components/Toast';
 
 interface StoreState {
   user: User | null;
@@ -20,6 +21,7 @@ interface StoreState {
   completeLogin: (user: User) => void;
   logout: () => Promise<void>;
   changeCart: (lines: CartLine[]) => void;
+  consumeOrderedItems: (items: ReadonlyArray<{ bookId: number; quantity: number }>) => void;
   addToCart: (book: Book, quantity?: number, openMiniCart?: boolean) => void;
   refreshSession: () => Promise<void>;
   reconcileCart: () => Promise<number[]>;
@@ -28,12 +30,15 @@ interface StoreState {
 const StoreContext = createContext<StoreState | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const toast = useToast();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [miniCartOpen, setMiniCartOpen] = useState(false);
   const [cart, setCart] = useState<CartLine[]>([]);
   const cartRef = useRef<CartLine[]>([]);
+  const userRef = useRef(user);
+  userRef.current = user;
   const reconcileSequenceRef = useRef(createCartReconcileSequence());
   const [cartReconciliation, setCartReconciliation] = useState<'idle' | 'checking' | 'valid' | 'error'>('idle');
   const storeCart = (next: CartLine[]) => { cartRef.current = next; setCart(next); };
@@ -66,14 +71,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     storeCart(next);
     if (user) localStorage.setItem(`bluebook-cart-${user.id}`, JSON.stringify(next));
   };
+  const consumeOrderedItems = (items: ReadonlyArray<{ bookId: number; quantity: number }>) => {
+    if (!user || userRef.current?.id !== user.id) return;
+    const ordered = new Map(items.map(item => [item.bookId, item.quantity]));
+    changeCart(cartRef.current.flatMap(line => {
+      const quantity = line.quantity - (ordered.get(line.book.id) ?? 0);
+      return quantity > 0 ? [{ ...line, quantity }] : [];
+    }));
+  };
   const addToCart = (book: Book, quantity = 1, openMiniCart = true) => {
     if (!user) { setLoginOpen(true); return; }
-    if (user.role !== 'customer' || !bookIsPurchasable(book)) return;
+    if (user.role !== 'customer') return;
+    if (!bookIsPurchasable(book)) {
+      toast.error('Sách hiện không thể thêm vào giỏ hàng.');
+      return;
+    }
+    const existingQty = cartRef.current.find(line => line.book.id === book.id)?.quantity ?? 0;
+    if (existingQty >= book.stock) {
+      toast.info(`Chỉ còn ${book.stock} cuốn trong kho.`);
+      return;
+    }
     changeCart(addCartBook(cartRef.current, book, quantity));
+    toast.success(existingQty + quantity > book.stock ? `Đã thêm tối đa ${book.stock} cuốn có sẵn trong kho.` : 'Đã thêm sách vào giỏ hàng.');
     api.trackBookEvent(book.id, 'add_to_cart').catch(() => undefined);
     if (openMiniCart) setMiniCartOpen(true);
   };
-  const completeLogin = (next: User) => { setUser(next); setLoginOpen(false); };
+  const completeLogin = (next: User) => { setUser(next); setLoginOpen(false); toast.success('Đăng nhập thành công.'); };
   const reconcileCart = useCallback(async () => {
     const requestGeneration = reconcileSequenceRef.current.begin();
     if (!user || !cartRef.current.length) { setCartReconciliation('valid'); return []; }
@@ -92,9 +115,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   }, [user]);
-  const logout = async () => { await api.logout().catch(() => undefined); setUser(null); storeCart([]); };
+  const logout = async () => { await api.logout().catch(() => undefined); setUser(null); storeCart([]); toast.info('Đã đăng xuất.'); };
   const cartCount = useMemo(() => cart.reduce((sum, line) => sum + line.quantity, 0), [cart]);
-  const value = useMemo(() => ({ user, authReady, loginOpen, miniCartOpen, cart, cartCount, cartReconciliation, setLoginOpen, setMiniCartOpen, completeLogin, logout, changeCart, addToCart, refreshSession, reconcileCart }), [user, authReady, loginOpen, miniCartOpen, cart, cartCount, cartReconciliation, refreshSession, reconcileCart]);
+  const value = useMemo(() => ({ user, authReady, loginOpen, miniCartOpen, cart, cartCount, cartReconciliation, setLoginOpen, setMiniCartOpen, completeLogin, logout, changeCart, consumeOrderedItems, addToCart, refreshSession, reconcileCart }), [user, authReady, loginOpen, miniCartOpen, cart, cartCount, cartReconciliation, refreshSession, reconcileCart]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

@@ -1,0 +1,22 @@
+.site-shell .book-pair-trigger { padding: 0; border: 0; background: transparent; color: #234f43; font: inherit; cursor: pointer; }
+.site-shell .book-pair-trigger:hover { text-decoration: underline; }
+.site-shell .book-pair-preview { width: min(814px, 94vw); max-height: 92dvh; padding: 0; border: 0; border-radius: 20px; background: #fbf8f1; color: #262234; text-align: left; }
+.book-pair-preview::backdrop { background: #21172b66; }
+.book-pair-layout { position: relative; display: grid; grid-template-columns: 40.3% 1fr; min-height: 414px; }
+.book-pair-layout > button { position: absolute; top: 17px; right: 23px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: #572136; cursor: pointer; }
+.book-pair-art { display: flex; align-items: center; justify-content: center; background: #dfe8d5; }
+.site-shell .book-pair-art img { width: 43%; height: 202px; object-fit: contain; transform: rotate(-9deg); filter: drop-shadow(4px 7px 4px #21132130); }
+.site-shell .book-pair-art img + img { margin-left: -3%; transform: rotate(9deg); }
+.book-pair-content { min-width: 0; padding: 43px 34px 30px; font: 500 16px/1.6 "Be Vietnam Pro", sans-serif; }
+.book-pair-content > span { font-size: 13px; font-weight: 700; color: #234f43; }
+.site-shell .book-pair-content h2 { margin: 22px 0 55px; font: 500 24px/1.3 "Be Vietnam Pro", sans-serif; letter-spacing: -.04em; color: #572136; }
+.book-pair-content strong { display: block; margin: 35px 0 22px; font-size: 23px; color: #234f43; }
+.site-shell .book-pair-content a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 21px; border-radius: 26px; background: #572136; color: #fff; font-size: 14px; font-weight: 650; }
+@media(max-width: 620px) {
+  .book-pair-layout { grid-template-columns: 1fr; }
+  .book-pair-art { min-height: 180px; }
+  .site-shell .book-pair-art img { width: 36%; height: 140px; }
+  .book-pair-content { padding: 22px; }
+  .site-shell .book-pair-content h2 { margin: 12px 0 20px; }
+  .book-pair-content strong { margin: 18px 0; }
+}

@@ -18,13 +18,18 @@ import { RefundsPage } from './pages/account/RefundsPage';
 import { PaymentReturnPage } from './pages/PaymentReturnPage';
 import { OrderSuccessPage } from './pages/OrderSuccessPage';
 import { NotificationsPage } from './features/notifications/Notifications';
+import { StoreEditorialPage } from './pages/StoreEditorialPage';
+import { editorialPaths } from './pages/storeEditorialData';
 import { RewardsPage } from './pages/RewardsPage';
+import { SavedBooksPage } from './pages/SavedBooksPage';
+import { PasswordResetPage } from './pages/PasswordResetPage';
+import { CustomerNotice } from './components/books/CustomerNotice';
 import type { ReactNode } from 'react';
 
 function SignedInRoute({ children, customerOnly = false }: { children: ReactNode; customerOnly?: boolean }) {
   const { user, authReady, setLoginOpen } = useStore();
   if (!authReady) return <main className="customer-page"><div className="wrap notice">Đang kiểm tra phiên đăng nhập…</div></main>;
-  if (!user) return <main className="customer-page"><section className="empty-page-state wrap"><h1>Đăng nhập để tiếp tục</h1><p>Khu vực này dành cho khách hàng BlueBook.</p><button className="primary-button" onClick={() => setLoginOpen(true)}>Đăng nhập</button></section></main>;
+  if (!user) return <CustomerNotice title="Đăng nhập để tiếp tục" description="Dùng tài khoản Bluebook để truy cập giỏ hàng, đơn hàng và thông tin đã lưu."><button onClick={() => setLoginOpen(true)}>Đăng nhập</button></CustomerNotice>;
   if (customerOnly && user.role !== 'customer') return <Navigate to="/admin" replace/>;
   return children;
 }
@@ -44,10 +49,15 @@ function AdminRoute() {
 export default function App() {
   return <Routes>
     <Route path="/admin/*" element={<AdminRoute/>}/>
+    <Route path="/reset-password" element={<PasswordResetPage/>}/>
     <Route element={<SiteLayout/>}>
       <Route path="/" element={<HomePage/>}/>
+      <Route path="/vouchers" element={<HomePage vouchersOnly/>}/>
       <Route path="/books" element={<BooksPage/>}/>
       <Route path="/books/:id" element={<BookDetailPage/>}/>
+      {editorialPaths.map(path => <Route key={path} path={path} element={<StoreEditorialPage/>}/>)}
+      <Route path="/category/:categorySlug" element={<StoreEditorialPage/>}/>
+      <Route path="/saved" element={<CustomerRoute><SavedBooksPage/></CustomerRoute>}/>
       <Route path="/notifications" element={<CustomerRoute><NotificationsPage/></CustomerRoute>}/>
       <Route path="/rewards" element={<SignedInRoute><RewardsPage/></SignedInRoute>}/>
       <Route path="/cart" element={<CustomerRoute><CartPage/></CustomerRoute>}/>

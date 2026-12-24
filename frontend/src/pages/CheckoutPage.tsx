@@ -1,16 +1,18 @@
 import { Action } from "../components/Action";
+import { BookThumbnail } from '../components/books/BookArtwork';
 import { useToast } from '../components/Toast';
 import { ApiError } from '../services/ApiError';
 import { createQuoteSequence, currentQuote } from '../features/store/checkoutQuoteState';
-import { checkoutVoucherCandidates, createVoucherModalSession, emptyVoucherModal, voucherCodeValidation, voucherModalReducer } from '../features/store/voucherPickerState';
+import { createVoucherModalSession, emptyVoucherModal, voucherCodeValidation, voucherModalReducer } from '../features/store/voucherPickerState';
 import { voucherAllowanceLabel } from '../features/store/voucherAllowance';
 import type { VoucherCandidate } from '../types/app';
-import { Check, MapPin, Plus, TicketPercent, X } from "lucide-react";
+import { Check, Plus, TicketPercent, X } from "lucide-react";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AddressForm } from "../features/addresses/AddressForm";
-import { VoucherCard } from "../components/VoucherCard";
+import { CheckoutAddressPicker } from "../features/addresses/CheckoutAddressPicker";
+import { formatAddressPhone, fullAddress } from "../features/addresses/addressText";
 import { useStore } from "../features/store/StoreContext";
 import { cartLineAvailability } from "../features/store/cartState";
 import { api } from "../services/api";
@@ -29,28 +31,6 @@ const voucherBenefit = (voucher: Pick<SavedVoucher,"discountType"|"discountValue
   voucher.discountType === "percentage"
     ? `${voucher.discountValue}%`
     : money.format(voucher.discountValue);
-const voucherStatus = (voucher: Pick<SavedVoucher,"discountType"|"discountValue"|"status"|"scope">) =>
-  voucher.status === "active"
-    ? "Đang diễn ra"
-    : voucher.status === "scheduled"
-      ? "Sắp diễn ra"
-      : voucher.status === "expired"
-        ? "Đã hết hạn"
-        : voucher.status === "exhausted"
-          ? "Đã hết lượt"
-          : voucher.status === "user_exhausted"
-            ? "Bạn đã dùng hết lượt"
-            : "Đã tắt";
-const voucherScope = (voucher: Pick<SavedVoucher,"discountType"|"discountValue"|"status"|"scope">) =>
-  voucher.scope === "order"
-    ? "Toàn đơn"
-    : voucher.scope === "book"
-      ? "Theo sách"
-      : "Theo thể loại";
-const fullAddress = (address: Address | AddressInput) =>
-  [address.addressLine, address.ward, address.province]
-    .filter(Boolean)
-    .join(", ");
 type StoredAddressDraft = { value: AddressInput; confirmed: boolean };
 type StoredCheckoutIntent = { key: string; cartSignature: string };
 const readAddressDraft = (key: string): StoredAddressDraft | null => {
@@ -66,11 +46,15 @@ const readAddressDraft = (key: string): StoredAddressDraft | null => {
 export function CheckoutPage() {
   const toast=useToast();
   const navigate = useNavigate();
-  const { cart: allCart, changeCart, user, reconcileCart, cartReconciliation } =
+  const { cart: allCart, consumeOrderedItems, user, reconcileCart, cartReconciliation } =
     useStore();
   const [searchParams] = useSearchParams();
   const selectedIds = searchParams.has('books') ? new Set((searchParams.get('books') || '').split(',').map(Number)) : null;
-  const cart = selectedIds ? allCart.filter(line => selectedIds.has(line.book.id)) : allCart;
+  const requestedQuantity = Number(searchParams.get('quantity'));
+  const selectedLines = selectedIds ? allCart.filter(line => selectedIds.has(line.book.id)) : allCart;
+  const cart = selectedIds?.size === 1 && Number.isSafeInteger(requestedQuantity) && requestedQuantity > 0
+    ? selectedLines.map(line => ({ ...line, quantity: Math.min(line.quantity, requestedQuantity) }))
+    : selectedLines;
   const draftKey = `bluebook-checkout-address-${user?.id || "guest"}`;
   const intentKey = `bluebook-checkout-intent-${user?.id || "guest"}`;
   const cartSignature = [...cart]
@@ -99,6 +83,7 @@ export function CheckoutPage() {
     restoredDraft?.value || null,
   );
   const [adding, setAdding] = useState(false);
+  const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [choosingAddress, setChoosingAddress] = useState(false);
   const [orderNote, setOrderNote] = useState("");
   const [loading, setLoading] = useState(true);
@@ -125,18 +110,23 @@ export function CheckoutPage() {
   const quoteKey=cartSignature+'|'+appliedCode+'|'+cartReconciliation+'|'+useBluk;
   const [quoteState,setQuoteState]=useState<{key:string;value:PricingQuote}|null>(null);
   const quote=currentQuote(quoteState,quoteKey);
+  const coveredByBluk = !!quote?.blukUsed && quote.cashPayable === 0;
   const setQuote=(value:PricingQuote|null)=>setQuoteState(value?{key:quoteKey,value}:null);
   const quoteSequence=useRef(createQuoteSequence());quoteSequence.current.setInput(quoteKey);
   const candidateSequence=useRef(createQuoteSequence());candidateSequence.current.setInput(cartSignature+'|'+cartReconciliation);
   const [candidates,setCandidates]=useState<VoucherCandidate[]>([]),[candidateKey,setCandidateKey]=useState(''),[candidateError,setCandidateError]=useState(''),[candidateLoading,setCandidateLoading]=useState(false),[candidateRefresh,setCandidateRefresh]=useState(0);
   const refreshCandidates=()=>setCandidateRefresh(current=>current+1);
   const candidateInput=cartSignature+'|'+cartReconciliation;
-  const pickerCandidates=checkoutVoucherCandidates(candidates);
+  const pickerCandidates=candidates;
   useEffect(()=>{setCandidateLoading(true);setCandidateError('');setCandidates([]);if(!cart.length||cartReconciliation!=='valid'){setCandidateLoading(false);return}const request=candidateSequence.current.begin();api.voucherCandidates(quoteItems()).then(next=>{if(request.isCurrent()){setCandidates(next);setCandidateKey(candidateInput)}}).catch(cause=>{if(request.isCurrent())setCandidateError((cause as Error).message)}).finally(()=>{if(request.isCurrent())setCandidateLoading(false)});return()=>candidateSequence.current.invalidate()},[candidateInput,candidateRefresh]);
   const [savedVouchers, setSavedVouchers] = useState<SavedVoucher[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [voucherChoice, setVoucherChoice] = useState('');
+  const selectedCandidate = pickerCandidates.find(item => item.code === voucherChoice && item.eligible)
+    || pickerCandidates.find(item => item.code === appliedCode && item.eligible)
+    || pickerCandidates.find(item => item.eligible);
   const pickerDialog=useRef<HTMLElement>(null),pickerInput=useRef<HTMLInputElement>(null),pickerTrigger=useRef<HTMLButtonElement>(null);
-  const openPicker=()=>{modalSession.current.reset();dispatchVoucher({type:'reset'});setPickerOpen(true);refreshCandidates()};
+  const openPicker=()=>{modalSession.current.reset();dispatchVoucher({type:'reset'});setVoucherChoice('');setPickerOpen(true);refreshCandidates()};
   const closePicker=()=>{
     modalSession.current.reset();dispatchVoucher({type:'reset'});setPickerOpen(false);
     quoteSequence.current.invalidate();setBusy(false);setQuoteRefresh(current=>current+1);
@@ -206,6 +196,7 @@ export function CheckoutPage() {
     });return()=>quoteSequence.current.invalidate();
   },[quoteKey,quoteRefresh]);
   const rememberDraft = (value: AddressInput) => {
+    if (editingAddress) return;
     sessionStorage.setItem(
       draftKey,
       JSON.stringify({ value, confirmed: false } satisfies StoredAddressDraft),
@@ -215,12 +206,21 @@ export function CheckoutPage() {
     sessionStorage.removeItem(draftKey);
     setFormDraft(null);
   };
+  const startAddingAddress = () => {
+    clearDraft();
+    setEditingAddress(null);
+    setChoosingAddress(false);
+    setAdding(true);
+    setAddressError("");
+  };
   const useNewAddress = async (value: AddressInput) => {
     setError("");
     setBusy(true);
     try {
-      const saved = await api.createAddress({ ...value, isDefault: true });
-      setAddresses((current) => [
+      const saved = editingAddress
+        ? await api.updateAddress(editingAddress.id, value)
+        : await api.createAddress({ ...value, isDefault: true });
+      setAddresses((current) => editingAddress ? current.map(address => address.id === saved.id ? saved : address) : [
         ...current.map((address) =>
           saved.isDefault ? { ...address, isDefault: false } : address,
         ),
@@ -230,7 +230,9 @@ export function CheckoutPage() {
       setAddressError("");
       clearDraft();
       setAdding(false);
+      setEditingAddress(null);
       setChoosingAddress(false);
+      toast.success(editingAddress ? "Đã cập nhật địa chỉ." : "Đã lưu địa chỉ.");
     } catch (reason) {
       setError(
         reason instanceof Error ? reason.message : "Không thể lưu địa chỉ",
@@ -251,7 +253,7 @@ export function CheckoutPage() {
     const validation=voucherCodeValidation(code);if(validation){if(fromInput)setVoucherError(validation);return}
     setBusy(true);setCheckingCode(fromInput);setPickerActionError('');setQuote(null);const request=quoteSequence.current.begin();
     const inSession=modalSession.current.capture();
-    try{const next=await api.quoteOrder({useBluk,items:quoteItems(),voucherCode:code});if(!request.isCurrent()||!inSession())return;const normalized=next.promotion?.code||'';setAppliedCode(normalized);setVoucherError('');setQuoteState({key:cartSignature+'|'+normalized+'|'+cartReconciliation+'|'+useBluk,value:next});closePicker();refreshCandidates();}
+    try{const next=await api.quoteOrder({useBluk,items:quoteItems(),voucherCode:code});if(!request.isCurrent()||!inSession())return;const normalized=next.promotion?.code||'';setAppliedCode(normalized);setVoucherError('');setQuoteState({key:cartSignature+'|'+normalized+'|'+cartReconciliation+'|'+useBluk,value:next});closePicker();refreshCandidates();if(normalized)toast.success(`Đã áp dụng mã ${normalized}.`);}
     catch(cause){
       if(!request.isCurrent()||!inSession())return;
       if(fromInput)setVoucherError((cause as Error).message);else setPickerActionError((cause as Error).message);refreshCandidates();
@@ -259,8 +261,8 @@ export function CheckoutPage() {
       catch(previousError){if(!request.isCurrent())return;if(appliedCode&&previousError instanceof ApiError&&previousError.code?.startsWith('PROMOTION_')){setAppliedCode('');setQuote(null)}else setError((previousError as Error).message)}
     }finally{if(inSession()){setBusy(false);setCheckingCode(false)}}
   };
-  const applyVoucher=()=>applyCode(voucherDraft,true);
-  const applySavedVoucher=(voucher:VoucherCandidate)=>{if(voucher.eligible)return applyCode(voucher.code)};
+  const applyVoucher = () => voucherDraft.trim() || !selectedCandidate
+    ? applyCode(voucherDraft, true) : applyCode(selectedCandidate.code);
   const saveAppliedVoucher = async () => {
     if (!appliedCode||busy) return;
     setBusy(true);
@@ -279,7 +281,7 @@ export function CheckoutPage() {
       if(inSession()){setBusy(false);setCheckingCode(false)}
     }
   };
-  const removeVoucher=()=>{if(busy)return;quoteSequence.current.invalidate();setQuote(null);setAppliedCode('');dispatchVoucher({type:'reset'});setError('');refreshCandidates()};
+  const removeVoucher=()=>{if(busy)return;quoteSequence.current.invalidate();setQuote(null);setAppliedCode('');dispatchVoucher({type:'reset'});setError('');refreshCandidates();toast.info('Đã bỏ mã giảm giá.');};
   const hasStockIssue =
     cartReconciliation !== "valid" ||
     cart.some((line) => cartLineAvailability(line) !== "available");
@@ -307,6 +309,7 @@ export function CheckoutPage() {
         );
       const addressId = selected.id;
       const checkoutIntent = getCheckoutIntent();
+      const orderedItems = quoteItems();
       const order = await api.checkout({
         idempotencyKey: checkoutIntent.key,
         useBluk,
@@ -314,10 +317,7 @@ export function CheckoutPage() {
         addressId,
         voucherCode: appliedCode || undefined,
         note: orderNote.trim(),
-        items: cart.map((line) => ({
-          bookId: line.book.id,
-          quantity: line.quantity,
-        })),
+        items: orderedItems,
       });
       if (order.status === 'cancelled' || order.status === 'rejected') {
         sessionStorage.removeItem(intentKey);
@@ -325,7 +325,7 @@ export function CheckoutPage() {
       }
       sessionStorage.removeItem(intentKey);
       clearDraft();
-      changeCart(allCart.filter(line => !cart.some(ordered => ordered.book.id === line.book.id)));
+      consumeOrderedItems(orderedItems);
       if (paymentMethod === "payos" && order.payment?.checkoutUrl) {
         window.location.assign(order.payment.checkoutUrl);
         return;
@@ -346,24 +346,23 @@ export function CheckoutPage() {
   };
   if (!cart.length)
     return (
-      <main className="customer-page">
-        <section className="empty-page-state wrap">
-          <MapPin />
-          <h1>Chưa có sách để đặt</h1>
-          <p>Hãy thêm sách vào giỏ trước khi chọn địa chỉ giao hàng.</p>
-          <Link className="primary-button" to="/books">
-            Khám phá tủ sách
-          </Link>
+      <main className="commerce-empty-checkout commerce-wrap">
+        <section className="commerce-empty-panel">
+          <div>
+            <h1>Chưa có sách để đặt</h1>
+            <p>Hãy chọn sách trước khi thanh toán.</p>
+            <Link className="commerce-primary" to="/books">Khám phá sách</Link>
+          </div>
+          <div className="commerce-empty-art" aria-hidden="true">
+            <img src="/bluebook/version-a/home/orange-book.png" alt=""/>
+            <img src="/bluebook/version-a/home/midnight-book.png" alt=""/>
+          </div>
         </section>
       </main>
     );
   return (
-    <main className="customer-page checkout-page">
-      <nav className="wrap bb-breadcrumb" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span>/</span><Link to="/cart">Giỏ hàng</Link><span>/</span><span>Thanh toán</span></nav>
-      <div className="wrap page-heading">
-        <h1>Thanh toán</h1>
-        <p>Kiểm tra sách và thông tin giao hàng.</p>
-      </div>
+    <main className="customer-page checkout-page version-a-checkout">
+      <h1 className="rewards-sr-only">Đặt hàng</h1>
       <div className="wrap checkout-shell">
         <section className="checkout-composition">
           <div
@@ -374,7 +373,7 @@ export function CheckoutPage() {
           >
             <div className="panel-heading">
               <div>
-                <h2>Thông tin giao hàng</h2>
+                <h2>Địa chỉ nhận sách</h2>
               </div>
             </div>
             {loading ? (
@@ -382,9 +381,9 @@ export function CheckoutPage() {
             ) : adding || addresses.length === 0 ? (
               <div className="checkout-new-address">
                 <AddressForm density="comfortable"
-                  initial={formDraft}
+                  initial={editingAddress || formDraft}
                   busy={busy}
-                  submitLabel="Lưu địa chỉ"
+                  submitLabel={editingAddress ? "Lưu thay đổi" : "Lưu địa chỉ"}
                   showDefaultOption={false}
                   administrativeMode
                   onChange={rememberDraft}
@@ -392,6 +391,7 @@ export function CheckoutPage() {
                     addresses.length
                       ? () => {
                           clearDraft();
+                          setEditingAddress(null);
                           setAdding(false);
                         }
                       : undefined
@@ -407,56 +407,37 @@ export function CheckoutPage() {
                       <b>{selected.recipientName}</b>
                       {selected.isDefault && <i>Mặc định</i>}
                     </div>
-                    <span>{selected.phone}</span>
+                    <span>{formatAddressPhone(selected.phone)}</span>
                     <p>{fullAddress(selected)}</p>
                   </div>
                 )}
                 <div className="checkout-address-actions">
+                  {selected && <button className="text-button" type="button" onClick={() => { clearDraft(); setEditingAddress(selected); setAdding(true); setAddressError(""); }}>Sửa địa chỉ</button>}
                   {addresses.length >= 2 && (
                     <button
                       className="text-button"
-                      onClick={() => setChoosingAddress(!choosingAddress)}
+                      aria-haspopup="dialog"
+                      onClick={() => setChoosingAddress(true)}
                     >
-                      Chọn địa chỉ khác
+                      Thay đổi →
                     </button>
                   )}
                   <button
                     className="text-button"
-                    onClick={() => {
-                      clearDraft();
-                      setChoosingAddress(false);
-                      setAdding(true);
-                      setAddressError("");
-                    }}
+                    onClick={startAddingAddress}
                   >
                     <Plus /> Thêm địa chỉ
                   </button>
                 </div>
                 {choosingAddress && (
-                  <div className="checkout-addresses">
-                    {addresses.map((address) => (
-                      <button
-                        key={address.id}
-                        className={selectedId === address.id ? "selected" : ""}
-                        onClick={() => {
-                          setSelectedId(address.id);
-                          setAddressError("");
-                          clearDraft();
-                          setChoosingAddress(false);
-                        }}
-                      >
-                        <span className="address-radio">
-                          {selectedId === address.id && <Check />}
-                        </span>
-                        <span>
-                          <b>{address.recipientName}</b>
-                          <small>{address.phone}</small>
-                          <p>{fullAddress(address)}</p>
-                        </span>
-                        {address.isDefault && <i>Mặc định</i>}
-                      </button>
-                    ))}
-                  </div>
+                  <CheckoutAddressPicker addresses={addresses} current={selectedId}
+                    onClose={() => setChoosingAddress(false)} onAdd={startAddingAddress}
+                    onSelect={id => {
+                      setSelectedId(id);
+                      setAddressError("");
+                      clearDraft();
+                      setChoosingAddress(false);
+                    }}/>
                 )}
               </>
             )}
@@ -471,7 +452,7 @@ export function CheckoutPage() {
               </div>
             )}
             <label className="order-note">
-              Ghi chú cho đơn hàng
+              Lời nhắn cho nhà sách
               <textarea
                 data-control="" data-density="comfortable"
                 value={orderNote}
@@ -479,38 +460,38 @@ export function CheckoutPage() {
                 placeholder="Ví dụ: gọi trước khi giao..."
               />
             </label>
-            <fieldset className="checkout-payment-method">
+            {coveredByBluk ? <section className="checkout-bluk-payment" aria-label="Thanh toán bằng Bluk">
+              <h2>Thanh toán bằng Bluk</h2>
+              <dl>
+                <div><dt>Số dư hiện có</dt><dd>{quote.blukBalance.toLocaleString('vi-VN')} Bluk</dd></div>
+                <div><dt>Sử dụng cho đơn này</dt><dd>−{quote.blukUsed.toLocaleString('vi-VN')} Bluk</dd></div>
+                <div><dt>Số dư sau khi đặt hàng</dt><dd>{(quote.blukBalance - quote.blukUsed).toLocaleString('vi-VN')} Bluk</dd></div>
+              </dl>
+            </section> : <fieldset className="checkout-payment-method">
               <legend>Phương thức thanh toán</legend>
               <label><input type="radio" name="payment" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')}/><span>Thanh toán khi nhận hàng (COD)<small>Thanh toán cho đơn vị vận chuyển khi nhận sách.</small></span></label>
               <label><input type="radio" name="payment" checked={paymentMethod === 'payos'} onChange={() => setPaymentMethod('payos')}/><span>Thanh toán online qua QR ngân hàng<small>Chuyển tới payOS để thanh toán bằng VietQR.</small></span></label>
-            </fieldset>
+            </fieldset>}
           </div>
           <div className="checkout-column checkout-order-column">
             <div className="panel-heading">
               <div>
-                <h2>Sách trong đơn</h2>
+                <h2>Đơn của bạn</h2>
               </div>
-              <small>{count} sản phẩm</small>
+              <small>{count} cuốn</small>
             </div>
             <div className="checkout-items">
               {cart.map((line) => (
                 <div key={line.book.id}>
-                  <div
-                    className="checkout-thumb"
-                    style={{
-                      backgroundImage: line.book.image_url
-                        ? `url(${line.book.image_url})`
-                        : undefined,
-                    }}
-                  >
-                    {!line.book.image_url && line.book.title.slice(0, 1)}
+                  <div className="checkout-thumb">
+                    <BookThumbnail book={line.book} fallback={line.book.title.slice(0, 1)}/>
                   </div>
                   <span>
                     <b>{line.book.title}</b>
                     <small>{line.book.author}</small>
                   </span>
                   <small className="checkout-item-quantity">
-                    SL {line.quantity}
+                    {line.quantity} cuốn
                   </small>
                   <strong>
                     {money.format(line.book.price * line.quantity)}
@@ -546,7 +527,7 @@ export function CheckoutPage() {
                 </span>
               </div>
               <div className="checkout-bluk-row">
-                <img src="/rewards-assets/bluk-coin.png" alt="" width="30" height="30"/>
+                <span className="bluk-coin-art" aria-hidden="true"/>
                 <div><b>Sử dụng Bluk</b><small>Số dư: {quote ? quote.blukBalance.toLocaleString('vi-VN') : '…'} Bluk</small>
                   {useBluk && !!quote?.blukUsed && <small className="bluk-applied">Đã áp dụng {quote.blukUsed.toLocaleString('vi-VN')} Bluk</small>}
                 </div>
@@ -556,7 +537,7 @@ export function CheckoutPage() {
               </div>
               <dl>
                 <div>
-                  <dt>Tạm tính</dt>
+                  <dt>Tiền sách</dt>
                   <dd>{money.format(quote?.grossSubtotal ?? total)}</dd>
                 </div>
                 {Boolean(quote?.promotionDiscount) && (
@@ -574,12 +555,6 @@ export function CheckoutPage() {
                     <dd>-{money.format(quote!.vipDiscount)}</dd>
                   </div>
                 )}
-                {Boolean(quote?.totalDiscount) && (
-                  <div>
-                    <dt>Tổng giảm</dt>
-                    <dd>-{money.format(quote!.totalDiscount)}</dd>
-                  </div>
-                )}
                 <div>
                   <dt>Giao hàng</dt>
                   <dd>Xác nhận sau</dd>
@@ -587,8 +562,8 @@ export function CheckoutPage() {
                 {!!quote?.blukUsed && <div className="checkout-bluk-summary"><dt>Bluk</dt><dd>-{money.format(quote.blukUsed)}</dd></div>}
               </dl>
               <div className="checkout-total-row">
-                <span>Thành tiền</span>
-                <strong>{money.format(quote?.finalTotal ?? total)}</strong>
+                <span>Còn phải trả</span>
+                <strong>{quote ? money.format(quote.cashPayable) : 'Đang xác nhận…'}</strong>
               </div>
               {hasStockIssue && (
                 <div className="form-error">
@@ -607,9 +582,7 @@ export function CheckoutPage() {
                   }
                   onClick={placeOrder}
                 >
-                  {paymentMethod === "payos"
-                      ? `Đặt hàng & thanh toán · ${money.format(quote?.finalTotal ?? total)}`
-                      : `Đặt đơn · ${money.format(quote?.finalTotal ?? total)}`}
+                  {paymentMethod === "payos" && quote?.cashPayable !== 0 ? "Thanh toán qua payOS" : "Xác nhận đặt hàng"}
                 </Action>
                 <small>{quote?.cashPayable === 0 ? "Đơn hàng không còn tiền cần thanh toán." : paymentMethod === "payos" ? "Bạn sẽ được chuyển tới payOS để thanh toán VietQR." : "Thanh toán khi nhận hàng."}</small>
               </div>
@@ -626,23 +599,20 @@ export function CheckoutPage() {
         >
           <section
             ref={pickerDialog}
-            className="voucher-picker"
+            className="voucher-picker version-a-voucher-picker"
             role="dialog"
             aria-modal="true"
-            aria-label="Chọn mã giảm giá"
+            aria-label="Chọn voucher"
           >
             <header>
-              <div>
-                <span>VOUCHER BLUEBOOK</span>
-                <h2>Chọn mã giảm giá</h2>
-              </div>
+              <h2>Chọn voucher</h2>
               <button onClick={closePicker} aria-label="Đóng">
                 <X />
               </button>
             </header>
               <section className="voucher-picker-code">
-                <label htmlFor="checkout-voucher-code">NHẬP MÃ</label>
-                <form className="voucher-entry" onSubmit={event=>{event.preventDefault();void applyVoucher()}}>
+                <label htmlFor="checkout-voucher-code">Nhập mã voucher</label>
+                <form id="checkout-voucher-form" className="voucher-entry" onSubmit={event=>{event.preventDefault();void applyVoucher()}}>
                   <input
                     id="checkout-voucher-code"
                     ref={pickerInput}
@@ -651,17 +621,9 @@ export function CheckoutPage() {
                     aria-describedby={voucherError?'checkout-voucher-error':undefined}
                     value={voucherDraft}
                     onChange={event=>dispatchVoucher({type:'edit',value:event.target.value.toUpperCase()})}
-                    placeholder="Nhập mã khuyến mãi..."
+                    placeholder="Nhập mã ưu đãi"
                   />
-                  <button
-                    type="submit"
-                    disabled={busy}
-                  >
-                    Áp dụng
-                  </button>
                 </form>
-                {checkingCode&&<p className="voucher-entry-loading" role="status">Đang kiểm tra voucher…</p>}
-                {voucherError&&<p id="checkout-voucher-error" className="voucher-entry-error" role="alert">{voucherError}</p>}
                 {appliedCode && quote?.promotion && (
                   <div className="picker-save-action">
                     {savedVouchers.some((item) => item.code === appliedCode) ? (
@@ -676,21 +638,38 @@ export function CheckoutPage() {
                     )}
                   </div>
                 )}
-                {pickerActionError && <div className="form-error" role="alert">{pickerActionError}</div>}
               </section>
             <div className="voucher-picker-body">
-              <section>
-                <label>VOUCHER CỦA BẠN</label>
-                <div className="picker-voucher-list">
-                  {candidateLoading?<p>Đang kiểm tra voucher…</p>:candidateError?<div className="form-error" role="alert">{candidateError}</div>:candidateKey!==candidateInput?<p>Đang kiểm tra voucher…</p>:!pickerCandidates.length?<p className="picker-empty">Chưa có voucher còn hiệu lực trong ví.</p>:[true,false].map(eligible=>{
-                    const group=pickerCandidates.filter(voucher=>voucher.eligible===eligible);return group.length>0&&<div key={String(eligible)}><h3 className="voucher-group-heading">{eligible?'Voucher khả dụng':'Voucher chưa đủ điều kiện'}</h3>{group.map(voucher=><div key={voucher.promotionId}><VoucherCard variant="picker" allowance={voucherAllowanceLabel(voucher)} benefit={voucherBenefit(voucher)} code={voucher.code} name={voucher.name} status={voucherStatus(voucher)} tone={voucher.status} selected={appliedCode===voucher.code} unavailable={!voucher.eligible} details={<>{voucherScope(voucher)}{voucher.minimumOrderAmount>0&&` · Đơn từ ${money.format(voucher.minimumOrderAmount)}`}{voucher.eligible&&<p>Đơn này tiết kiệm {money.format(voucher.estimatedSavings)}</p>}</>} footer={`HSD ${new Date(voucher.endAt).toLocaleDateString('vi-VN')}`} action={<button disabled={busy||!voucher.eligible||appliedCode===voucher.code} onClick={()=>void applySavedVoucher(voucher)}>{appliedCode===voucher.code?'Đang áp dụng':'Áp dụng'}</button>}/>{!voucher.eligible&&<p className="voucher-ineligible-reason">{voucher.reasonMessage}</p>}</div>)}</div>
+              {candidateError ? <p className="form-error" role="alert">{candidateError}</p> :
+                candidateLoading || candidateKey !== candidateInput ? <p role="status">Đang kiểm tra voucher…</p> :
+                !pickerCandidates.length ? <p>Bạn chưa có voucher nào trong ví.</p> :
+                <div className="checkout-voucher-groups">
+                  {[true, false].map(eligible => {
+                    const group = pickerCandidates.filter(voucher => voucher.eligible === eligible);
+                    if (!group.length) return null;
+                    return <fieldset key={String(eligible)}>
+                      <legend>{eligible ? 'Có thể sử dụng' : 'Không khả dụng'} <span>({group.length})</span></legend>
+                      {group.map(voucher => <label key={voucher.promotionId} className="checkout-voucher-option">
+                        <input type="radio" name="checkout-vouchers" disabled={busy || !voucher.eligible}
+                          checked={voucherDraft.trim() === '' && selectedCandidate?.code === voucher.code}
+                          onChange={() => { setVoucherChoice(voucher.code); dispatchVoucher({type:'edit',value:''}); setPickerActionError(''); }}/>
+                        <span className="checkout-voucher-benefit">{voucherBenefit(voucher)}</span>
+                        <span className="checkout-voucher-info"><strong>{voucher.name}</strong><small>{voucher.code} · HSD {new Date(voucher.endAt).toLocaleDateString('vi-VN')}</small>
+                          <span>{voucher.eligible ? `Tiết kiệm ${money.format(voucher.estimatedSavings)}` : voucher.reasonMessage || 'Voucher không khả dụng cho đơn hàng này.'}
+                            {voucher.eligible && voucherAllowanceLabel(voucher) && ` · ${voucherAllowanceLabel(voucher)}`}</span>
+                        </span>
+                      </label>)}
+                    </fieldset>;
                   })}
-                </div>
-              </section>
+                </div>}
             </div>
             <footer>
+              <button type="submit" form="checkout-voucher-form" disabled={busy || (!voucherDraft.trim() && !selectedCandidate)}>Áp dụng voucher</button>
               <button onClick={closePicker}>Hủy</button>
             </footer>
+            {checkingCode && <p role="status">Đang kiểm tra voucher…</p>}
+            {voucherError && <p id="checkout-voucher-error" className="voucher-entry-error" role="alert">{voucherError}</p>}
+            {pickerActionError && <p className="form-error" role="alert">{pickerActionError}</p>}
           </section>
         </div>,document.body
       )}

@@ -93,7 +93,13 @@ export class PayOSProvider {
 
   async verify(body: PayOSWebhookBody) {
     try {
-      return await this.sdk().webhooks.verify(body as never);
+      const data = await this.sdk().webhooks.verify(body as never);
+      if (!Number.isSafeInteger(data.orderCode) || data.orderCode <= 0 ||
+          !Number.isSafeInteger(data.amount) || data.amount <= 0 ||
+          typeof data.code !== "string" || !data.code.trim() || data.currency !== "VND") {
+        throw new Error("Incomplete or invalid signed payment data");
+      }
+      return data;
     } catch {
       throw new BadGatewayException("Chữ ký webhook payOS không hợp lệ");
     }

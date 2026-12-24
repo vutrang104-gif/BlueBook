@@ -27,7 +27,9 @@ export class NotificationsController {
     @Query('limit')
     limit?: string, 
     @Query('category')
-    category?: string) { return this.service.list(this.customer(req), page === undefined ? 1 : Number(page), limit === undefined ? 20 : Number(limit), category); }
+    category?: string,
+    @Query('unread')
+    unread?: string) { return this.service.list(this.customer(req), page === undefined ? 1 : Number(page), limit === undefined ? 20 : Number(limit), category, unread === 'true'); }
     @Get('notifications/unread-count')
     count(
     @Req()

@@ -8,5 +8,6 @@ export interface SessionUser {
   avatarUrl: string | null;
   role: UserRole;
   status: 'active' | 'disabled';
+  sessionVersion?: number;
 }
 export interface AuthRequest extends Request { user: SessionUser }

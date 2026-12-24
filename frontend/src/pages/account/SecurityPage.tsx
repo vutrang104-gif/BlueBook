@@ -1,203 +1,153 @@
-import { Action } from "../../components/Action";
-import { ShieldCheck, Eye, EyeOff } from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "../../services/api";
-import type { AccountProfile } from "../../types/app";
-import { AccountModal } from './AccountModal';
+import { Check, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../../services/api';
+import { useToast } from '../../components/Toast';
+import type { AccountProfile } from '../../types/app';
+import './account-membership-security.css';
+
+const emptyForm = { current: '', next: '', confirm: '' };
+const passwordFields = [
+  ['current', 'Mật khẩu hiện tại', 'Nhập mật khẩu hiện tại', 'current-password'],
+  ['next', 'Mật khẩu mới', 'Nhập mật khẩu mới', 'new-password'],
+  ['confirm', 'Xác nhận mật khẩu', 'Nhập lại mật khẩu mới', 'new-password'],
+] as const;
+
+const formatDate = (value?: string) => (value ? new Date(value).toLocaleDateString('vi-VN') : '—');
 
 export function SecurityPage() {
+  const toast = useToast();
   const [profile, setProfile] = useState<AccountProfile | null>(null);
-  const [form, setForm] = useState({ current: "", next: "", confirm: "" });
-  const [visible, setVisible] = useState<Record<string, boolean>>({});
+  const [form, setForm] = useState(emptyForm);
+  const [visible, setVisible] = useState<Partial<Record<keyof typeof emptyForm, boolean>>>({});
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    api
-      .accountProfile()
-      .then(setProfile)
-      .catch((reason) =>
-        setError(
-          reason instanceof Error ? reason.message : "Không tải được tài khoản",
-        ),
-      );
-  }, []);
-  const submit = async (event: React.FormEvent) => {
+    let active = true;
+    api.accountProfile().then(value => { if (active) setProfile(value); }).catch(() => {
+      if (active) setError('Không tải được thông tin bảo mật.');
+    });
+    return () => { active = false; };
+  }, [attempt]);
+
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    setError("");
-    setMessage("");
-    if (form.next !== form.confirm)
-      return setError("Mật khẩu xác nhận không khớp");
+    setMessage('');
+    if (form.next !== form.confirm) {
+      setError('Mật khẩu xác nhận không khớp.');
+      return;
+    }
+    setError('');
     setBusy(true);
     try {
       await api.changePassword(form.current, form.next);
-      setForm({ current: "", next: "", confirm: "" });
-      setMessage("Đã đổi mật khẩu thành công.");
-      setEditing(false);
+      setForm(emptyForm);
+      setVisible({});
+      setMessage('Đã đổi mật khẩu thành công.');
+      toast.success('Đã đổi mật khẩu thành công.');
     } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Không thể đổi mật khẩu",
-      );
+      const msg = reason instanceof Error ? reason.message : 'Không thể đổi mật khẩu.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
   };
-  if (!profile)
-    return (
-      <div className="notice">{error || "Đang tải thông tin bảo mật…"}</div>
-    );
-  return (
-    <div className="security-page">
-      <div className="account-section-heading">
-        <h2>Bảo mật</h2>
-        <p>Cập nhật mật khẩu để bảo vệ tài khoản BlueBook của bạn.</p>
-      </div>
-      {message && <div className="form-success" role="status">{message}</div>}
-      {profile?.authProvider === "google" ? (
-        <div className="provider-note">
-          <ShieldCheck />
-          <div>
-            <b>Tài khoản được bảo vệ bởi Google</b>
-            <p>
-              Bạn đăng nhập bằng Google nên không có mật khẩu cục bộ tại
-              BlueBook.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <><div className="security-settings-row"><div><h3>Mật khẩu đăng nhập</h3><p>Đổi mật khẩu để bảo vệ tài khoản của bạn.</p></div><Action variant="secondary" onClick={()=>{setEditing(true);setError('');setVisible({});}}>Đổi mật khẩu</Action></div>{editing && <AccountModal title="Đổi mật khẩu" busy={busy} width={760} onClose={()=>{setEditing(false);setForm({current:'',next:'',confirm:''});setError('');}}><div className="security-grid">
-          <form className="account-form security-form" aria-describedby={error ? "security-error" : undefined} onSubmit={submit}>
-            <div className="security-form-heading">
-              <span className="account-label">MẬT KHẨU ĐĂNG NHẬP</span>
-              <h3>Đổi mật khẩu</h3>
-              <p>Nhập mật khẩu hiện tại và tạo mật khẩu mới cho tài khoản.</p>
+
+  const hasMinLen = form.next.length >= 6;
+  const hasLetterAndDigit = /[a-zA-Z]/.test(form.next) && /\d/.test(form.next);
+  const matchesConfirm = Boolean(form.confirm) && form.next === form.confirm;
+
+  return <section className="version-a-security">
+    <header className="acct-page-head">
+      <h2>Bảo mật</h2>
+      <p>Quản lý mật khẩu, phương thức đăng nhập và an toàn cho tài khoản BlueBook của bạn.</p>
+    </header>
+    {!profile ? error ? <>
+      <p role="alert">{error}</p>
+      <button type="button" className="account-version-primary" onClick={() => { setError(''); setAttempt(attempt + 1); }}>Thử lại</button>
+    </> : <p role="status">Đang tải thông tin bảo mật…</p> : (
+      <div className="acct-security-grid">
+        <div className="acct-security-main">
+          {profile.authProvider === 'google' ? <div className="acct-card acct-security-google-card">
+            <span className="acct-icon-chip" aria-hidden="true"><ShieldCheck size={16}/></span>
+            <h3>Bạn đăng nhập bằng Google</h3>
+            <p>Tài khoản này sử dụng xác thực Google. Bạn có thể quản lý mật khẩu và bảo mật 2 lớp trực tiếp trong cài đặt tài khoản Google.</p>
+            <a className="account-version-primary" href="https://myaccount.google.com/security" target="_blank" rel="noreferrer">Quản lý tài khoản Google</a>
+          </div> : message ? <section className="acct-card acct-security-success-card" role="status">
+            <span className="acct-chip">Đã lưu thay đổi</span>
+            <h3>{message}</h3>
+            <p>Mật khẩu mới của bạn đã được cập nhật cho các lần đăng nhập tiếp theo.</p>
+            <div className="acct-security-actions">
+              <Link className="account-version-primary" to="/account/profile">Về hồ sơ cá nhân</Link>
+              <button type="button" className="acct-btn-outline" onClick={() => setMessage('')}>Đổi mật khẩu khác</button>
             </div>
-            <label>
-              <span>Mật khẩu hiện tại</span>
-              <span className="password-input-wrap">
-                <input data-control="" data-density="comfortable"
-                  autoComplete="current-password"
-                  aria-label="Mật khẩu hiện tại"
-                  required
-                  type={visible.current ? "text" : "password"}
-                  value={form.current}
-                  onChange={(event) =>
-                    setForm({ ...form, current: event.target.value })
-                  }
-                />
-                <button
-                  className="password-toggle"
-                  type="button"
-                  aria-label={visible.current ? "Ẩn mật khẩu hiện tại" : "Hiện mật khẩu hiện tại"} aria-pressed={!!visible.current}
-                  onClick={() =>
-                    setVisible({ ...visible, current: !visible.current })
-                  }
-                >
-                  {visible.current ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </span>
-            </label>
-            <label>
-              <span>Mật khẩu mới</span>
-              <span className="password-input-wrap">
-                <input data-control="" data-density="comfortable"
-                  autoComplete="new-password"
-                  aria-label="Mật khẩu mới"
-                  aria-describedby="security-password-help"
-                  required
-                  type={visible.next ? "text" : "password"}
-                  minLength={6}
-                  maxLength={72}
-                  value={form.next}
-                  onChange={(event) =>
-                    setForm({ ...form, next: event.target.value })
-                  }
-                />
-                <button
-                  className="password-toggle"
-                  type="button"
-                  aria-label={visible.next ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"} aria-pressed={!!visible.next}
-                  onClick={() =>
-                    setVisible({ ...visible, next: !visible.next })
-                  }
-                >
-                  {visible.next ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </span>
-              <small id="security-password-help">Gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</small>
-            </label>
-            <label>
-              <span>Xác nhận mật khẩu mới</span>
-              <span className="password-input-wrap">
-                <input data-control="" data-density="comfortable"
-                  autoComplete="new-password"
-                  aria-label="Xác nhận mật khẩu mới"
-                  aria-invalid={error === "Mật khẩu xác nhận không khớp" || undefined}
-                  aria-describedby={error === "Mật khẩu xác nhận không khớp" ? "security-error" : undefined}
-                  required
-                  type={visible.confirm ? "text" : "password"}
-                  value={form.confirm}
-                  onChange={(event) =>
-                    setForm({ ...form, confirm: event.target.value })
-                  }
-                />
-                <button
-                  className="password-toggle"
-                  type="button"
-                  aria-label={visible.confirm ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"} aria-pressed={!!visible.confirm}
-                  onClick={() =>
-                    setVisible({ ...visible, confirm: !visible.confirm })
-                  }
-                >
-                  {visible.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </span>
-            </label>
-            {error && <div id="security-error" data-field-error="" className="form-error" role="alert">{error}</div>}
-            {message && <div className="form-success" role="status">{message}</div>}
-            <div className="security-form-actions">
-              <Action type="submit" className="primary-button" loading={busy} loadingLabel="Đang cập nhật...">Cập nhật mật khẩu</Action>
+          </section> : <form className="acct-card version-a-password-form" onSubmit={submit}>
+            <div className="acct-card-head">
+              <div>
+                <h3>Đổi mật khẩu</h3>
+                <p>Nên cập nhật mật khẩu định kỳ để giữ an toàn cho tài khoản.</p>
+              </div>
+              <span className="acct-icon-chip" aria-hidden="true"><KeyRound size={15}/></span>
             </div>
-          </form>
-          <aside className="security-guidance">
-            <div className="security-lock-art" aria-hidden="true">
-              <img src="/account-assets/imgLockHalo.svg" alt="" />
-              <i className="lock-body" />
-              <i className="lock-left" />
-              <i className="lock-right" />
-              <i className="lock-top" />
-              <img
-                className="lock-keyhole"
-                src="/account-assets/imgLockKeyhole.svg"
-                alt=""
-              />
-            </div>
-            <span className="security-protection">Bảo vệ bằng mật khẩu</span>
-            <h3>Tạo mật khẩu mạnh</h3>
-            <p>Mật khẩu càng khó đoán, tài khoản của bạn càng an toàn.</p>
-            <span className="account-label">MẬT KHẨU NÊN CÓ</span>
-            <ul>
-              <li>
-                <img src="/account-assets/imgCheckCircle.svg" alt="" />
-                6–72 ký tự
-              </li>
-              <li>
-                <img src="/account-assets/imgCheckCircle.svg" alt="" />
-                Chữ hoa và chữ thường
-              </li>
-              <li>
-                <img src="/account-assets/imgCheckCircle.svg" alt="" />
-                Ít nhất một chữ số
-              </li>
-              <li>
-                <img src="/account-assets/imgCheckCircle.svg" alt="" />
-                Ít nhất một ký tự đặc biệt
-              </li>
+            {passwordFields.map(([key, label, placeholder, autocomplete]) => <div key={key} className="acct-field">
+              <label htmlFor={`account-password-${key}`}>{label}</label>
+              <div className="version-a-password-input">
+                <input id={`account-password-${key}`} required
+                  autoComplete={autocomplete} placeholder={placeholder} minLength={key === 'current' ? undefined : 6} maxLength={72}
+                  type={visible[key] ? 'text' : 'password'} value={form[key]} disabled={busy}
+                  onChange={event => setForm({ ...form, [key]: event.target.value })}/>
+                <button type="button" aria-label={`${visible[key] ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`}
+                  aria-pressed={!!visible[key]} onClick={() => setVisible({ ...visible, [key]: !visible[key] })}>
+                  {visible[key] ? <EyeOff size={16}/> : <Eye size={16}/>}
+                </button>
+              </div>
+            </div>)}
+            <ul className="acct-password-rules" aria-label="Tiêu chuẩn mật khẩu">
+              <li data-ok={hasMinLen || undefined}><Check size={13} aria-hidden="true"/> Tối thiểu 6 ký tự</li>
+              <li data-ok={hasLetterAndDigit || undefined}><Check size={13} aria-hidden="true"/> Nên kết hợp cả chữ và số</li>
+              <li data-ok={matchesConfirm || undefined}><Check size={13} aria-hidden="true"/> Mật khẩu xác nhận trùng khớp</li>
             </ul>
-          </aside>
-        </div></AccountModal>}</>
-      )}
-    </div>
-  );
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button className="account-version-primary" type="submit" disabled={busy}>{busy ? 'Đang cập nhật…' : 'Đổi mật khẩu'}</button>
+          </form>}
+        </div>
+
+        <aside className="acct-security-side">
+          <div className="acct-card acct-security-meta-card">
+            <div className="acct-section-head">
+              <h3>Trạng thái đăng nhập</h3>
+              <span className="acct-chip">Đang hoạt động</span>
+            </div>
+            <dl className="acct-security-dl">
+              <div>
+                <dt>PHƯƠNG THỨC</dt>
+                <dd>{profile.authProvider === 'google' ? 'Google (OAuth)' : 'Email & mật khẩu'}</dd>
+              </div>
+              <div>
+                <dt>EMAIL TÀI KHOẢN</dt>
+                <dd>{profile.email}</dd>
+              </div>
+              <div>
+                <dt>NGÀY TẠO TÀI KHOẢN</dt>
+                <dd>{formatDate(profile.createdAt)}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <details className="acct-card acct-security-tips-card">
+            <summary>Lưu ý an toàn</summary>
+            <ul>
+              <li><Check size={13} aria-hidden="true"/> Không dùng chung mật khẩu với các trang web khác.</li>
+              <li><Check size={13} aria-hidden="true"/> Tránh dùng ngày sinh, số điện thoại hoặc chuỗi dễ đoán.</li>
+              <li><Check size={13} aria-hidden="true"/> Nhớ đăng xuất khi dùng máy tính công cộng.</li>
+            </ul>
+          </details>
+        </aside>
+      </div>
+    )}
+  </section>;
 }

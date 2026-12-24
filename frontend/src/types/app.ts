@@ -1,17 +1,19 @@
 import type { Book } from './book';
+import type { ShippingStatus } from './shipping';
 
 export interface User { id: number; email: string; name: string; avatarUrl: string | null; role: 'customer' | 'admin'; status: 'active' | 'disabled' }
 export type VipTierCode='MEMBER'|'SILVER'|'GOLD'|'PLATINUM';
 export interface VipTier {code:VipTierCode;name:string;level:number;minimumSpend:number;automaticDiscountPercent:number}
+export interface Order { shipping_status?: ShippingStatus | null }
 export interface VipMembership {currentTier:VipTier;eligibleSpend:number;nextTier:VipTier|null;amountToNextTier:number;tiers:VipTier[]}
-export interface AccountProfile extends User { authProvider: 'local' | 'google'; createdAt: string }
+export interface AccountProfile extends User { authProvider: 'local' | 'google'; createdAt: string; phone: string | null }
 export interface Address { id: number; recipientName: string; phone: string; addressLine: string; ward: string; district: string; province: string; note: string; isDefault: boolean; createdAt: string; updatedAt: string }
 export type AddressInput = Omit<Address, 'id' | 'createdAt' | 'updatedAt'>;
 export interface CartLine { book: Book; quantity: number }
 export interface Review { editCount:number;canEdit:boolean;editedAt?:string|null; id:number;bookId?:number;rating:number;comment:string|null;createdAt:string;updatedAt:string;userName?:string;avatarUrl?:string|null }
 export interface ReviewPage {items:Review[];count:number;average:number;page:number;limit:number}
 export interface ReviewState {eligible:boolean;review:Review|null}
-export interface OrderItem { bookId: number | null; title: string; price: number; quantity: number; grossLineTotal: number; promotionDiscountAmount:number;vipDiscountAmount:number;discountAmount: number; netLineTotal: number; imageUrl?:string|null;review?:Review|null }
+export interface OrderItem { bookId: number | null; title: string; author?: string | null; price: number; quantity: number; grossLineTotal: number; promotionDiscountAmount:number;vipDiscountAmount:number;discountAmount: number; netLineTotal: number; imageUrl?:string|null;review?:Review|null }
 export interface AppliedPromotion { code:string;name:string;discountType:'percentage'|'fixed';discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;scope:'order'|'book'|'category';eligibleAmount:number;discountAmount:number;evaluatedAt:string }
 export interface VipOrderSnapshot {tierCode:string;tierName:string;tierLevel:number;discountPercent:number;discountAmount:number}
 export interface PricingQuote { blukBalance:number;amountBeforeBluk:number;blukUsed:number;cashPayable:number; grossSubtotal:number;promotionDiscount:number;vipDiscount:number;totalDiscount:number;finalTotal:number;promotion:AppliedPromotion|null;vip:VipOrderSnapshot|null;items:Array<{bookId:number;title:string;unitPrice:number;quantity:number;grossLineTotal:number;promotionDiscountAmount:number;vipDiscountAmount:number;discountAmount:number;netLineTotal:number}> }

@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
-  Megaphone,
   Moon,
   ReceiptText,
   ShoppingBag,
@@ -38,7 +37,6 @@ const nav = [
     to: "/admin/promotions",
     icon: BadgePercent,
   },
-  { label: "Quản lý chiến dịch", to: "/admin/campaigns", icon: Megaphone },
   { group: "KHÁCH HÀNG", label: "Tài khoản", to: "/admin/users", icon: Users },
   { label: "Đánh giá", to: "/admin/reviews", icon: MessageSquare },
   {
@@ -85,7 +83,7 @@ export function AdminLayout() {
             {nav.map((item) => (
               <div key={item.to}>
                 {item.group && <small>{item.group}</small>}
-                <NavLink end={item.end} to={item.to}>
+                <NavLink end={item.end} to={item.to} title={item.label}>
                   <item.icon />
                   <span>{item.label}</span>
                   <i />
@@ -102,12 +100,13 @@ export function AdminLayout() {
           alwaysVisible
         />
         <div className="bo-sidebar-foot">
-          <button className="bo-sidebar-utility" onClick={() => navigate("/")}>
+          <button className="bo-sidebar-utility" title="Xem cửa hàng" onClick={() => navigate("/")}>
             <ShoppingBag />
             Xem cửa hàng
           </button>
           <button
             className="bo-sidebar-utility bo-sidebar-logout"
+            title="Đăng xuất"
             onClick={async () => {
               await logout();
               navigate("/");

@@ -1,0 +1,450 @@
+[
+  {
+    "title": "Cây cam ngọt của tôi",
+    "author": "José Mauro de Vasconcelos",
+    "slug": "cay-cam-ngot-cua-toi",
+    "cover": "/bluebook/version-a/home/orange-book.png",
+    "design": {
+      "nodeId": "4:254",
+      "categorySlug": "van-hoc",
+      "price": 108000,
+      "stockExample": 5,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 256,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một cậu bé tìm thấy người bạn biết lắng nghe trong khu vườn nhà. Hãy thử nhìn thế giới của người lớn từ phía Zezé. Những rung động nhỏ bé của Zezé khiến người đọc nhớ lại những điều dịu dàng trong tuổi thơ."
+    }
+  },
+  {
+    "title": "Thư viện nửa đêm",
+    "author": "Matt Haig",
+    "slug": "thu-vien-nua-dem",
+    "cover": "/bluebook/version-a/home/midnight-book.png",
+    "design": {
+      "nodeId": "36:889",
+      "categorySlug": "van-hoc",
+      "price": 129000,
+      "stockExample": 3,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 416,
+      "publicationFormat": "Bìa mềm",
+      "description": "Nếu có thể bước vào những cuộc đời mình từng bỏ lỡ, bạn sẽ mở cuốn nào trước? Cùng Nora đi giữa những giá sách lúc nửa đêm. Câu chuyện đặt câu hỏi về sự lựa chọn, tiếc nuối và ý nghĩa của một cuộc đời đáng sống."
+    }
+  },
+  {
+    "title": "Điều kỳ diệu của tiệm tạp hóa Namiya",
+    "author": "Higashino Keigo",
+    "slug": "dieu-ky-dieu-cua-tiem-tap-hoa-namiya",
+    "cover": "/bluebook/version-a/home/namiya-book.png",
+    "design": {
+      "nodeId": "36:1008",
+      "categorySlug": "van-hoc",
+      "price": 119000,
+      "stockExample": 8,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 352,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một lá thư gửi vào tiệm tạp hóa cũ nối những người xa lạ qua thời gian. Mỗi lời hồi âm lại hé mở một câu chuyện khác. Những câu chuyện đan xen dần hé lộ mối liên hệ giữa người gửi thư và những người đang hồi âm."
+    }
+  },
+  {
+    "title": "Một thoáng ta rực rỡ ở nhân gian",
+    "author": "Ocean Vuong",
+    "slug": "mot-thoang-ta-ruc-ro-o-nhan-gian",
+    "cover": "/bluebook/version-a/book-covers/mot-thoang-ta-ruc-ro-o-nhan-gian.png",
+    "design": {
+      "nodeId": "36:1098",
+      "categorySlug": "van-hoc",
+      "price": 239000,
+      "stockExample": 4,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 304,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một lá thư gửi mẹ mở ra những lớp ký ức về gia đình, ngôn ngữ và khoảng cách giữa hai thế hệ. Từng mảnh ký ức mở ra một cuộc đối thoại về tình yêu, bản sắc và những điều khó gọi tên."
+    }
+  },
+  {
+    "title": "Rừng Na Uy",
+    "author": "Haruki Murakami",
+    "slug": "rung-na-uy",
+    "cover": "/bluebook/version-a/book-covers/rung-na-uy.png",
+    "design": {
+      "nodeId": "36:1316",
+      "categorySlug": "van-hoc",
+      "price": 339000,
+      "stockExample": 4,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 424,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một bài hát kéo ký ức tuổi trẻ trở lại. Đi qua Tokyo cùng những tình bạn và những mối tình còn dang dở. Những ký ức đẹp và buồn đan xen trong hành trình trưởng thành của các nhân vật."
+    }
+  },
+  {
+    "title": "Nhà giả kim",
+    "author": "Paulo Coelho",
+    "slug": "nha-gia-kim",
+    "cover": "/bluebook/version-a/home/alchemist-book.png",
+    "design": {
+      "nodeId": "36:1406",
+      "categorySlug": "van-hoc",
+      "price": 79000,
+      "stockExample": 9,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 216,
+      "publicationFormat": "Bìa mềm",
+      "description": "Đi cùng cậu chăn cừu Santiago qua sa mạc, lần theo một giấc mơ luôn trở lại. Hành trình của Santiago gợi nhắc về lòng can đảm khi theo đuổi điều mình tin tưởng."
+    }
+  },
+  {
+    "title": "Bước chậm lại giữa thế gian vội vã",
+    "author": "Hae Min",
+    "slug": "buoc-cham-lai-giua-the-gian-voi-va",
+    "cover": "/bluebook/version-a/book-covers/buoc-cham-lai-giua-the-gian-voi-va.png",
+    "design": {
+      "nodeId": "36:1496",
+      "categorySlug": "tam-ly-ky-nang",
+      "price": 89000,
+      "stockExample": 12,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 288,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một khoảng lặng cho những ngày bận rộn. Chọn một đoạn ngắn và thử đọc chậm hơn thường lệ. Những suy ngẫm gần gũi giúp người đọc học cách lắng nghe mình và những người xung quanh."
+    }
+  },
+  {
+    "title": "Tư duy nhanh và chậm",
+    "author": "Daniel Kahneman",
+    "slug": "tu-duy-nhanh-va-cham",
+    "cover": "/bluebook/version-a/book-covers/tu-duy-nhanh-va-cham.png",
+    "design": {
+      "nodeId": "36:1586",
+      "categorySlug": "tam-ly-ky-nang",
+      "price": 199000,
+      "stockExample": 5,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 520,
+      "publicationFormat": "Bìa mềm",
+      "description": "Lúc nào ta tin vào trực giác, lúc nào cần dừng lại để suy xét? Bắt đầu từ một quyết định gần đây của bạn. Sách dẫn dắt qua các ví dụ về thiên kiến và những lối tắt trong suy nghĩ."
+    }
+  },
+  {
+    "title": "Tuổi trẻ đáng giá bao nhiêu",
+    "author": "Rosie Nguyễn",
+    "slug": "tuoi-tre-dang-gia-bao-nhieu",
+    "cover": "/bluebook/version-a/book-covers/tuoi-tre-dang-gia-bao-nhieu.png",
+    "design": {
+      "nodeId": "36:1676",
+      "categorySlug": "tam-ly-ky-nang",
+      "price": 109000,
+      "stockExample": 10,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 264,
+      "publicationFormat": "Bìa mềm",
+      "description": "Những lựa chọn nhỏ nào sẽ định hình tuổi trẻ? Đọc cùng một dự định bạn vẫn đang để dành. Một lời nhắc để chủ động lựa chọn con đường sống, học tập và phát triển của bản thân."
+    }
+  },
+  {
+    "title": "Thay đổi tí hon, hiệu quả bất ngờ",
+    "author": "James Clear",
+    "slug": "thay-doi-ti-hon-hieu-qua-bat-ngo",
+    "cover": "/bluebook/version-a/home/habits-book.png",
+    "design": {
+      "nodeId": "36:1766",
+      "categorySlug": "tam-ly-ky-nang",
+      "price": 189000,
+      "stockExample": 8,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 320,
+      "publicationFormat": "Bìa mềm",
+      "description": "Chọn một thói quen nhỏ và thử thay đổi cách bạn bắt đầu mỗi ngày. Những thay đổi nhỏ được tích lũy từng ngày có thể tạo nên khác biệt lâu dài."
+    }
+  },
+  {
+    "title": "Dám bị ghét",
+    "author": "Kishimi Ichiro & Koga Fumitake",
+    "slug": "dam-bi-ghet",
+    "cover": "/bluebook/version-a/book-covers/dam-bi-ghet.png",
+    "design": {
+      "nodeId": "36:1856",
+      "categorySlug": "tam-ly-ky-nang",
+      "price": 119000,
+      "stockExample": 6,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 336,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một cuộc đối thoại về tự do, kỳ vọng của người khác và quyền lựa chọn cách sống. Cuốn sách gợi mở cách nhìn khác về tự do cá nhân và các mối quan hệ."
+    }
+  },
+  {
+    "title": "Tâm lý học về tiền",
+    "author": "Morgan Housel",
+    "slug": "tam-ly-hoc-ve-tien",
+    "cover": "/bluebook/version-a/home/money-book.png",
+    "design": {
+      "nodeId": "36:1946",
+      "categorySlug": "kinh-te-kinh-doanh",
+      "price": 159000,
+      "stockExample": 8,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 304,
+      "publicationFormat": "Bìa mềm",
+      "description": "Tiền bạc gắn với ký ức, thói quen và cách ta nhìn rủi ro. Thử đối chiếu với một lần bạn quyết định chi tiêu. Các câu chuyện về tiền bạc cho thấy vai trò của thói quen, cảm xúc và lựa chọn."
+    }
+  },
+  {
+    "title": "Từ tốt đến vĩ đại",
+    "author": "Jim Collins",
+    "slug": "tu-tot-den-vi-dai",
+    "cover": "/bluebook/version-a/book-covers/tu-tot-den-vi-dai.png",
+    "design": {
+      "nodeId": "36:2036",
+      "categorySlug": "kinh-te-kinh-doanh",
+      "price": 110000,
+      "stockExample": 4,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 384,
+      "publicationFormat": "Bìa mềm",
+      "description": "Điều gì giúp một tổ chức vượt qua mức khá? Đọc với một câu hỏi về đội ngũ của bạn. Khám phá những nguyên tắc xây dựng tổ chức có khả năng phát triển bền vững."
+    }
+  },
+  {
+    "title": "Tiếp thị 5.0",
+    "author": "Philip Kotler, Hermawan Kartajaya, Iwan Setiawan",
+    "slug": "tiep-thi-5-0",
+    "cover": "/bluebook/version-a/book-covers/tiep-thi-5-0.png",
+    "design": {
+      "nodeId": "36:2126",
+      "categorySlug": "kinh-te-kinh-doanh",
+      "price": 109000,
+      "stockExample": 7,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 288,
+      "publicationFormat": "Bìa mềm",
+      "description": "Công nghệ thay đổi cách thương hiệu lắng nghe khách hàng ra sao? Cuốn sách gợi mở cách kết hợp công nghệ với trải nghiệm của khách hàng."
+    }
+  },
+  {
+    "title": "Khởi nghiệp tinh gọn",
+    "author": "Eric Ries",
+    "slug": "khoi-nghiep-tinh-gon",
+    "cover": "/bluebook/version-a/book-covers/khoi-nghiep-tinh-gon.png",
+    "design": {
+      "nodeId": "36:2216",
+      "categorySlug": "kinh-te-kinh-doanh",
+      "price": 145000,
+      "stockExample": 5,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 320,
+      "publicationFormat": "Bìa mềm",
+      "description": "Thử nhìn ý tưởng khởi nghiệp đầu tiên như một giả thuyết cần kiểm tra. Tìm hiểu cách thử nghiệm ý tưởng và học từ phản hồi trước khi mở rộng sản phẩm."
+    }
+  },
+  {
+    "title": "Tôi tự học",
+    "author": "Thu Giang Nguyễn Duy Cần",
+    "slug": "toi-tu-hoc",
+    "cover": "/bluebook/version-a/home/self-study-book.png",
+    "design": {
+      "nodeId": "36:2306",
+      "categorySlug": "giao-duc-ngoai-ngu",
+      "price": 75000,
+      "stockExample": 5,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 248,
+      "publicationFormat": "Bìa mềm",
+      "description": "Đọc, ghi chép, suy nghĩ. Một lời mời xem lại cách mình tự học mỗi ngày. Một góc nhìn về tinh thần tự học và việc rèn luyện tư duy độc lập."
+    }
+  },
+  {
+    "title": "English Grammar in Use",
+    "author": "Raymond Murphy",
+    "slug": "english-grammar-in-use",
+    "cover": "/bluebook/version-a/book-covers/english-grammar-in-use.png",
+    "design": {
+      "nodeId": "37:1277",
+      "categorySlug": "giao-duc-ngoai-ngu",
+      "price": 399000,
+      "stockExample": 6,
+      "publicationLanguage": "Tiếng Anh",
+      "publicationPages": 384,
+      "publicationFormat": "Bìa mềm",
+      "description": "Chọn một điểm ngữ pháp tiếng Anh thường gây bối rối và bắt đầu từ ví dụ. Các chủ điểm ngữ pháp đi kèm ví dụ và bài tập để người học tự ôn luyện."
+    }
+  },
+  {
+    "title": "Học cách học",
+    "author": "Barbara Oakley, Terrence Sejnowski, Alistair McConville",
+    "slug": "hoc-cach-hoc",
+    "cover": "/bluebook/version-a/book-covers/hoc-cach-hoc.png",
+    "design": {
+      "nodeId": "37:1367",
+      "categorySlug": "giao-duc-ngoai-ngu",
+      "price": 129000,
+      "stockExample": 4,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 288,
+      "publicationFormat": "Bìa mềm",
+      "description": "Khi gặp một bài khó, bạn thường làm gì? Thử đổi nhịp giữa tập trung và nghỉ ngơi. Khám phá cách tổ chức việc học, luyện tập và ghi nhớ hiệu quả hơn."
+    }
+  },
+  {
+    "title": "Vũ trụ",
+    "author": "Carl Sagan",
+    "slug": "vu-tru",
+    "cover": "/bluebook/version-a/home/cosmos-book.png",
+    "design": {
+      "nodeId": "37:1457",
+      "categorySlug": "khoa-hoc-tri-thuc",
+      "price": 349000,
+      "stockExample": 6,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 448,
+      "publicationFormat": "Bìa mềm",
+      "description": "Từ nơi ta đứng, lần theo ánh sáng của các vì sao và những câu hỏi về vị trí của con người. Một hành trình tìm hiểu các câu hỏi lớn về không gian và vị trí của con người trong vũ trụ."
+    }
+  },
+  {
+    "title": "Sapiens — Lược sử loài người",
+    "author": "Yuval Noah Harari",
+    "slug": "sapiens-luoc-su-loai-nguoi",
+    "cover": "/bluebook/version-a/home/sapiens-book.png",
+    "design": {
+      "nodeId": "37:1547",
+      "categorySlug": "khoa-hoc-tri-thuc",
+      "price": 279000,
+      "stockExample": 7,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 560,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một hành trình nhìn lại cách loài người cùng kể chuyện, hợp tác và thay đổi thế giới. Cuốn sách đặt các biến đổi trong lịch sử loài người vào một bức tranh rộng hơn."
+    }
+  },
+  {
+    "title": "Ngàn năm áo mũ",
+    "author": "Trần Quang Đức",
+    "slug": "ngan-nam-ao-mu",
+    "cover": "/bluebook/version-a/home/ao-mu-book.png",
+    "design": {
+      "nodeId": "37:1637",
+      "categorySlug": "khoa-hoc-tri-thuc",
+      "price": 529000,
+      "stockExample": 2,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 416,
+      "publicationFormat": "Bìa mềm",
+      "description": "Đọc lịch sử Việt Nam qua những lớp trang phục và quy tắc ăn mặc của từng thời. Những câu chuyện về trang phục giúp gợi mở góc nhìn về văn hóa và lịch sử."
+    }
+  },
+  {
+    "title": "Những tù nhân của địa lý",
+    "author": "Tim Marshall",
+    "slug": "nhung-tu-nhan-cua-dia-ly",
+    "cover": "/bluebook/version-a/book-covers/nhung-tu-nhan-cua-dia-ly.png",
+    "design": {
+      "nodeId": "37:1727",
+      "categorySlug": "khoa-hoc-tri-thuc",
+      "price": 339000,
+      "stockExample": 3,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 352,
+      "publicationFormat": "Bìa mềm",
+      "description": "Mở bản đồ và thử nhìn lại cách núi, biển và đường biên định hình những lựa chọn của các quốc gia. Các phân tích cho thấy địa hình và vị trí địa lý định hình lựa chọn của nhiều quốc gia."
+    }
+  },
+  {
+    "title": "Hoàng tử bé",
+    "author": "Antoine de Saint-Exupéry",
+    "slug": "hoang-tu-be",
+    "cover": "/bluebook/version-a/book-covers/hoang-tu-be.png",
+    "design": {
+      "nodeId": "37:1817",
+      "categorySlug": "thieu-nhi",
+      "price": 169000,
+      "stockExample": 0,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 112,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một hành tinh nhỏ, một bông hồng và hành trình đi tìm điều thật sự quan trọng. Một câu chuyện dịu dàng về tình bạn, tình yêu và cách nhìn thế giới bằng trái tim."
+    }
+  },
+  {
+    "title": "Chuyện con mèo dạy hải âu bay",
+    "author": "Luis Sepúlveda",
+    "slug": "chuyen-con-meo-day-hai-au-bay",
+    "cover": "/bluebook/version-a/home/seagull-book.png",
+    "design": {
+      "nodeId": "37:1907",
+      "categorySlug": "thieu-nhi",
+      "price": 69000,
+      "stockExample": 11,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 144,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một chú mèo đã hứa dạy hải âu bay. Giữ lời hứa ấy có nghĩa là học cách yêu thương một sinh vật khác mình. Câu chuyện về lời hứa và sự chăm sóc làm nổi bật lòng tốt vượt qua khác biệt."
+    }
+  },
+  {
+    "title": "Chú sâu háu ăn",
+    "author": "Eric Carle",
+    "slug": "chu-sau-hau-an",
+    "cover": "/bluebook/version-a/book-covers/chu-sau-hau-an.png",
+    "design": {
+      "nodeId": "37:1997",
+      "categorySlug": "thieu-nhi",
+      "price": 79000,
+      "stockExample": 7,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 32,
+      "publicationFormat": "Bìa cứng",
+      "description": "Cùng chú sâu đi qua từng ngày trong tuần, đếm những món đã ăn và chờ một cuộc biến hình. Những trang sách sinh động khuyến khích trẻ quan sát và khám phá thế giới tự nhiên."
+    }
+  },
+  {
+    "title": "Miếng ngon Hà Nội",
+    "author": "Vũ Bằng",
+    "slug": "mieng-ngon-ha-noi",
+    "cover": "/bluebook/version-a/book-covers/mieng-ngon-ha-noi.png",
+    "design": {
+      "nodeId": "37:2087",
+      "categorySlug": "doi-song-nghe-thuat",
+      "price": 129000,
+      "stockExample": 5,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 224,
+      "publicationFormat": "Bìa mềm",
+      "description": "Dạo qua Hà Nội bằng vị giác. Một món quen có thể đưa người đọc trở về cả một góc phố. Những món ăn và ký ức gợi lên một Hà Nội gần gũi qua hương vị đời thường."
+    }
+  },
+  {
+    "title": "Những cách thấy",
+    "author": "John Berger",
+    "slug": "nhung-cach-thay",
+    "cover": "/bluebook/version-a/home/seeing-book.png",
+    "design": {
+      "nodeId": "37:2177",
+      "categorySlug": "doi-song-nghe-thuat",
+      "price": 109000,
+      "stockExample": 4,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 176,
+      "publicationFormat": "Bìa mềm",
+      "description": "Một hình ảnh thay đổi ra sao khi đặt cạnh những lời bình khác nhau? Thử nhìn lại một bức tranh quen thuộc. Một lời mời nhìn lại cách hình ảnh định hình suy nghĩ và cảm nhận của chúng ta."
+    }
+  },
+  {
+    "title": "Nghệ thuật bài trí của người Nhật",
+    "author": "Marie Kondo",
+    "slug": "nghe-thuat-bai-tri-cua-nguoi-nhat",
+    "cover": "/bluebook/version-a/book-covers/nghe-thuat-bai-tri-cua-nguoi-nhat.png",
+    "design": {
+      "nodeId": "37:2267",
+      "categorySlug": "doi-song-nghe-thuat",
+      "price": 79000,
+      "stockExample": 0,
+      "publicationLanguage": "Tiếng Việt",
+      "publicationPages": 256,
+      "publicationFormat": "Bìa mềm",
+      "description": "Bắt đầu từ một món đồ khó bỏ. Bạn muốn giữ điều gì trong không gian sống của mình? Những gợi ý sắp xếp giúp tạo nên một không gian sống gọn gàng và dễ chịu hơn."
+    }
+  }
+]

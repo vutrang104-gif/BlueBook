@@ -67,8 +67,13 @@ export function useRewards() {
     busy.current = true; // Synchronous guard before React rerenders all six controls.
     const generation = ++sequence.current;
     setPending(action); setFeedback(null);
+    const openingStarted = performance.now();
     try {
       const next = action === 'checkin' ? await rewardsApi.checkin() : await rewardsApi.openBox(state.campaign!.id, action);
+      if (action !== 'checkin' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const animationRemaining = Math.max(0, 1000 - (performance.now() - openingStarted));
+        if (animationRemaining) await new Promise(resolve => window.setTimeout(resolve, animationRemaining));
+      }
       if (!mounted.current || generation !== sequence.current) return;
       setState(next); publishBalance(next.balance); setError(''); setHistoryError('');
       const amount = action === 'checkin'

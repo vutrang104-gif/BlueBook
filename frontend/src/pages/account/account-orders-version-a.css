@@ -1,0 +1,200 @@
+.version-a-orders, .version-a-account-review {
+  color: var(--account-primary);
+  font: 500 16px/1.45 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif;
+}
+.site-shell :is(.version-a-orders, .version-a-account-review) :is(h1,h2) {
+  margin: -7px 0 34px;
+  color: var(--account-plum);
+  font: 500 clamp(29px, 3vw, 40px)/1.25 "Be Vietnam Pro", sans-serif;
+}
+.version-a-order-primary {
+  min-height: 46px;
+  min-width: min(174px, 100%);
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 24px;
+  background: #194d40;
+  color: white;
+  font: 650 14px/1.35 "Be Vietnam Pro", sans-serif;
+  cursor: pointer;
+}
+.version-a-order-primary:disabled { color: #53665c; background: #dfe8df; cursor: default; }
+.account-order-cancellation-reason { display: grid; gap: 8px; }
+.account-order-cancellation-reason textarea { resize: vertical; width: 100%; min-height: 48px; padding: 12px 15px; border: 1px solid #ded2c1; border-radius: 10px; font: inherit; color: #204e40; }
+.site-shell .version-a-orders .account-version-form-panel h2 { margin: 0 0 14px; font-size: 23px; }
+.version-a-orders .account-order-tabs { display: flex; gap: 8px 19px; flex-wrap: wrap; margin: -16px 0 12px; }
+.version-a-orders .account-order-tabs button, .version-a-account-review button:not(.version-a-order-primary) {
+  border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.version-a-orders .account-order-tabs [aria-pressed="true"] { box-shadow: inset 0 -2px #194d40; }
+.version-a-orders-empty { min-height: 387px; border-radius: 19px; padding: clamp(24px, 3.2vw, 44px); background: #f0eadf; color: #602039; }
+.version-a-orders-empty[data-filtered="true"] { min-height: 160px; }
+.version-a-orders-empty h3 { margin: 0 0 28px; font: 500 23px/1.35 "Be Vietnam Pro", sans-serif; }
+.site-shell .version-a-orders-empty p { margin: 0 0 50px; font-size: 17px; color: #675a52; }
+.version-a-orders-empty .commerce-primary { min-width: min(236px,100%); min-height: 54px; }
+.version-a-order-item { min-height: 218px; padding: 22px 0 32px; border-top: 1px solid #d5ded5; }
+.version-a-order-item header { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr) minmax(130px, 174px); align-items: center; gap: 9px 18px; margin-bottom: 24px; }
+.version-a-order-item header b { color: var(--account-plum); font: 500 22px/1.3 "Be Vietnam Pro", sans-serif; }
+.version-a-order-item header span { font-weight: 650; }
+.version-a-order-item header [data-tone="danger"] { color: #62233a; }
+.version-a-order-products { display: grid; grid-template-columns: minmax(0, 265px) minmax(0, 1fr) minmax(130px, 174px); align-items: start; gap: 13px 20px; }
+.version-a-order-covers { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.version-a-order-covers > :is(img, span), .version-a-order-lines img { width: 65px; height: 96px; object-fit: contain; }
+.version-a-order-covers > span { display: grid; place-items: center; background: #f0ebdf; }
+.site-shell .version-a-order-products p { margin: 6px 0 12px; font: 500 20px/1.3 "Be Vietnam Pro", sans-serif; }
+.version-a-order-products strong { color: var(--account-plum); font-size: 21px; }
+.version-a-order-actions { display: grid; gap: 7px; justify-items: stretch; margin-top: 12px; }
+.version-a-order-detail .order-detail-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.version-a-order-lines article {
+  display: grid; grid-template-columns: 65px minmax(0, 1fr) auto minmax(110px, 180px); align-items: center;
+  gap: clamp(10px, 3vw, 45px); padding: 15px 0; border-top: 1px solid #d5ded5;
+}
+.version-a-order-lines article a { font: 500 22px/1.25 "Be Vietnam Pro", sans-serif; overflow-wrap: anywhere; }
+.version-a-order-lines article strong { text-align: end; color: var(--account-plum); }
+.version-a-order-detail .version-a-order-summary {
+  display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;
+  gap: 16px 28px; padding-block: 23px 29px; border-top: 1px solid #d5ded5;
+}
+.site-shell .version-a-order-summary div p { margin: 10px 0; }
+.site-shell .version-a-order-summary div:last-child p { margin: 0 0 28px; color: var(--account-plum); font: 500 24px/1.3 "Be Vietnam Pro", sans-serif; }
+.version-a-order-summary div:last-child strong { margin-inline-start: 15px; }
+.version-a-order-detail .account-order-progress { margin: 14px 0; }
+.version-a-order-payment { margin: 20px 0; }
+.version-a-order-payment summary { cursor: pointer; font-weight: 650; }
+.version-a-order-payment .order-pricing-summary { margin-block: 14px; }
+.site-shell .version-a-order-detail .order-detail-heading { gap: 16px; margin: 0 0 22px; padding: 0; border: 0; }
+.site-shell .account-page .version-a-order-detail .order-detail-heading h1 { margin: 0; color: var(--account-plum); font: 500 clamp(30px, 3vw, 40px)/1.25 "Be Vietnam Pro", sans-serif; }
+.customer-order-tracking .order-detail-heading time { color: #605b56; }
+.customer-order-back, .customer-shipment button { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: inherit; padding: 5px 0; font: 650 15px/1.4 "Be Vietnam Pro", sans-serif; cursor: pointer; }
+.customer-order-recipient { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 15px; margin-bottom: 39px; overflow-wrap: anywhere; }
+.customer-order-recipient span + span::before { content: '·'; margin-right: 15px; }
+.customer-order-recipient small { flex-basis: 100%; }
+.customer-shipment-banner { display: flex; flex-direction: column; justify-content: space-between; min-height: 182px; padding: 23px 31px 28px; border-radius: 21px; background: #e0ece2; }
+.customer-shipment-banner[data-warning] { background: #f9d3c3; }
+.customer-shipment-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 20px; }
+.site-shell .customer-shipment-heading h2 { color: var(--account-primary); margin: 0; font: 500 clamp(23px, 2.1vw, 28px)/1.25 "Be Vietnam Pro", sans-serif; }
+.site-shell .customer-shipment-banner[data-warning] h2 { color: var(--account-plum); }
+.site-shell .customer-shipment-banner p { margin: 14px 0; }
+.customer-shipment-banner > :is(a,button,strong) { color: var(--account-plum); align-self: flex-start; font-weight: 650; }
+.customer-shipment-progress { list-style: none; display: flex; margin: 0; padding: 0; justify-content: space-between; gap: 0; }
+.customer-shipment-progress li { position: relative; display: grid; align-content: start; justify-items: start; flex: 1; gap: 10px; padding-right: 6px; font-size: 14px; font-weight: 650; }
+.customer-shipment-progress li:last-child { flex: 0 0 auto; }
+.customer-shipment-progress li::after { content: ''; position: absolute; left: 8px; right: -8px; height: 3px; top: 7px; background: #ded6c8; }
+.customer-shipment-progress li[data-stage="done"]::after { background: var(--account-primary); }
+.customer-shipment-progress li:has(+ [data-stage="future"])::after { background: #ded6c8; }
+.customer-shipment-progress li:has(+ [data-stage="failed"])::after { background: var(--account-plum); }
+.customer-shipment-progress li:last-child::after { display: none; }
+.customer-shipment-progress li > span { position: relative; z-index: 1; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--account-primary); color: white; }
+.customer-shipment-progress li[data-stage="future"] > span { background: #fffcf8; border: 1px solid var(--account-primary); outline: 6px solid #fffcf8; }
+.customer-shipment-progress li[data-stage="failed"] > span { background: var(--account-plum); }
+.customer-shipment-history { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 7px 0 0; }
+.customer-shipment-history .order-shipping { flex-basis: 100%; }
+.customer-order-columns { display: grid; grid-template-columns: minmax(0, 461fr) minmax(0, 487fr); margin: 29px 0 24px; }
+.customer-order-columns > div { padding-right: 38px; }
+.customer-order-columns > section { padding-left: 38px; border-left: 1px solid #ded6c9; }
+.site-shell .customer-order-columns h2, .site-shell .customer-order-payment h2 { margin: 0 0 26px; font: 500 clamp(23px,2.1vw,28px)/1.3 "Be Vietnam Pro", sans-serif; color: var(--account-plum); }
+.customer-order-columns .version-a-order-lines article { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px 24px; border: 0; padding: 4px 0 21px; }
+.customer-order-columns .version-a-order-lines article > span { grid-row: span 3; }
+.customer-order-columns .version-a-order-lines img { width: 74px; height: 108px; object-fit: contain; }
+.customer-order-columns .version-a-order-lines article a { align-self: end; }
+.customer-order-columns .version-a-order-lines article strong { text-align: left; color: #595c56; font-weight: 500; }
+.customer-order-payment dl { margin: 0; display: grid; gap: 19px; }
+.customer-order-payment dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 9px 20px; }
+.customer-order-payment dd { margin: 0; text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+.customer-order-payment-details { margin-top: 24px; font-size: 14px; }
+.customer-order-payment-details summary { cursor: pointer; color: var(--account-primary); }
+.customer-order-payment-details dl { margin-top: 16px; }
+.customer-order-payment-retry { margin-top: 20px; }
+@media(max-width: 900px) {
+  .customer-order-columns > div { padding-right: 18px; }
+  .customer-order-columns > section { padding-left: 18px; }
+}
+@media(max-width: 650px) {
+  .customer-order-recipient { margin-bottom: 22px; }
+  .customer-order-recipient span + span::before { display: none; }
+  .customer-shipment-banner { padding: 20px 16px; min-height: 170px; }
+  .customer-shipment-progress li { font-size: 11px; min-width: 0; }
+  .customer-order-columns { grid-template-columns: 1fr; gap: 24px; }
+  .customer-order-columns > div { padding: 0; }
+  .customer-order-columns > section { border-left: 0; border-top: 1px solid #ded6c9; padding: 20px 0 0; }
+  .customer-order-columns .version-a-order-lines article { grid-template-columns: 54px minmax(0,1fr); gap: 6px 12px; }
+  .customer-order-columns .version-a-order-lines img { width: 54px; height: 80px; }
+  .customer-order-columns .version-a-order-lines small,.customer-order-columns .version-a-order-lines strong { grid-column: 2; grid-row: auto; }
+}
+.version-a-account-review header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; border-bottom: 1px solid #d5ded5; padding: 0 0 23px 15px; }
+.version-a-account-review header > strong { margin-left: auto; }
+.version-a-account-review header button { padding: 0; }
+.version-a-review-layout { display: grid; grid-template-columns: minmax(0, 357fr) minmax(0, 550fr); gap: 38px; margin-top: 33px; align-items: start; }
+.version-a-review-layout > div { align-self: stretch; }
+.version-a-review-layout nav:first-child { display: grid; gap: 13px; }
+.version-a-account-review .version-a-review-layout nav:first-child button {
+  display: grid; grid-template-columns: 65px minmax(0, 1fr); gap: 18px; align-items: start;
+  padding: 15px; border-radius: 14px; text-align: left;
+}
+.version-a-account-review .version-a-review-layout nav:first-child button[aria-pressed="true"] { background: #dcebe0; }
+.version-a-review-layout nav:first-child img { width: 65px; height: 96px; object-fit: contain; }
+.version-a-review-layout nav:first-child .version-a-review-cover-fallback { width: 65px; height: 96px; display: grid; place-items: center; border-radius: 6px; background: #f0ebdf; color: var(--account-primary); }
+.version-a-review-layout nav:first-child strong { display: block; margin-bottom: 9px; overflow-wrap: anywhere; }
+.version-a-review-layout nav:first-child small { color: #50675c; }
+.version-a-review-pagination { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 7px; margin-top: 22px; font-size: 14px; }
+.version-a-review-pagination button:disabled { opacity: .5; }
+.version-a-review-panel { border-left: 1px solid #d5ded5; padding-left: 40px; min-height: 430px; }
+.site-shell .version-a-review-panel h3 { margin: 0 0 20px; color: var(--account-plum); font: 500 31px/1.25 "Be Vietnam Pro", sans-serif; }
+.version-a-review-score { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 20px; margin: 18px 0 35px; color: #62233a; }
+.version-a-review-score .review-stars { display: flex; gap: 9px; }
+.version-a-review-score .review-stars button { padding: 0; }
+.version-a-review-score .review-stars svg { width: 33px; height: 33px; fill: #f4d6c2; stroke: #f4d6c2; }
+.version-a-review-score .review-stars .filled { fill: #cf713d; stroke: #cf713d; }
+.version-a-review-editor label { display: grid; gap: 12px; font-weight: 650; }
+.version-a-review-editor label > span { position: relative; }
+.version-a-review-editor textarea { display: block; width: 100%; min-height: 146px; padding: 16px 20px 35px; border: 1px solid #c4d3c8; border-radius: 14px; background: #fff; color: #50675c; resize: vertical; font: inherit; font-weight: 400; }
+.version-a-review-editor label small { position: absolute; inset: auto 20px 14px auto; color: #50675c; font-weight: 500; }
+.site-shell .version-a-review-editor p { margin: 14px 0 0; }
+.version-a-review-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 38px; }
+.version-a-review-actions button { width: min(211px, 48%); }
+.version-a-review-actions button[type="button"] { color: var(--account-plum); }
+.version-a-review-panel blockquote { margin: 28px 0 34px; color: var(--account-plum); font: 500 23px/1.4 "Be Vietnam Pro", sans-serif; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .version-a-order-item header, .version-a-order-products { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .version-a-order-item header > span { grid-column: 1 / -1; }
+  .version-a-order-covers { gap: 5px; }
+  .version-a-order-covers > :is(img, span) { width: 42px; height: 62px; }
+  .version-a-review-layout { gap: 14px; }
+  .version-a-review-panel { padding-left: 20px; }
+}
+@media (max-width: 650px) {
+  .version-a-order-lines article { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px 10px; }
+  .version-a-order-lines img { width: 48px; height: 72px; }
+  .version-a-order-lines small { grid-column: 2; }
+  .version-a-order-lines strong { grid-column: 3; grid-row: 2; }
+  .version-a-order-lines article > span { grid-row: span 2; }
+  .version-a-order-lines article a { font-size: 17px; }
+  .version-a-review-layout { grid-template-columns: 1fr; }
+  .version-a-review-panel { border-left: 0; border-top: 1px solid #d5ded5; padding: 16px 0 0; }
+  .version-a-account-review .version-a-review-layout nav:first-child button { grid-template-columns: 40px minmax(0, 1fr); padding: 8px; gap: 10px; }
+  .version-a-review-layout nav:first-child img { width: 40px; height: 59px; }
+  .version-a-review-layout nav:first-child .version-a-review-cover-fallback { width: 40px; height: 59px; }
+}
+
+@media (min-width: 1600px) {
+  .version-a-order-covers > :is(img, span) { width: 82px; height: 121px; }
+  .customer-order-columns .version-a-order-lines article { grid-template-columns: 94px minmax(0,1fr); }
+  .customer-order-columns .version-a-order-lines img { width: 94px; height: 138px; }
+  .version-a-order-item { padding-block: 28px 36px; }
+  .customer-order-payment dl { font-size: 17px; }
+  .version-a-review-layout { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); }
+  .version-a-review-editor { max-width: 720px; }
+}
+
+@media (min-width: 1280px) {
+  .site-shell .version-a-orders > :is(h1,h2) { font-size: 32px; margin-bottom: 24px; }
+  .version-a-orders-empty { min-height: 240px; padding: 28px; }
+  .version-a-order-item { padding: 18px 0 22px; min-height: 0; }
+  .version-a-order-item header { margin-bottom: 16px; grid-template-columns: 130px minmax(0, 1fr) 150px; }
+  .version-a-order-products { grid-template-columns: auto minmax(0, 1fr) 150px; gap: 18px; }
+  .version-a-order-covers > :is(img, span) { width: 68px; height: 100px; }
+  .site-shell .version-a-order-products p { font-size: 18px; }
+  .version-a-order-products strong { font-size: 18px; }
+  .version-a-order-actions .version-a-order-primary { min-width: 0; min-height: 42px; }
+  .version-a-order-actions .outline-button { border-radius: 22px; }
+}

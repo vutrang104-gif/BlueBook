@@ -1,23 +1,33 @@
-import { BookOpen, Search } from 'lucide-react';
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { art, homeCategories } from '../components/home/ApprovedHome';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BookCard, bookPresentationAt } from '../components/books/BookCard';
 import { CatalogPagination } from '../components/books/CatalogPagination';
 import { api } from '../services/api';
-import { fetchBooks } from '../services/books';
+import { fetchBooks, type CatalogSort } from '../services/books';
 import type { Book, Category } from '../types/book';
+import { categoryMenuOrder } from './storeEditorialData';
 
-const PAGE_SIZE = 8;
-const categoryShapes = ['275-6033-CategoryAll.svg', '275-6039-CategoryLiterature.svg', '275-6043-CategoryGrowth.svg', '275-6047-CategoryBusiness.svg', '275-6051-CategoryScience.svg', '275-6055-CategoryArt.svg', '275-6059-CategoryKids.svg'];
-const categoryShape = (index: number) => ({ '--category-shape': `url('${art(categoryShapes[index])}')` } as CSSProperties);
-
+const PAGE_SIZE = 10;
+const sortOptions: { value: CatalogSort; label: string }[] = [
+  { value: 'newest', label: 'Sách mới' },
+  { value: 'bestselling', label: 'Bán chạy' },
+  { value: 'price_asc', label: 'Giá thấp đến cao' },
+  { value: 'price_desc', label: 'Giá cao đến thấp' },
+];
 export function BooksPage() {
   const [params, setParams] = useSearchParams();
   const [items, setItems] = useState<Book[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const query = params.get('q') || '';
   const category = params.get('category') || '';
+  const sort = sortOptions.find(option => option.value === params.get('sort'))?.value;
+  const minPrice = params.get('minPrice') ?? '';
+  const maxPrice = params.get('maxPrice') ?? '';
+  const legacyPrice = params.get('belowPrice') ?? '';
+  const [priceFrom, setPriceFrom] = useState(minPrice);
+  const [priceTo, setPriceTo] = useState(maxPrice);
+  const [priceError, setPriceError] = useState('');
+  useEffect(() => { setPriceFrom(minPrice); setPriceTo(maxPrice); }, [minPrice, maxPrice]);
   const requestedPage = Number(params.get('page'));
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const [retry, setRetry] = useState(0);
@@ -27,7 +37,7 @@ export function BooksPage() {
   const [error, setError] = useState('');
   const load = useCallback(() => {
     let active = true; setLoading(true); setError('');
-    const timer = window.setTimeout(() => fetchBooks(query, category, PAGE_SIZE, page).then(data => {
+    const timer = window.setTimeout(() => fetchBooks(query, category, PAGE_SIZE, page, { sort, belowPrice: legacyPrice && Number(legacyPrice) > 0 ? Number(legacyPrice) : undefined, minPrice: minPrice !== '' ? Number(minPrice) : undefined, maxPrice: maxPrice !== '' ? Number(maxPrice) : undefined }).then(data => {
       if (!active) return;
       const last = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
       setTotal(data.total);
@@ -35,14 +45,85 @@ export function BooksPage() {
       setItems(data.items);
     }).catch(reason => active && setError(reason instanceof Error ? reason.message : 'Không thể tải sách')).finally(() => active && setLoading(false)), 180);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [query, category, page, retry, setParams]);
+  }, [query, category, sort, minPrice, maxPrice, legacyPrice, page, retry, setParams]);
   useEffect(load, [load]);
   useEffect(() => { api.categories().then(setCategories).catch(() => setCategories([])); }, []);
   const changePage = (next: number) => { update({page:String(next)}); setTimeout(() => document.querySelector('#catalog-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); };
   const totalPages = Math.ceil(total / PAGE_SIZE);
-  return <main className="customer-page catalog-page approved-catalog"><section className="catalog-hero"><div className="catalog-hero-ribbon" aria-hidden="true"/><div className="wrap"><nav className="bb-breadcrumb" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span>/</span><span>Khám phá sách</span></nav><div className="catalog-hero-copy"><span className="bb-eyebrow">MỖI TRANG SÁCH, MỘT KHỞI ĐẦU</span><h1>Chọn một cuốn sách.<br/>Mở một thế giới.</h1><p>Từ những câu chuyện chạm đến trái tim<br/>đến những ý tưởng mở rộng chân trời.</p></div><img src={art('275-6031-IllustrationCatalogHeroV2.png')} alt="" width="421" height="236"/></div></section><section className="catalog wrap"><span className="bb-eyebrow">KHÁM PHÁ THEO THỂ LOẠI</span>
-    <div className="catalog-category-grid" role="group" aria-label="Thể loại"><button style={categoryShape(0)} className={!category ? 'active' : ''} aria-pressed={!category} onClick={() => update({category:'',page:''})}><BookOpen size={30}/><span>Tất cả</span></button>{categories.map((item,index) => { const visual = homeCategories.find(visual => visual.name.toLocaleLowerCase('vi') === item.name.toLocaleLowerCase('vi')); return <button key={item.slug} style={categoryShape(visual ? homeCategories.indexOf(visual) + 1 : index % 6 + 1)} className={category === item.slug ? 'active' : ''} aria-pressed={category === item.slug} data-color={index%6} onClick={() => update({category:item.slug,page:''})}>{visual ? <img src={art(visual.image)} alt=""/> : <BookOpen size={30}/>}<span>{item.name}</span></button>; })}</div>
-    <div className="section-heading toolbar" id="catalog-results"><div><h2>Toàn bộ tủ sách</h2><p aria-live="polite">{loading ? 'Đang mở tủ sách…' : `${total} cuốn sách để bạn khám phá`}</p></div><label className="search"><Search size={18}/><input aria-label="Tìm trong tủ sách" value={query} onChange={event => update({q:event.target.value,page:''})} placeholder="Tên sách hoặc tác giả bạn đang tìm..."/></label></div>
-    {error ? <div className="notice error" role="alert"><h2>Tủ sách đang gián đoạn một chút</h2><p>Chưa tải được danh sách sách. Bạn có thể thử lại.</p><button className="bb-pill" onClick={() => setRetry(value => value + 1)}>Thử tải lại</button></div> : loading ? <div className="notice" role="status">Đang mở tủ sách…<div className="catalog-skeleton"/></div> : items.length === 0 ? <div className="notice"><h2>Chưa tìm thấy sách phù hợp</h2><p>Thử tên sách hoặc tác giả khác, hay quay lại toàn bộ tủ sách.</p><button className="bb-pill" onClick={() => setParams({})}>Xem toàn bộ tủ sách</button></div> : <><div className="book-grid">{items.map((book,index) => <BookCard key={book.id} book={book} presentation={bookPresentationAt((page - 1) * PAGE_SIZE + index)}/>)}</div><CatalogPagination currentPage={page} totalPages={totalPages} onChange={changePage}/></>}
-  </section></main>;
+  const selectedCategory = categories.find(item => item.slug === category);
+  const categoryName = selectedCategory?.name;
+  const categoryPosition = new Map<string, number>(categoryMenuOrder.map((slug, index) => [slug, index]));
+  const visibleCategories = [...categories]
+    .filter(item => !item.parent_id || item.parent_id === (selectedCategory?.parent_id ?? selectedCategory?.id))
+    .sort((left, right) => (categoryPosition.get(left.slug) ?? 1000) - (categoryPosition.get(right.slug) ?? 1000));
+  const title = query ? 'Kết quả tìm kiếm' : categoryName ?? (
+    sort === 'newest' ? 'Sách mới' : sort === 'bestselling' ? 'Sách bán chạy' : 'Tất cả sách'
+  );
+  return <main className="customer-page version-a-catalog">
+    <div className="catalog-editorial-wrap">
+      <div id="catalog-results" className="catalog-editorial-heading">
+        <h1>{title}</h1>
+        <div className="catalog-heading-tools">
+          <span aria-live="polite">{loading ? 'Đang tải…' : error ? '' : `${total} cuốn`}</span>
+<select aria-label="Sắp xếp" value={sort ?? ''} onChange={event => update({ sort: event.target.value, page: '' })}>
+              <option value="">Theo danh mục</option>
+              {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+        </div>
+      </div>
+      <div className="catalog-editorial-layout">
+        <aside className="catalog-editorial-filters" aria-label="Bộ lọc">
+          <form className="catalog-price-range" onSubmit={event => {
+            event.preventDefault();
+            const from = priceFrom === '' ? null : Number(priceFrom);
+            const to = priceTo === '' ? null : Number(priceTo);
+            if ((from !== null && (!Number.isSafeInteger(from) || from < 0 || from > 9999999999)) || (to !== null && (!Number.isSafeInteger(to) || to < 0 || to > 9999999999)) || (from !== null && to !== null && from > to)) {
+              setPriceError('Vui lòng nhập khoảng giá hợp lệ.');
+              return;
+            }
+            setPriceError('');
+            update({ minPrice: priceFrom, maxPrice: priceTo, belowPrice: '', page: '' });
+          }}>
+            <h3>Khoảng giá</h3>
+            <div className="catalog-price-inputs">
+              <input aria-label="Giá từ" type="number" min="0" max="9999999999" step="1" placeholder="₫ Từ" value={priceFrom} onChange={event => setPriceFrom(event.target.value)}/>
+              <span aria-hidden="true">–</span>
+              <input aria-label="Giá đến" type="number" min="0" max="9999999999" step="1" placeholder="₫ Đến" value={priceTo} onChange={event => setPriceTo(event.target.value)}/>
+            </div>
+            {priceError && <p role="alert">{priceError}</p>}
+            <button type="submit">Áp dụng</button>
+          </form>
+          <div className="catalog-editorial-categories"><h3>Danh mục</h3>
+            <label className="catalog-category-option">
+              <input type="checkbox" checked={!category} onChange={() => update({category:'',page:''})}/>
+              <span>Tất cả</span>
+            </label>
+            {visibleCategories.map(item => <label key={item.slug} className="catalog-category-option" data-subcategory={!!item.parent_id || undefined}>
+              <input type="checkbox" checked={category === item.slug || selectedCategory?.parent_id === item.id} onChange={() => update({category: category === item.slug ? (item.parent_id ? categories.find(parent => parent.id === item.parent_id)?.slug ?? '' : '') : selectedCategory?.parent_id === item.id ? '' : item.slug, page:''})}/>
+              <span>{item.name}</span>
+            </label>)}
+
+          </div>
+
+        </aside>
+        <section aria-label="Danh sách sách">
+          {error ? <div className="catalog-error-panel" role="alert"><h2>Không tải được danh sách sách</h2><p>Vui lòng kiểm tra kết nối và thử lại.</p><button className="commerce-primary" onClick={() => setRetry(value => value + 1)}>Thử lại</button></div>
+            : loading ? <p role="status">Đang mở tủ sách…</p>
+            : items.length === 0 ? <div className="catalog-empty">
+              <div className="catalog-empty-message">
+                <h2>Chưa tìm thấy sách phù hợp</h2>
+                <p>Thử tên sách, tác giả khác hoặc xóa bộ lọc.</p>
+                <button onClick={() => setParams({})}>Xem tất cả sách <span aria-hidden="true">→</span></button>
+              </div>
+
+            </div>
+            : <>
+              <ul className="book-grid editorial-book-list">{items.map((book, index) => <li key={book.id}><BookCard
+                book={book} variant="editorial" presentation={bookPresentationAt((page - 1) * PAGE_SIZE + index)}/></li>)}</ul>
+              <CatalogPagination currentPage={page} totalPages={totalPages} onChange={changePage}/>
+            </>}
+        </section>
+      </div>
+    </div>
+  </main>;
 }

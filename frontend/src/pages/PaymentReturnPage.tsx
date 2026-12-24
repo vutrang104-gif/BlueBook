@@ -1,48 +1,83 @@
-﻿import { CheckCircle2, Clock3, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { Action } from '../components/Action';
+import type { Order } from '../types/app';
+import { CommerceReceipt } from './CommerceReceipt';
 import { paymentPresentation } from './paymentPresentation';
 
 export function PaymentReturnPage() {
   const [query] = useSearchParams();
   const location = useLocation();
-  const id = Number(query.get('orderId') || query.get('orderCode') || 0);
+  const parsed = Number(query.get('orderId') || query.get('orderCode') || 0);
+  const id = Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
   const cancelReturn = location.pathname === '/payment/cancel';
   const [state, setState] = useState<Awaited<ReturnType<typeof api.paymentStatus>> | null>(null);
+  const [order, setOrder] = useState<Order | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
   useEffect(() => {
-    if (!id) { setError('Không xác định được đơn hàng'); return; }
-    let active = true, timer: number;
-    const poll = () => api.paymentStatus(id).then(next => {
-      if (!active) return;
-      setState(next);
-      if (next.payment?.status === 'pending') timer = window.setTimeout(poll, 2000);
-    }).catch(reason => { if (active) setError(reason.message); });
+    setState(null);
+    setOrder(null);
+    setError('');
+    if (!id) return;
+    let active = true;
+    let timer: number | undefined;
+    let lastStatus = '';
+    const poll = async () => {
+      try {
+        const next = await api.paymentStatus(id);
+        if (!active) return;
+        setState(next);
+        const status = `${next.orderStatus}:${next.payment?.status ?? ''}`;
+        if (status !== lastStatus) {
+          const details = await api.orderDetail(id);
+          if (!active) return;
+          setOrder(details);
+          lastStatus = status;
+        }
+        if (next.orderStatus === 'pending' && next.payment?.status === 'pending') {
+          timer = window.setTimeout(poll, 2000);
+        }
+      } catch (reason) {
+        if (active) setError(reason instanceof Error ? reason.message : 'Không thể kiểm tra thanh toán.');
+      }
+    };
     void poll();
     return () => { active = false; window.clearTimeout(timer); };
-  }, [id]);
+  }, [id, attempt]);
+
   const paid = state?.payment?.status === 'paid';
   const presentation = paymentPresentation(id, state, error, cancelReturn);
   const cancelOrder = async () => {
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
       await api.cancelOrder(id, 'Khách hàng dừng thanh toán online và hủy đơn');
-      setState(await api.paymentStatus(id));
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không thể hủy đơn'); }
-    finally { setBusy(false); }
+      setAttempt(value => value + 1);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Không thể hủy đơn');
+    } finally {
+      setBusy(false);
+    }
   };
-  return <main className="customer-page payment-page"><section className="empty-page-state wrap transaction-result" data-result={presentation.kind} data-tone={presentation.tone}>
-    <img className="payment-result-art" src={cancelReturn?'/figma-assets/18-7-IllustrationShipping.png':'/figma-assets/18-6-IllustrationGifting.png'} alt="" width="180" height="150"/>
-    {presentation.tone === 'success' ? <CheckCircle2 aria-hidden="true"/> : ['danger', 'neutral'].includes(presentation.tone) ? <XCircle aria-hidden="true"/> : <Clock3 aria-hidden="true"/>}
-    <div aria-live="polite" aria-atomic="true"><h1>{presentation.title}</h1><p>{presentation.description}</p></div>
-    {cancelReturn && state?.orderStatus === 'pending' && !paid && <>
-      <p>Bạn có thể thanh toán lại trong mục đơn hàng, hoặc hủy đơn để giải phóng Bluk đang giữ chỗ.</p>
-      <Action variant="danger" className="outline-button" loading={busy} loadingLabel="Đang hủy…" onClick={() => void cancelOrder()}>Hủy đơn hàng</Action>
-    </>}
-    {error && <p role="alert">{error}</p>}
-    <Link data-action="" data-variant="primary" data-density="comfortable" className="primary-button" to="/orders">Xem đơn hàng</Link>
-  </section></main>;
+
+  return <main className="commerce-receipt commerce-wrap" data-result={presentation.kind} data-tone={presentation.tone}>
+    <div className="commerce-receipt-heading" aria-live="polite" aria-atomic="true">
+      <h1>{presentation.title}</h1><p>{presentation.description}</p>
+    </div>
+    {order?.id === id && <CommerceReceipt order={order} amount={state?.payment?.amount ?? order.cash_payable ?? order.total}
+      amountLabel={paid ? 'Đã trả qua payOS' : presentation.kind === 'pending' ? 'Chờ xác nhận' : presentation.kind === 'failed' ? 'Giao dịch chưa hoàn tất' : 'Chưa thanh toán'}
+      statusLabel={paid ? 'Đã ghi nhận thanh toán' : 'Chuyển khoản qua payOS'}/>}
+    {error && <p className="commerce-payment-feedback" role="alert">{error}</p>}
+    <div className="commerce-receipt-actions">
+      <Link className="commerce-primary" to={id ? `/orders?orderId=${id}` : '/orders'}>{presentation.kind === 'pending' ? 'Kiểm tra đơn hàng' : presentation.kind === 'failed' || presentation.kind === 'payment-cancelled' ? 'Kiểm tra và đặt lại' : 'Xem đơn hàng'}</Link>
+      {error && !!id && <button type="button" className="outline-button" onClick={() => setAttempt(value => value + 1)}>Kiểm tra lại</button>}
+      {cancelReturn && state?.orderStatus === 'pending' && !paid && <Action variant="danger" className="outline-button" loading={busy}
+        loadingLabel="Đang hủy…" onClick={() => void cancelOrder()}>Hủy đơn hàng</Action>}
+      <Link to="/books">Tiếp tục chọn sách →</Link>
+    </div>
+  </main>;
 }

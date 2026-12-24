@@ -1,297 +1,152 @@
-import { Action } from "../../components/Action";
-import { Edit3, Plus, Star, Trash2 } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
-import { AddressForm } from "../../features/addresses/AddressForm";
-import { AccountModal } from "./AccountModal";
-import { api } from "../../services/api";
-import type { Address, AddressInput } from "../../types/app";
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AddressForm } from '../../features/addresses/AddressForm';
+import { AccountModal } from './AccountModal';
+import { formatAddressPhone, fullAddress } from '../../features/addresses/addressText';
+import { api } from '../../services/api';
+import { useToast } from '../../components/Toast';
+import type { Address } from '../../types/app';
+import './address-book.css';
 
-const fullAddress = (address: Address) =>
-  [address.addressLine, address.ward, address.province]
-    .filter(Boolean)
-    .join(", ");
+const PAGE_SIZE = 4;
+const addressArt = '/bluebook/version-a/account';
+
+function addressLink(page: number, action?: 'new' | 'edit' | 'delete', id?: number) {
+  const params = new URLSearchParams();
+  if (page > 1) params.set('page', String(page));
+  if (action) params.set(action, id === undefined ? '1' : String(id));
+  return `/account/addresses${params.size ? `?${params}` : ''}`;
+}
 
 export function AddressesPage() {
+  const toast = useToast();
+  const [params, setParams] = useSearchParams();
   const [items, setItems] = useState<Address[]>([]);
-  const [editing, setEditing] = useState<Address | null | "new">(null);
-  const [deleting, setDeleting] = useState<Address | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const load = () =>
-    api
-      .addresses()
-      .then(setItems)
-      .catch((reason) =>
-        setError(
-          reason instanceof Error ? reason.message : "Không tải được địa chỉ",
-        ),
-      )
-      .finally(() => setLoading(false));
-  useEffect(() => {
-    void load();
-  }, []);
-  const save = async (value: AddressInput) => {
-    setBusy(true);
-    setError("");
-    try {
-      if (editing && editing !== "new")
-        await api.updateAddress(editing.id, value);
-      else await api.createAddress(value);
-      setEditing(null);
-      await load();
-    } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Không thể lưu địa chỉ",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-  const remove = async (id: number) => {
-    setBusy(true);
-    try {
-      await api.deleteAddress(id);
-      setDeleting(null);
-      await load();
-    } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Không thể xóa địa chỉ",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-  const makeDefault = async (id: number) => {
-    setBusy(true);
-    try {
-      await api.setDefaultAddress(id);
-      await load();
-    } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Không thể đặt mặc định",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-  const sortedItems = [...items].sort(
-    (a, b) => Number(b.isDefault) - Number(a.isDefault),
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const newAddress = params.get('new') === '1';
+  const editing = items.find(item => String(item.id) === params.get('edit'));
+  const deleting = items.find(item => String(item.id) === params.get('delete'));
+  const lastPage = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const currentPage = Math.min(lastPage, Math.max(1, Math.floor(Number(params.get('page')) || 1)));
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const selectedPage = items.slice(start, start + PAGE_SIZE);
+  const visiblePages = Array.from({ length: Math.min(lastPage, 5) }, (_, offset) =>
+    Math.max(1, Math.min(currentPage - 2, lastPage - 4)) + offset,
   );
-  return (
-    <>
-      <div className="account-section-heading with-action">
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadFailed(false);
+    api.addresses().then(data => { if (active) setItems(data); }).catch(() => {
+      if (active) setLoadFailed(true);
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [reload]);
+
+  useEffect(() => { setError(''); }, [params]);
+
+  const mutate = async (operation: () => Promise<unknown>, returnToPage: number, successMessage?: string) => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await operation();
+      setParams(returnToPage > 1 ? { page: String(returnToPage) } : {}, { replace: true });
+      setReload(current => current + 1);
+      if (successMessage) toast.success(successMessage);
+    } catch (cause) {
+      const msg = cause instanceof Error ? cause.message : 'Không thể cập nhật địa chỉ.';
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loading) return <section className="address-book">
+    <h2>Sổ địa chỉ</h2><p role="status">Đang tải địa chỉ…</p>
+  </section>;
+
+  if (loadFailed) return <section className="address-book">
+    <h2>Sổ địa chỉ</h2><p role="alert">Không tải được địa chỉ.</p>
+    <button className="address-book-primary" onClick={() => setReload(current => current + 1)}>Thử lại</button>
+  </section>;
+
+  return <section className="address-book">
+    {deleting ? <>
+      <h2>Xóa địa chỉ?</h2>
+      <dl className="address-delete-details">
+        <div><dt>Người nhận</dt><dd>{deleting.recipientName}</dd></div>
+        <div><dt>Địa chỉ</dt><dd>{fullAddress(deleting)}</dd></div>
+      </dl>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <div className="address-delete-actions">
+        <Link className="address-book-primary" to={addressLink(currentPage)}>Giữ địa chỉ</Link>
+        <button type="button" disabled={busy}
+          onClick={() => void mutate(() => api.deleteAddress(deleting.id), Math.min(currentPage, Math.max(1, Math.ceil((items.length - 1) / PAGE_SIZE))), 'Đã xóa địa chỉ.')}>
+          {busy ? 'Đang xóa…' : 'Xóa địa chỉ'}
+        </button>
+      </div>
+    </> : <>
+      <header className="address-book-heading">
         <div>
           <h2>Sổ địa chỉ</h2>
-          <p>Quản lý địa chỉ nhận hàng của bạn.</p>
+          <p>{items.length ? `${items.length} địa chỉ nhận sách` : 'Chưa lưu địa chỉ nào'}</p>
         </div>
-        <Action variant="primary" className="primary-button" onClick={() => setEditing("new")}>
-          <Plus />
-          Thêm địa chỉ
-        </Action>
-      </div>
-      {error && <div className="form-error" role="alert">{error}</div>}
-      {loading ? (
-        <div className="notice">Đang tải địa chỉ…</div>
-      ) : items.length === 0 ? (
-        <>
-          <span className="address-count">0 địa chỉ đã lưu</span>
-          <p className="address-section-label">ĐỊA CHỈ NHẬN HÀNG</p>
-          <section className="account-address-empty">
-            <div className="address-empty-art" aria-hidden="true">
-              <img
-                className="empty-pin-halo"
-                src="/account-assets/emptyimgPinHalo.svg"
-                alt=""
-              />
-              <img
-                className="empty-pin-outer"
-                src="/account-assets/emptyimgPinOuter.svg"
-                alt=""
-              />
-              <img
-                className="empty-pin-inner"
-                src="/account-assets/emptyimgPinInner.svg"
-                alt=""
-              />
-              <span>ĐỊA CHỈ ĐẦU TIÊN</span>
-            </div>
-            <div>
-              <h3>Thêm địa chỉ nhận hàng đầu tiên</h3>
-              <p>
-                Địa chỉ được dùng khi thanh toán và có thể thay đổi cho từng đơn
-                hàng.
-              </p>
-              <ul>
-                <li>Thanh toán nhanh hơn</li>
-                <li>Có thể đặt làm mặc định</li>
-                <li>Sửa hoặc xóa bất cứ lúc nào</li>
-              </ul>
-              <Action variant="primary"
-                className="primary-button"
-                onClick={() => setEditing("new")}
-              >
-                Thêm địa chỉ đầu tiên
-              </Action>
-            </div>
-          </section>
-          <p className="address-privacy">
-            Thông tin địa chỉ chỉ được sử dụng cho quá trình giao nhận đơn hàng
-            và không hiển thị công khai.
-          </p>
-        </>
-      ) : (
-        <>
-          <span className="address-count">{items.length} địa chỉ đã lưu</span>
-          <div className="saved-address-list">
-            {sortedItems.map((address, index) => (
-              <Fragment key={address.id}>
-                {(index === 0 ||
-                  (!address.isDefault && sortedItems[index - 1].isDefault)) && (
-                  <p className="address-section-label">
-                    {address.isDefault ? "ĐỊA CHỈ MẶC ĐỊNH" : "ĐỊA CHỈ KHÁC"}
-                  </p>
-                )}
-                <article
-                  className={`saved-address-row${address.isDefault ? " is-default" : ""}`}
-                  key={address.id}
-                >
-                  <header>
-                    <div>
-                      <b>{address.recipientName}</b>
-                      <span>{address.phone}</span>
-                    </div>
-                    {address.isDefault && <i>Mặc định</i>}
-                  </header>
-                  <p>{fullAddress(address)}</p>
-                  {!address.isDefault && !address.note && (
-                    <small>Địa chỉ đã lưu trong sổ địa chỉ.</small>
-                  )}
-                  {address.isDefault && (
-                    <small>Địa chỉ này sẽ được ưu tiên khi thanh toán.</small>
-                  )}
-                  {address.note && <small>{address.note}</small>}
-                  <footer>
-                    <Action variant="secondary" onClick={() => setEditing(address)}>
-                      <Edit3 />
-                      Sửa
-                    </Action>
-                    <Action variant="danger"
-                      onClick={() => setDeleting(address)}
-                      disabled={busy}
-                    >
-                      <Trash2 />
-                      Xóa
-                    </Action>
-                    {!address.isDefault && (
-                      <Action variant="secondary"
-                        onClick={() => void makeDefault(address.id)}
-                        disabled={busy}
-                      >
-                        <Star />
-                        Đặt mặc định
-                      </Action>
-                    )}
-                  </footer>
-                </article>
-              </Fragment>
-            ))}
+        {items.length > 0 && <Link className="address-book-primary" to={addressLink(currentPage, 'new')}>
+          <Plus size={14} aria-hidden="true"/> Thêm địa chỉ
+        </Link>}
+      </header>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {!items.length ? <div className="address-book-empty">
+        <img src={`${addressArt}/address-empty.svg`} alt=""/>
+        <h3>Bạn muốn nhận sách ở đâu?</h3>
+        <p>Lưu địa chỉ để chọn nhanh khi đặt hàng.</p>
+        <Link className="address-book-primary" to={addressLink(currentPage, 'new')}>Thêm địa chỉ</Link>
+      </div> : <>
+        <div className="address-book-grid">
+          {selectedPage.map(address => <article className="address-book-card" data-default={address.isDefault} key={address.id}>
+            <header>
+              <img src={`${addressArt}/address-pin.svg`} alt=""/>
+              <div><h3>{address.recipientName}</h3><span>{formatAddressPhone(address.phone)}</span></div>
+              {address.isDefault && <span className="address-book-badge">Mặc định</span>}
+            </header>
+            <p>{fullAddress(address)}</p>
+            {address.note && <small>Ghi chú · {address.note}</small>}
+            <footer>
+              <Link to={addressLink(currentPage, 'edit', address.id)} aria-label={`Sửa địa chỉ của ${address.recipientName}`}>
+                <img src={`${addressArt}/address-edit.svg`} alt=""/> Sửa
+              </Link>
+              <Link to={addressLink(currentPage, 'delete', address.id)} aria-label={`Xóa địa chỉ của ${address.recipientName}`}>
+                <img src={`${addressArt}/address-delete.svg`} alt=""/>
+              </Link>
+              {!address.isDefault && <button type="button" disabled={busy}
+                onClick={() => void mutate(() => api.setDefaultAddress(address.id), 1, 'Đã đặt làm địa chỉ mặc định.')}>Đặt làm mặc định</button>}
+            </footer>
+          </article>)}
+        </div>
+        {lastPage > 1 && <nav className="address-book-pagination" aria-label="Phân trang sổ địa chỉ">
+          <span>{start + 1}–{Math.min(start + PAGE_SIZE, items.length)} trong {items.length} địa chỉ</span>
+          <div>
+            {currentPage > 1 && <Link to={addressLink(currentPage - 1)} aria-label="Trang trước"><ChevronLeft size={17}/></Link>}
+            {visiblePages.map(page => <Link key={page} to={addressLink(page)}
+              aria-label={`Trang ${page}`} aria-current={page === currentPage ? 'page' : undefined}>{page}</Link>)}
+            {currentPage < lastPage && <Link to={addressLink(currentPage + 1)} aria-label="Trang sau"><ChevronRight size={17}/></Link>}
           </div>
-          <button
-            className="address-add-card"
-            onClick={() => setEditing("new")}
-          >
-            <span className="address-add-icon">
-              <img src="/account-assets/imgIconCircle.svg" alt="" />
-              <i>+</i>
-            </span>
-            <span>
-              <b>Thêm địa chỉ nhận hàng khác</b>
-              <small>Lưu thêm địa chỉ để chọn nhanh khi thanh toán.</small>
-            </span>
-          </button>
-        </>
-      )}
-      {editing && (
-        <AccountModal
-          title={editing === "new" ? "Thêm địa chỉ mới" : "Sửa địa chỉ"}
-          description="Nhập thông tin người nhận và địa chỉ giao hàng."
-          busy={busy}
-          onClose={() => setEditing(null)}
-          footer={
-            <>
-              <Action variant="secondary"
-                className="outline-button"
-                disabled={busy}
-                onClick={() => setEditing(null)}
-              >
-                Hủy
-              </Action>
-              <Action loading={busy} loadingLabel="Đang lưu…" variant="primary"
-                form="account-address-form"
-                type="submit"
-                className="primary-button"
-                disabled={busy}
-              >
-                Lưu địa chỉ
-              </Action>
-            </>
-          }
-        >
-          <AddressForm density="comfortable"
-            formId="account-address-form"
-            hideActions
-            multilineAddress
-            initial={editing === "new" ? null : editing}
-            busy={busy}
-            onSubmit={save}
-            onCancel={() => setEditing(null)}
-            extraControl={
-              <>
-                <p className="account-modal-note">
-                  Bạn vẫn có thể chọn địa chỉ khác trong bước thanh toán.
-                </p>
-                {error && (
-                  <div className="form-error" role="alert">
-                    {error}
-                  </div>
-                )}
-              </>
-            }
-          />
-        </AccountModal>
-      )}
-      {deleting && (
-        <AccountModal
-          title="Xóa địa chỉ"
-          description="Bạn có chắc muốn xóa địa chỉ nhận hàng này?"
-          width={500}
-          busy={busy}
-          onClose={() => setDeleting(null)}
-          footer={
-            <>
-              <Action variant="secondary"
-                className="outline-button"
-                disabled={busy}
-                onClick={() => setDeleting(null)}
-              >
-                Hủy
-              </Action>
-              <Action loading={busy} loadingLabel="Đang xóa…" variant="danger"
-                className="primary-button"
-                disabled={busy}
-                onClick={() => void remove(deleting.id)}
-              >
-                Xóa địa chỉ
-              </Action>
-            </>
-          }
-        >
-          <b>{deleting.recipientName}</b>
-          <p>{fullAddress(deleting)}</p>
-          {error && <div className="form-error" role="alert">{error}</div>}
-        </AccountModal>
-      )}
-    </>
-  );
+        </nav>}
+      </>}
+    </>}
+    {(newAddress || editing) && <AccountModal title={editing ? 'Sửa địa chỉ' : 'Thêm địa chỉ'} description="Thông tin này sẽ được dùng để giao sách đến bạn." width={620} busy={busy} onClose={() => setParams(currentPage > 1 ? { page: String(currentPage) } : {}, { replace: true })}>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <AddressForm key={editing?.id ?? 'new'} formId="account-address-form" initial={editing} busy={busy} vietnamPhone requireAdministrative multilineAddress submitLabel={editing ? 'Lưu thay đổi' : 'Lưu địa chỉ'}
+        onCancel={() => setParams(currentPage > 1 ? { page: String(currentPage) } : {}, { replace: true })}
+        onSubmit={value => mutate(() => editing ? api.updateAddress(editing.id, value) : api.createAddress(value), editing ? currentPage : Math.ceil((items.length + 1) / PAGE_SIZE), editing ? 'Đã cập nhật địa chỉ.' : 'Đã thêm địa chỉ.')}/>
+    </AccountModal>}
+  </section>;
 }

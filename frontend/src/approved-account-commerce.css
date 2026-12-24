@@ -1,5 +1,5 @@
 .site-shell[data-area=account]{background:#f8f8f6}
-.site-shell .account-page{--account-navy:#262e67;--account-ink:#111541;--account-muted:#63636f;--account-border:#e5e5e7;font-family:'DM Sans',sans-serif;padding-bottom:0}
+.site-shell .account-page{--account-navy:#262e67;--account-ink:#111541;--account-muted:#63636f;--account-border:#e5e5e7;font-family:"Be Vietnam Pro",sans-serif;padding-bottom:0}
 .account-breadcrumb{padding:12px 12px 16px}
 .site-shell .account-page>.account-layout{position:relative;isolation:isolate;display:grid;grid-template-columns:268px minmax(0,1fr);gap:0;border:0;border-radius:24px;overflow:visible;background:transparent;box-shadow:none;min-height:518px}
 .account-layout::before,.account-layout::after{content:'';position:absolute;z-index:-1;pointer-events:none;border-radius:25px}
@@ -9,10 +9,10 @@
 .account-reader{display:flex;flex-direction:column;align-items:center;gap:5px;margin:4px 26px 12px 0}
 .account-reader>div{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff3e9;overflow:hidden;margin-bottom:7px}
 .site-shell .account-reader img{display:block;width:64px;height:64px;object-fit:cover}
-.account-reader strong{font:600 17px/1.3 'Playfair Display',serif;color:var(--bb-ink);text-align:center;overflow-wrap:anywhere}
+.account-reader strong{font:600 17px/1.3 "Be Vietnam Pro", sans-serif;color:var(--bb-ink);text-align:center;overflow-wrap:anywhere}
 .account-reader>span{font-size:11px;color:#63636f}
 .account-nav-caption{font-size:8px;letter-spacing:2px;color:#63636f;padding:3px 10px}
-.site-shell .account-page .account-nav a{position:relative;min-height:36px;height:auto;gap:19px;padding:9px 16px;border-radius:3px 0 0 3px;font:400 11.5px/1.4 'DM Sans',sans-serif;color:#111541;background:none;border-left:3px solid transparent}
+.site-shell .account-page .account-nav a{position:relative;min-height:36px;height:auto;gap:19px;padding:9px 16px;border-radius:3px 0 0 3px;font:400 11.5px/1.4 "Be Vietnam Pro",sans-serif;color:#111541;background:none;border-left:3px solid transparent}
 .site-shell .account-page .account-nav a.active{background:#fff4ee;border-left-color:#ffcfbc;color:#111541;font-weight:400}
 .account-nav a.active::after{content:'';position:absolute;right:22px;top:0;width:12px;height:21px;background:#ffb9aa;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
 .site-shell .account-page .account-nav a img{width:16px;height:16px}
@@ -20,11 +20,11 @@
 .account-nav-icon{display:block;flex:0 0 16px;width:16px;height:16px;background:currentColor;mask-position:center;mask-size:contain;mask-repeat:no-repeat}
 .site-shell .account-page .account-nav a:focus-visible{outline:2px solid var(--bb-navy);outline-offset:-3px}
 .site-shell .account-page .account-content{padding:28px 40px 30px 54px;background:white;border-radius:6px 24px 24px 6px;box-shadow:0 5px 15px #00000012;min-width:0}
-.account-content::before{content:'TÀI KHOẢN BLUEBOOK';display:block;font:400 8px/1.4 'DM Sans',sans-serif;letter-spacing:2px;color:#63636f;margin-bottom:9px}
+.account-content::before{content:'TÀI KHOẢN BLUEBOOK';display:block;font:400 8px/1.4 "Be Vietnam Pro",sans-serif;letter-spacing:2px;color:#63636f;margin-bottom:9px}
 .site-shell .account-page .account-section-heading{margin:0 0 24px;padding:0}
-.site-shell .account-page .account-section-heading h2,.site-shell .account-page .refund-page-header h1,.site-shell .account-page .order-detail-heading h1{font:500 24px/32px 'DM Sans',sans-serif;color:#111541}
-.site-shell .account-page .account-section-heading p{font:400 13px/1.4 'DM Sans',sans-serif;color:#63636f;margin-top:6px}
-.site-shell .account-page :is(.primary-button,.outline-button,.account-form input,.account-form select){font-family:'DM Sans',sans-serif}
+.site-shell .account-page .account-section-heading h2,.site-shell .account-page .refund-page-header h1,.site-shell .account-page .order-detail-heading h1{font:500 24px/32px "Be Vietnam Pro",sans-serif;color:#111541}
+.site-shell .account-page .account-section-heading p{font:400 13px/1.4 "Be Vietnam Pro",sans-serif;color:#63636f;margin-top:6px}
+.site-shell .account-page :is(.primary-button,.outline-button,.account-form input,.account-form select){font-family:"Be Vietnam Pro",sans-serif}
 .site-shell .account-page .profile-editor{display:flex;flex-direction:column;gap:0;grid-template-columns:none}
 .site-shell .account-page .profile-avatar,.site-shell .account-page .profile-details{min-height:0}
 .site-shell .account-page .profile-avatar{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:18px;padding:0 0 14px;background:transparent;border:0;border-bottom:1px solid #e5e5e7;box-shadow:none;border-radius:0}
@@ -37,16 +37,16 @@
 .site-shell .account-page .profile-name-row,.site-shell .account-page .profile-readonly{display:flex;justify-content:space-between;align-items:flex-start;padding:0 0 18px;margin:0;border-bottom:1px solid #e5e5e7;gap:6px;min-width:0}
 .site-shell .account-page .profile-readonly{flex-direction:column;justify-content:flex-start}
 .site-shell .account-page .profile-details strong{font-size:14px;font-weight:400;overflow-wrap:anywhere}
-.site-shell .account-page .account-label{font:400 11.5px/1.4 'DM Sans',sans-serif;color:#63636f;letter-spacing:0;text-transform:none}
+.site-shell .account-page .account-label{font:400 11.5px/1.4 "Be Vietnam Pro",sans-serif;color:#63636f;letter-spacing:0;text-transform:none}
 .site-shell .account-page .profile-readonly small{font-size:11px;color:#63636f}
 .site-shell .account-page .profile-name-row .outline-button{padding:0 6px;min-height:32px;border:0;background:none;font-size:11px}
 .site-shell .account-page .profile-security{padding:18px 0;border:0;border-top:1px solid #e5e5e7;border-bottom:1px solid #e5e5e7;border-radius:0;background:none;box-shadow:none;margin-top:0}
 .site-shell .account-page .profile-security img{display:none}
-.site-shell .account-page .profile-security h3{font:500 14px/1.4 'DM Sans',sans-serif}
+.site-shell .account-page .profile-security h3{font:500 14px/1.4 "Be Vietnam Pro",sans-serif}
 .site-shell .account-page .security-form,.site-shell .account-page .security-guidance{border:0;box-shadow:none;background:transparent;padding:0}
 .site-shell .account-page .security-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px}
 .security-settings-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid #dddde4}
-.security-settings-row h3{font:500 16px/1.4 'DM Sans',sans-serif;color:#111541;margin:0 0 6px}
+.security-settings-row h3{font:500 16px/1.4 "Be Vietnam Pro",sans-serif;color:#111541;margin:0 0 6px}
 .security-settings-row p{font-size:12px;color:#63636f;margin:0}
 .account-modal .security-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
 .account-modal .security-form{display:grid;gap:16px;min-width:0;max-width:none;padding:0;border:0;background:none;box-shadow:none}
@@ -108,7 +108,7 @@
 .cart-page .bb-breadcrumb{padding-top:12px;font-size:11px;margin-bottom:22px}
 .site-shell .cart-page .cart-header-wrap{display:flex;align-items:center;gap:28px;margin-bottom:32px}
 .cart-heading-art{display:block;width:140px;height:84px;object-fit:contain;background:#fff0e5;border-radius:50% 40% 50% 30%}
-.site-shell .cart-page .cart-heading h1{font:500 26px/42px 'Lora',serif;color:#111541;letter-spacing:0}
+.site-shell .cart-page .cart-heading h1{font:500 26px/42px "Be Vietnam Pro", sans-serif;color:#111541;letter-spacing:0}
 .site-shell .cart-page .cart-heading p{font-size:11px;color:#63636f}
 .site-shell .cart-page .cart-page-layout{grid-template-columns:minmax(0,666fr) minmax(0,320fr);gap:24px;align-items:start}
 .site-shell .cart-page .cart-page-list{padding:18px 22px;border:1px solid #e8e8ed;border-radius:12px;background:white;box-shadow:none;overflow:hidden}
@@ -126,7 +126,7 @@
 .cart-page-row:last-child{border-bottom:0}
 .site-shell .cart-page .cart-page-cover{width:76px;height:104px;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:transparent;box-shadow:none;border:0;border-radius:0;transform:none}
 .cart-page .cover-spine-crease{display:none}
-.site-shell .cart-page .cart-book-title{font:500 14px/1.4 'DM Sans',sans-serif;color:#111541;overflow-wrap:anywhere}
+.site-shell .cart-page .cart-book-title{font:500 14px/1.4 "Be Vietnam Pro",sans-serif;color:#111541;overflow-wrap:anywhere}
 .site-shell .cart-page .cart-book-meta{font-size:10px;margin-top:8px;color:#63636f;flex-wrap:wrap}
 .site-shell .cart-page .cart-page-price{grid-column:3;grid-row:2;margin-top:-20px;font-size:11px;padding:0}
 .site-shell .cart-page .cart-page-price b{font-size:11px;font-weight:400}
@@ -136,16 +136,16 @@
 .site-shell .cart-page .cart-stepper{display:flex;gap:0;border:1px solid #cbcce0;border-radius:5px;height:30px;align-items:center;justify-content:center}
 .site-shell .cart-page .stepper-btn{width:28px;height:28px;border:0;border-radius:0;background:transparent;color:#262e67}
 .site-shell .cart-page .stepper-val{font-size:11px;font-weight:400;min-width:24px;text-align:center}
-.site-shell .cart-page .subtotal-amount{font:400 12px/1.4 'DM Sans',sans-serif;color:#111541;white-space:nowrap}
+.site-shell .cart-page .subtotal-amount{font:400 12px/1.4 "Be Vietnam Pro",sans-serif;color:#111541;white-space:nowrap}
 .site-shell .cart-page .cart-delete-button{color:#d92d3a;min-height:28px;font-size:10px}
 .site-shell .cart-page .cart-delete-button[data-action]{border:0;background:none;padding:0;min-height:28px;box-shadow:none}
 .site-shell .cart-page .order-summary{position:static;padding:24px;border:1px solid #f4e1d3;border-radius:16px 24px 24px 32px;background:#fdf0e6;box-shadow:none}
-.site-shell .cart-page .summary-header h2{font:500 18px/1.4 'DM Sans',sans-serif;color:#111541}
+.site-shell .cart-page .summary-header h2{font:500 18px/1.4 "Be Vietnam Pro",sans-serif;color:#111541}
 .site-shell .cart-page .summary-lines{gap:14px}
 .site-shell .cart-page .summary-line,.site-shell .cart-page .summary-line dd{font-size:11px;font-weight:400}
 .site-shell .cart-page .summary-total{font-size:12px;margin-bottom:20px}
 .site-shell .cart-page .total-amount-display{font-size:22px}
-.site-shell .cart-page .cart-submit-button{background:#ffb9aa;border-color:#ffb9aa;color:#743f36;font:500 12px/1.4 'DM Sans',sans-serif;min-height:42px;border-radius:8px;box-shadow:none}
+.site-shell .cart-page .cart-submit-button{background:#ffb9aa;border-color:#ffb9aa;color:#743f36;font:500 12px/1.4 "Be Vietnam Pro",sans-serif;min-height:42px;border-radius:8px;box-shadow:none}
 .site-shell .cart-page .cart-submit-button:hover:not(:disabled){background:#ffa996;color:#743f36}
 .site-shell .cart-page .cart-payment-note{font-size:11px;line-height:1.5;color:#63636f}
 .cart-empty-art{display:block;width:180px;height:130px;object-fit:contain;margin:0 auto 20px}
@@ -153,10 +153,10 @@
 .site-shell[data-area=customer]:has(.checkout-page){background:#fffdf9}
 .site-shell[data-area=customer]:has(.order-success-page){background:#fffdf9}
 .site-shell[data-area=customer]:has(.checkout-page,.order-success-page) .site-header{background:#fffdf9}
-.site-shell .checkout-page{font-family:'DM Sans',sans-serif;padding-bottom:0}
+.site-shell .checkout-page{font-family:"Be Vietnam Pro",sans-serif;padding-bottom:0}
 .checkout-page .bb-breadcrumb{padding-top:0;margin-bottom:24px}
 .site-shell .checkout-page .page-heading{padding:0;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between}
-.site-shell .checkout-page .page-heading h1{font:500 24px/1.3 'DM Sans',sans-serif;letter-spacing:0;color:#111541;margin:0}
+.site-shell .checkout-page .page-heading h1{font:500 24px/1.3 "Be Vietnam Pro",sans-serif;letter-spacing:0;color:#111541;margin:0}
 .site-shell .checkout-page .page-heading p{font-size:11px;margin:0;color:#63636f}
 .site-shell .checkout-page .checkout-composition{display:grid;grid-template-columns:minmax(0,594fr) minmax(0,416fr);gap:28px;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
 .site-shell .checkout-page .checkout-shipping-column{position:relative;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none;min-width:0}
@@ -167,17 +167,17 @@
 .checkout-page .checkout-selected-address b{font-size:15px;font-weight:500}
 .checkout-page .checkout-selected-address p{font-size:14px;color:#485a7a}
 .checkout-page .checkout-new-address{padding:20px 24px;background:#dfedff;border-radius:0 0 22px 34px;margin:0}
-.site-shell .checkout-page .order-note{margin:24px 0;display:flex;flex-direction:column;gap:10px;font:500 15px/1.4 'DM Sans',sans-serif;color:#111541}
+.site-shell .checkout-page .order-note{margin:24px 0;display:flex;flex-direction:column;gap:10px;font:500 15px/1.4 "Be Vietnam Pro",sans-serif;color:#111541}
 .site-shell .checkout-page .order-note textarea{min-height:58px;border:1px solid #dce2ec;border-radius:14px;background:white;font-size:14px;font-weight:400;padding:14px 16px}
 .site-shell .checkout-page .checkout-payment-method{margin:24px 0 0;padding:0;border:0;display:flex;flex-direction:column;gap:12px}
-.site-shell .checkout-page .checkout-payment-method legend{font:500 18px/1.4 'DM Sans',sans-serif;color:#111541;margin-bottom:14px}
+.site-shell .checkout-page .checkout-payment-method legend{font:500 18px/1.4 "Be Vietnam Pro",sans-serif;color:#111541;margin-bottom:14px}
 .site-shell .checkout-page .checkout-payment-method label{display:flex;align-items:center;gap:14px;min-height:74px;padding:16px 18px;border:1px solid #dce2ec;border-radius:16px;background:white;font-size:14px;cursor:pointer}
 .site-shell .checkout-page .checkout-payment-method label:has(input:checked){background:#edf4ff;border-color:#809bd4}
 .checkout-payment-method input{accent-color:#262e67;width:20px;height:20px;flex:none}
 .checkout-payment-method label>span{min-width:0}
 .checkout-payment-method small{display:block;font-size:12px;color:#64718a;margin-top:4px}
 .site-shell .checkout-page .checkout-order-column{padding:24px 24px 0;border:1px solid #dce2ec;border-radius:24px;background:white;overflow:hidden;box-shadow:none}
-.site-shell .checkout-page .panel-heading h2{font:500 18px/1.4 'DM Sans',sans-serif;color:#111541}
+.site-shell .checkout-page .panel-heading h2{font:500 18px/1.4 "Be Vietnam Pro",sans-serif;color:#111541}
 .checkout-page .checkout-order-column .panel-heading small{border:0;border-radius:16px;background:#cfe0ff;padding:5px 16px;color:#262e67}
 .site-shell .checkout-page .checkout-items>div{padding:16px 0;border:0;gap:12px}
 .site-shell .checkout-page .checkout-thumb{width:48px;height:60px;background-size:contain;background-position:center;background-repeat:no-repeat;border:0;border-radius:0;background-color:transparent}
@@ -191,20 +191,20 @@
 .site-shell .checkout-page .checkout-order-footer dl{padding-top:20px;font-size:13px;color:#64718a}
 .site-shell .checkout-page .checkout-order-footer dd{color:#111541;font-weight:400}
 .site-shell .checkout-page .checkout-total-row{border-top:1px solid #ebcbb9;padding-top:16px}
-.site-shell .checkout-page .checkout-total-row strong{font:700 24px/1.4 'DM Sans',sans-serif;color:#111541}
+.site-shell .checkout-page .checkout-total-row strong{font:700 24px/1.4 "Be Vietnam Pro",sans-serif;color:#111541}
 .site-shell .checkout-page .checkout-cta{width:100%;margin-top:18px}
-.site-shell .checkout-page .checkout-cta .primary-button{width:100%;border-radius:24px;min-height:46px;background:#262e67;font-family:'DM Sans',sans-serif}
+.site-shell .checkout-page .checkout-cta .primary-button{width:100%;border-radius:24px;min-height:46px;background:#262e67;font-family:"Be Vietnam Pro",sans-serif}
 .site-shell .payment-page{min-height:650px;padding-top:38px}
 .payment-result-art{display:block;width:180px;height:150px;object-fit:contain;margin:0 auto 16px}
 .order-success-page .bb-breadcrumb{padding-top:0;margin-bottom:24px}
 .order-confirmation-banner{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:208px;padding:24px 28px;background:url('/figma-assets/59-454-ConfirmationCurvedSkyField.svg') center/100% 100% no-repeat}
 .order-confirmation-banner>div>span{display:flex;align-items:center;gap:8px;font-size:12px;color:#24694f}
-.order-confirmation-banner h1{font:500 24px/1.3 'DM Sans',sans-serif;margin:12px 0;color:#111541}
+.order-confirmation-banner h1{font:500 24px/1.3 "Be Vietnam Pro",sans-serif;margin:12px 0;color:#111541}
 .order-confirmation-banner p{font-size:14px;line-height:1.55;color:#50617e;margin:0}
 .order-confirmation-banner>img{width:192px;height:142px;object-fit:contain;flex-shrink:0}
 .order-confirmation-grid{display:grid;grid-template-columns:minmax(0,622fr) minmax(0,388fr);gap:28px;margin-top:24px}
 .order-confirmation-grid header{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.order-confirmation-grid h2{font:500 18px/1.4 'DM Sans',sans-serif;color:#111541;margin:0}
+.order-confirmation-grid h2{font:500 18px/1.4 "Be Vietnam Pro",sans-serif;color:#111541;margin:0}
 .order-confirmation-grid header>span{font-size:12px;padding:6px 14px;background:#fff0d6;border-radius:14px;white-space:nowrap}
 .confirmation-books{display:flex;flex-wrap:wrap;gap:14px;padding:20px 0;border-bottom:1px solid #eae8f1}
 .confirmation-books>div{display:flex;align-items:center;gap:12px;font-size:14px}
@@ -221,7 +221,7 @@
 .confirmation-actions{display:flex;align-items:center;gap:16px;padding:28px 0 14px;font-size:14px}
 @media(max-width:600px){.order-confirmation-banner{flex-direction:column;align-items:flex-start;padding:24px}.order-confirmation-banner>img{align-self:center;width:150px;height:110px}.order-confirmation-grid{grid-template-columns:1fr;gap:20px}.confirmation-actions{flex-direction:column;align-items:stretch}.confirmation-actions>a{text-align:center}.order-confirmation-grid header{gap:10px}.order-confirmation-grid h2{font-size:16px}.order-confirmation-grid header>span{font-size:11px}}
 .site-shell .payment-page .transaction-result{position:relative;max-width:760px;padding:70px 40px 50px;border:0;border-radius:0;background: url('/figma-assets/18-6-PaymentResultBackdrop.svg') center/100% 100% no-repeat;box-shadow:none}
-.payment-page .transaction-result h1{font:600 34px/1.2 'Playfair Display',serif;color:#111541}
+.payment-page .transaction-result h1{font:600 34px/1.2 "Be Vietnam Pro", sans-serif;color:#111541}
 .payment-page .transaction-result>svg{margin-bottom:18px;color:#39785c}
 .payment-page .transaction-result[data-tone=danger]>svg{color:#d0705d}
 .payment-page .transaction-result .primary-button{border-radius:24px;background:#262e67}

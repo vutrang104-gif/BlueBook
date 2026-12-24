@@ -29,6 +29,7 @@ export interface RewardsOverview {
     status: 'active' | 'upcoming' | 'ended' | 'inactive';
     bannerUrl: string;
     boxCount: number;
+    maxRewardAmount?: number;
     todayClaimed: boolean;
     selectedBox: number | null;
     rewardAmount: number | null;

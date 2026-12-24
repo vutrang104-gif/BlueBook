@@ -1,17 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Heart, Minus, Plus, ShoppingCart, Truck, X, ZoomIn } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { bookIsPurchasable } from '../features/store/bookAvailability';
 import { ReleaseReminder } from '../features/notifications/ReleaseReminder';
 import type { User } from '../types/app';
 import type { Book } from '../types/book';
-import { BookReviews, Stars } from './Reviews';
+import { BookReviews } from './Reviews';
 import { BookCard, bookPresentationAt } from './books/BookCard';
+import { BookArtwork, BookThumbnail, bookCover } from './books/BookArtwork';
+import { SaveBookButton } from './books/SaveBookButton';
 
-const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+const money = (value: number) => `${value.toLocaleString('vi-VN')}₫`;
 
-export function BookDetail({ book, related, user, onBack, onCategory, onLogin, onAdd }: { book: Book; related: Book[]; user: User | null; onBack: () => void; onCategory: () => void; onLogin: () => void; onAdd: (book: Book, quantity: number, openCart: boolean) => void }) {
+export function BookDetail({ book, related, user, onBack, onCategory, onLogin, onPurchase }: {
+  book: Book;
+  related: Book[];
+  user: User | null;
+  onBack: () => void;
+  onCategory: () => void;
+  onLogin: () => void;
+  onPurchase: (book: Book, quantity: number, buyNow: boolean) => void;
+}) {
   const [imageIndex, setImageIndex] = useState(0);
+  const saveId = useId();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
@@ -20,40 +31,112 @@ export function BookDetail({ book, related, user, onBack, onCategory, onLogin, o
   const imageDialog = useRef<HTMLDialogElement>(null);
   const [rating, setRating] = useState({ average: book.average_rating ?? 0, count: book.review_count ?? 0 });
   const updateRating = useCallback((average: number, count: number) => setRating({ average, count }), []);
-  const images = book.images?.length ? book.images : book.image_url ? [book.image_url] : [];
+  const cover = bookCover(book);
+  const gallery = [...new Set((book.images ?? []).filter(Boolean))];
+  const images = gallery.length ? gallery : cover ? [cover] : [];
+  const activeImageIndex = Math.min(imageIndex, Math.max(0, images.length - 1));
+  const currentImage = images[activeImageIndex];
   const available = bookIsPurchasable(book);
+  const count = available ? Math.min(quantity, book.stock) : 0;
+  const category = book.category || 'Sách Bluebook';
   const description = (book.description ?? '').replace(/\r\n?/g, '\n').split('\n').filter(line => !/^[\s.…]+$/.test(line)).join('\n').trim();
-  const paragraphs = description.split(/\n\s*\n/).filter(Boolean);
-  useEffect(() => { setImageIndex(0); setQuantity(1); setAdded(false); setDescriptionOpen(false); }, [book.id]);
+  const stock = book.is_upcoming ? book.release_at ? `Mở bán ngày ${new Date(book.release_at).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric'})}` : 'Sắp mở bán' : available ? `Còn ${book.stock} cuốn` :
+    book.is_active === false || book.category_is_active === false || book.release_status === 'cancelled' ? 'Ngừng bán' : 'Hết hàng';
+
   useEffect(() => {
     const content = descriptionRef.current;
     if (!content || descriptionOpen) return;
     const measure = () => setDescriptionOverflow(content.scrollHeight > content.clientHeight + 1);
-    const observer = new ResizeObserver(measure); observer.observe(content); measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    measure();
     return () => observer.disconnect();
   }, [description, descriptionOpen]);
-  const purchase = (openCart: boolean) => {
+
+  const purchase = (buyNow: boolean) => {
     if (!user) return onLogin();
     if (user.role !== 'customer' || !available) return;
-    onAdd(book, Math.min(quantity, book.stock), openCart); setAdded(!openCart);
+    onPurchase(book, count, buyNow);
+    setAdded(!buyNow);
   };
-  const changeImage = (delta: number) => setImageIndex(current => (current + delta + images.length) % images.length);
-  return <main className="book-detail-page approved-detail"><div className="wrap">
-    <nav className="detail-breadcrumb" aria-label="Đường dẫn"><Link to="/">Trang chủ</Link><span>/</span><button onClick={onBack}>Khám phá sách</button><span>/</span><button onClick={onCategory}>{book.category || 'Sách BlueBook'}</button></nav>
-    <section className="detail-layout" aria-label="Chi tiết sách"><div className="detail-gallery"><div className="detail-main-image">
-      <div className="detail-cover-slot">{images.length ? <button className="detail-cover-zoom" onClick={() => imageDialog.current?.showModal()} aria-label={`Phóng to bìa ${book.title}`}><img className="gallery-image-slide" src={images[imageIndex]} alt={`${book.title} - ảnh ${imageIndex + 1}`}/></button> : <div className="detail-cover-fallback"><strong>{book.title}</strong><small>{book.author}</small></div>}</div>
-      {images.length>1 && <><button className="gallery-arrow previous" onClick={()=>changeImage(-1)} aria-label="Ảnh trước"><ChevronLeft/></button><button className="gallery-arrow next" onClick={()=>changeImage(1)} aria-label="Ảnh tiếp theo"><ChevronRight/></button></>}
-    </div>{images.length>1 && <div className="detail-thumbnails" aria-label="Chọn hình ảnh sản phẩm">{images.map((image,index)=><button key={`${image}-${index}`} className={imageIndex===index?'active':''} onClick={()=>setImageIndex(index)} aria-label={`Xem ảnh ${index+1}`} aria-pressed={imageIndex===index}><img src={image} alt=""/></button>)}</div>}{images.length>0 && <button className="detail-enlarge" onClick={()=>imageDialog.current?.showModal()}>Xem bìa lớn hơn <ZoomIn size={14}/></button>}</div>
-    <div className="detail-content"><button className="detail-category" onClick={onCategory}>{book.category || 'Sách BlueBook'} / {book.author}</button><h1>{book.title}</h1><div className="detail-meta"><a className="detail-rating-link" href="#book-reviews"><Stars value={rating.average}/><span>{rating.count ? `${rating.average.toFixed(1)} · ${rating.count} đánh giá` : 'Chưa có đánh giá'}</span></a></div>
-      <div className="detail-purchase-card"><div className="detail-price-row"><div className="detail-price"><strong>{money.format(book.price)}</strong></div><span className={`stock-banner ${available?'available':'sold-out'}`}>{book.is_active===false || book.release_status==='cancelled' ? 'Ngừng bán' : book.is_upcoming ? 'Sắp mở bán' : available ? `● Còn ${book.stock} cuốn` : 'Tạm hết hàng'}</span></div>
-      {user?.role==='admin' ? <div className="admin-purchase-note">Tài khoản quản trị đang xem trước trang sản phẩm.</div> : book.is_upcoming ? <ReleaseReminder book={book} user={user} onLogin={onLogin}/> : <><div className="detail-quantity"><b>Số lượng</b><div><button aria-label="Giảm số lượng" disabled={quantity<=1||!available} onClick={()=>setQuantity(current=>Math.max(1,current-1))}><Minus/></button><span aria-live="polite">{quantity}</span><button aria-label="Tăng số lượng" disabled={quantity>=book.stock||!available} onClick={()=>setQuantity(current=>Math.min(book.stock,current+1))}><Plus/></button></div></div><div className="detail-actions"><button className="add-detail" disabled={!available} onClick={()=>purchase(false)}><ShoppingCart size={16}/><span>{added?'Đã thêm vào giỏ':'Thêm vào giỏ'}</span></button><button className="buy-detail" disabled={!available} onClick={()=>purchase(true)}><ArrowRight size={16}/><span>Mua ngay</span></button></div><p className="detail-purchase-note">Bạn có thể xem lại giỏ hàng trước khi thanh toán.</p></>}
-      </div><div className="detail-trust"><span><BookOpen/>Sách chính hãng</span><span><Truck/>Giao hàng toàn quốc</span><span><Heart/>Đồng hành cùng bạn</span></div>
-    </div></section>
-    <nav className="detail-section-nav" aria-label="Nội dung sách"><a href="#book-introduction">Giới thiệu sách</a><a href="#book-reviews">Bạn đọc nhận xét</a>{related.length>0 && <a href="#related-books">Sách liên quan</a>}</nav>
-    <div className="detail-editorial-grid"><section className={`detail-description-card${descriptionOpen?' is-expanded':''}`} id="book-introduction"><span className="bb-eyebrow">BÊN TRONG NHỮNG TRANG SÁCH</span><h2>Khám phá những trang sách</h2><div id="book-description" ref={descriptionRef}>{paragraphs.length ? paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>) : <p>Thông tin giới thiệu cuốn sách đang được cập nhật.</p>}</div>{descriptionOverflow && <button onClick={()=>setDescriptionOpen(current=>!current)} aria-expanded={descriptionOpen} aria-controls="book-description">{descriptionOpen?'Thu gọn':'Đọc tiếp phần giới thiệu'} ↓</button>}</section><aside className="detail-information"><span className="bb-eyebrow">GỢI Ý CHO BẠN ĐỌC</span><h2>Thêm một cuốn sách,<br/>thêm một chân trời.</h2><dl><div><dt>Tác giả</dt><dd>{book.author}</dd></div><div><dt>Thể loại</dt><dd>{book.category || 'Chưa phân loại'}</dd></div></dl></aside></div>
-    <BookReviews key={`${book.id}-${user?.id??'guest'}`} bookId={book.id} user={user} presentation="detail" onSummary={updateRating}/>
-    {!user && <button className="detail-login-review" onClick={onLogin}>Đăng nhập để xem quyền đánh giá từ đơn hàng của bạn.</button>}
-    {related.length>0 && <section className="related-books" id="related-books"><div className="bb-section-heading"><h2>Tiếp nối hành trình đọc</h2><Link to="/books">Khám phá tủ sách <ArrowRight size={16}/></Link></div><div className="related-book-grid">{related.slice(0,4).map((item,index)=><BookCard key={item.id} book={item} presentation={bookPresentationAt(index)}/>)}</div></section>}
-    <dialog ref={imageDialog} className="book-cover-dialog" aria-label={`Bìa sách ${book.title}`} onClick={event=>{if(event.target===event.currentTarget)imageDialog.current?.close();}}><button autoFocus className="close-button" aria-label="Đóng ảnh bìa" onClick={()=>imageDialog.current?.close()}><X/></button>{images.length>0 && <img src={images[imageIndex]} alt={book.title}/>}</dialog>
-  </div></main>;
+  const changeImage = (delta: number) => setImageIndex(current => images.length ? (Math.min(current, images.length - 1) + delta + images.length) % images.length : 0);
+
+  return <main className="version-a-book-detail">
+    <nav className="version-a-book-breadcrumb" aria-label="Đường dẫn">
+      <button onClick={onBack}>← Tất cả sách</button>
+      <span aria-hidden="true">/</span>
+      <button onClick={onCategory}>{category}</button>
+    </nav>
+    <section className="version-a-book-layout" aria-label="Chi tiết sách">
+      <div className="version-a-book-gallery" data-multiple={images.length > 1 || undefined}>
+        <BookArtwork book={book} view="detail">
+          {currentImage ? <button className="version-a-book-zoom" onClick={() => imageDialog.current?.showModal()} aria-label={`Phóng to bìa ${book.title}`}>
+            <BookThumbnail book={book} preferred={currentImage} alt={`Bìa ${book.title}`} fallback={<p>Chưa tải được ảnh bìa</p>}/>
+          </button> : <p>Chưa có ảnh bìa</p>}
+          {images.length > 1 && <>
+            <button className="version-a-gallery-arrow" data-side="previous" onClick={() => changeImage(-1)} aria-label="Ảnh trước"><ChevronLeft/></button>
+            <button className="version-a-gallery-arrow" data-side="next" onClick={() => changeImage(1)} aria-label="Ảnh tiếp theo"><ChevronRight/></button>
+          </>}
+        </BookArtwork>
+        {images.length > 1 && <div className="version-a-book-thumbnails" role="group" aria-label="Chọn hình ảnh sản phẩm">
+          {images.map((source, index) => <button key={`${source}-${index}`} onClick={() => setImageIndex(index)}
+            aria-label={`Xem ảnh ${index + 1}`} aria-pressed={activeImageIndex === index}><BookThumbnail book={book} preferred={source}/></button>)}
+        </div>}
+      </div>
+      <div className="version-a-book-content">
+        <button className="book-detail-category-link" onClick={onCategory}>{category}</button>
+        <h1>{book.title}</h1>
+        <p className="book-detail-author">{book.author}</p>
+        <div className="book-detail-price">
+          <strong>{money(book.price)}</strong>
+          <span data-available={available} data-upcoming={book.is_upcoming || undefined}>{stock}</span>
+        </div>
+        <div className="book-detail-actions-line">
+        {user?.role === 'admin' ? <p>Tài khoản quản trị đang xem trước trang sản phẩm.</p> :
+          book.is_upcoming ? <ReleaseReminder book={book} user={user} onLogin={onLogin}/> :
+            <div className="book-detail-purchase">
+              <div className="book-detail-quantity" data-unavailable={!available || undefined} role="group" aria-label="Số lượng">
+                <button aria-label="Giảm số lượng" disabled={count <= 1 || !available} onClick={() => setQuantity(count - 1)}><Minus size={13}/></button>
+                <span aria-live="polite">{count}</span>
+                <button aria-label="Tăng số lượng" disabled={count >= book.stock || !available} onClick={() => setQuantity(count + 1)}><Plus size={13}/></button>
+              </div>
+              <button className="book-detail-buy-primary" disabled={!available} onClick={() => purchase(false)}>{added ? 'Đã thêm vào giỏ' : 'Thêm vào giỏ'} <span aria-hidden="true">→</span></button>
+              <button className="book-detail-buy-now" disabled={!available} onClick={() => purchase(true)}>Mua ngay <span aria-hidden="true">→</span></button>
+            </div>}
+        {user?.role !== 'admin' && <div className="book-detail-save"><SaveBookButton id={saveId} book={book}/><label htmlFor={saveId}>Lưu sách</label></div>}
+        </div>
+        <section className="book-detail-introduction" id="book-introduction">
+          <h2>Giới thiệu sách</h2>
+          <div id="book-description" className={descriptionOpen ? 'is-expanded' : ''} ref={descriptionRef}>
+            {description || 'Thông tin giới thiệu cuốn sách đang được cập nhật.'}
+          </div>
+          {descriptionOverflow && <button onClick={() => setDescriptionOpen(open => !open)}
+            aria-expanded={descriptionOpen} aria-controls="book-description">{descriptionOpen ? 'Thu gọn' : 'Đọc tiếp'}</button>}
+        </section>
+        <dl className="book-detail-publication">
+          <div><dt>Ngôn ngữ</dt><dd>{book.publication_language || 'Chưa cập nhật'}</dd></div>
+          <div><dt>Số trang</dt><dd>{book.publication_pages ? `${book.publication_pages} trang` : 'Chưa cập nhật'}</dd></div>
+          <div><dt>Hình thức</dt><dd>{book.publication_format || 'Chưa cập nhật'}</dd></div>
+        </dl>
+        <div className="book-detail-footnote">
+          <span>Giao hàng tận nơi · COD hoặc thanh toán trực tuyến</span>
+          <a href={related.length ? '#related-books' : '#book-reviews'}>Khám phá thêm →</a>
+        </div>
+      </div>
+    </section>
+    {related.length > 0 && <section className="version-a-related" id="related-books">
+      <div><h2>Cùng kệ sách</h2><Link to="/books">Khám phá tủ sách →</Link></div>
+      <div className="version-a-related-grid">
+        {related.map((item, index) => <BookCard key={item.id} book={item} variant="editorial" presentation={bookPresentationAt(index)}/>)}
+      </div>
+    </section>}
+    {rating.count > 0 && <a className="version-a-review-jump" href="#book-reviews">{rating.average.toFixed(1)} / 5 · {rating.count} đánh giá</a>}
+    <BookReviews key={`${book.id}-${user?.id ?? 'guest'}`} bookId={book.id} user={user} presentation="detail" onSummary={updateRating}/>
+    {!user && <button className="version-a-review-jump" onClick={onLogin}>Đăng nhập để kiểm tra quyền đánh giá</button>}
+    <dialog ref={imageDialog} className="book-cover-dialog" aria-label={`Bìa sách ${book.title}`}
+      onClick={event => { if (event.target === event.currentTarget) imageDialog.current?.close(); }}>
+      <button autoFocus className="close-button" aria-label="Đóng ảnh bìa" onClick={() => imageDialog.current?.close()}><X/></button>
+      {currentImage && <BookThumbnail book={book} preferred={currentImage} alt={book.title} fallback={<p>Chưa tải được ảnh bìa</p>}/>}
+    </dialog>
+  </main>;
 }

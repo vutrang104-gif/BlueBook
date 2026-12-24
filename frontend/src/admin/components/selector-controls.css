@@ -3,9 +3,15 @@
   color: var(--admin-text);
   border-color: var(--control-border);
 }
-.bo-shell [data-admin-selector]:focus-within {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
+.bo-shell [data-admin-selector="autocomplete"]:focus-within,
+.bo-shell [data-admin-selector="list"] .bo-promotion-target-results:focus-within {
+  outline: none;
+  border-color: var(--admin-info);
+  box-shadow: 0 0 0 3px rgba(63, 111, 148, 0.12);
+}
+.bo-shell [data-admin-selector] input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 .bo-shell [data-admin-selector] input::placeholder {
   color: var(--fg-placeholder);

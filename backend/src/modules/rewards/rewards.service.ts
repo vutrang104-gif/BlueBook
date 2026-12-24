@@ -49,9 +49,13 @@ export class RewardsService {
     if (campaign) {
       const claim = (await client.query('SELECT selected_box,reward_amount,created_at,claim_date::text FROM bluk_campaign_claims WHERE user_id=$1 AND campaign_id=$2 AND claim_date=$3', [userId, campaign.id, today])).rows[0];
       const status = !campaign.active ? 'inactive' : today < campaign.start_date ? 'upcoming' : today > campaign.end_date ? 'ended' : 'active';
+      const config = campaign.config as CampaignConfig;
+      const maxRewardAmount = Array.isArray(config.buckets)
+        ? Math.max(0, ...config.buckets.map(bucket => Number(bucket?.max) || 0))
+        : 0;
       event = { id: campaign.id as number, code: campaign.code as string, name: campaign.name as string, type: 'OPEN_BOX',
         startDate: campaign.start_date as string, endDate: campaign.end_date as string, status,
-        bannerUrl: (campaign.config as CampaignConfig).bannerUrl, boxCount: 6, todayClaimed: Boolean(claim),
+        bannerUrl: config.bannerUrl, boxCount: 6, maxRewardAmount, todayClaimed: Boolean(claim),
         selectedBox: claim ? Number(claim.selected_box) : null, rewardAmount: claim ? Number(claim.reward_amount) : null,
         claimedAt: claim ? new Date(claim.created_at).toISOString() : null, claimDate: claim?.claim_date ?? null };
     }

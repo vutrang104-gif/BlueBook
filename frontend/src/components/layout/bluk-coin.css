@@ -1,0 +1,12 @@
+/* One approved Bluk coin across storefront, daily rewards, checkout and history.
+   Keep existing em sizes, circular footprint and all reward opening keyframes. */
+.site-shell .bluk-coin-art {
+  background-color: transparent;
+  background-image: url('/bluebook/version-a/bluk/coin-book.png');
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.site-shell .rewards-opening .rewards-coin-back.bluk-coin-art {
+  background-position: center;
+}

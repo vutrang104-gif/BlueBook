@@ -1,260 +1,158 @@
-import { Check, LockKeyhole } from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "../../services/api";
-import type { VipMembership, VipTier } from "../../types/app";
+import { ArrowUpRight, Check, Lock, Percent, Sparkles, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useStore } from '../../features/store/StoreContext';
+import { api } from '../../services/api';
+import type { VipMembership } from '../../types/app';
+import './account-membership-security.css';
 
-const money = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-  maximumFractionDigits: 0,
-});
-const benefits: Record<string, string> = {
-  MEMBER: "Ưu đãi công khai",
-  SILVER: "Mở khóa ưu đãi Silver",
-  GOLD: "Mở khóa ưu đãi Gold",
-  PLATINUM: "Mở khóa mọi ưu đãi VIP",
-};
+const money = (value: number) => `${value.toLocaleString('vi-VN')}₫`;
+const art = '/bluebook/version-a/account';
+
 export function MembershipPage() {
-  const [membership, setMembership] = useState<VipMembership | null>(null),
-    [error, setError] = useState("");
+  const { user } = useStore();
+  const [membership, setMembership] = useState<VipMembership | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    api
-      .vipMembership()
-      .then(setMembership)
-      .catch((cause) => setError((cause as Error).message));
-  }, []);
-  if (error) return <div className="account-panel notice">{error}</div>;
-  if (!membership)
-    return (
-      <div className="account-panel notice">Đang tải hạng thành viên…</div>
-    );
-  const { currentTier, nextTier, eligibleSpend, amountToNextTier, tiers } =
-    membership;
-  const segmentStart = currentTier.minimumSpend,
-    segmentEnd =
-      nextTier?.minimumSpend ??
-      Math.max(eligibleSpend, currentTier.minimumSpend),
-    progress = nextTier
-      ? Math.min(
-          100,
-          Math.max(
-            0,
-            ((eligibleSpend - segmentStart) / (segmentEnd - segmentStart)) *
-              100,
-          ),
-        )
-      : 100;
-  const artwork: Record<string, string> = {
-    MEMBER: "imgBiuTngSachMTiGin3D1.png",
-    SILVER: "imgSilverStar3D.png",
-    GOLD: "imgGoldCrown3D.png",
-    PLATINUM: "imgPlatinumCrystal3D.png",
-  };
-  // Equal milestone segments describe position across the complete tier ladder.
-  const currentTierIndex = tiers.findIndex((tier) => tier.code === currentTier.code);
-  const overallProgress = tiers.length > 1 && currentTierIndex >= 0
-    ? Math.min(100, Math.max(0,
-        ((currentTierIndex + (nextTier ? progress / 100 : 0)) / (tiers.length - 1)) * 100,
-      ))
+    let active = true;
+    api.vipMembership().then(value => { if (active) setMembership(value); })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt, user?.id]);
+
+  if (!membership) return <section className="version-a-membership">
+    <header className="acct-page-head">
+      <h2>Hạng thành viên</h2>
+      <p>Theo dõi chi tiêu tích lũy và quyền lợi ưu đãi của bạn tại BlueBook.</p>
+    </header>
+    {failed ? <>
+      <p role="alert">Không tải được hạng thành viên.</p>
+      <button className="account-version-primary" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Thử lại</button>
+    </> : <p role="status">Đang tải hạng thành viên…</p>}
+  </section>;
+
+  const { currentTier, nextTier, eligibleSpend, amountToNextTier, tiers } = membership;
+  const tier = currentTier.code.toLowerCase();
+  const currentIndex = Math.max(0, tiers.findIndex(item => item.code === currentTier.code));
+  const tierBadge = `V${currentIndex}`;
+  const progress = nextTier
+    ? Math.max(0, Math.min(100, (eligibleSpend - currentTier.minimumSpend) / Math.max(1, nextTier.minimumSpend - currentTier.minimumSpend) * 100))
     : 100;
-  return (
-    <div className={`membership-page tier-${currentTier.code.toLowerCase()}`}>
-      <section className="membership-hero">
-        <div className="membership-banner-layers" aria-hidden="true">
-          <img
-            className="membership-banner"
-            src={`/account-assets/${currentTier.code.toLowerCase()}imgRectangle2.svg`}
-            alt=""
-          />
-          <img
-            className="membership-banner-tab"
-            src={`/account-assets/${currentTier.code.toLowerCase()}imgVector1.svg`}
-            alt=""
-          />
-          <img
-            className="membership-banner-edge"
-            src={`/account-assets/${currentTier.code.toLowerCase()}imgVector2.svg`}
-            alt=""
-          />
-          <img
-            className="membership-banner-spark"
-            src={`/account-assets/${currentTier.code.toLowerCase()}imgGroup2.svg`}
-            alt=""
-          />
-        </div>
-        <div className="membership-hero-content">
-          <div className="membership-hero-labels">
-            <span>Hạng hiện tại</span>
-            <span>Chi tiêu từ 01/01/2026 đến nay</span>
+  const overallProgress = tiers.length > 1
+    ? Math.min(100, ((currentIndex + (nextTier ? progress / 100 : 0)) / (tiers.length - 1)) * 100)
+    : 100;
+
+  return <section className="version-a-membership">
+    <div className="acct-vip-banner" data-tier={tier}>
+      <div className="acct-vip-banner-top">
+        <span className="acct-vip-tag">Hạng hiện tại</span>
+        <span className="acct-vip-since">Chi tiêu tích lũy tại BlueBook</span>
+      </div>
+      <div className="acct-vip-banner-body">
+        <div className="acct-vip-banner-copy">
+          <div className="acct-vip-rank-line">
+            <strong className="acct-vip-code">{tierBadge}</strong>
+            <span className="acct-vip-name">Thành viên {currentTier.name}</span>
           </div>
-          <div className="membership-tier-title">
-            <b className="membership-tier-number">V{currentTier.level}</b>
-            <h2>Thành viên {currentTier.name}</h2>
+          <div className="acct-vip-mini-bar" aria-hidden="true">
+            <span style={{ width: `${progress}%` }}/>
           </div>
-          <div className="membership-summary-progress">
-            <div className="membership-summary-progress-labels">
-              <span>{currentTier.name}</span>
-              <span>
-                {nextTier
-                  ? `${Math.round(progress)}% tới ${nextTier.name}`
-                  : "Đã đạt hạng cao nhất"}
-              </span>
-            </div>
-            <div
-              className="membership-progress-bar"
-              role="progressbar"
-              aria-label="Tiến độ lên hạng tiếp theo"
-              aria-valuenow={Math.round(progress)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuetext={nextTier
-                ? `${Math.round(progress)}% tới ${nextTier.name}, còn ${money.format(amountToNextTier)}`
-                : "Đã đạt hạng cao nhất"}
-            >
-              <i style={{ width: `${progress}%` }} />
-            </div>
-          </div>
-          <div className="membership-eligible">
-            <strong>{money.format(eligibleSpend)}</strong>
-            <span>
-              {nextTier
-                ? `Còn ${money.format(amountToNextTier)} để lên ${nextTier.name}`
-                : "Bạn đã đạt hạng cao nhất"}
-            </span>
-          </div>
-          <p>Giảm tự động {currentTier.automaticDiscountPercent}%</p>
-        </div>
-        <div className="membership-illustration">
-          <img
-            className="membership-podium"
-            src={`/account-assets/${currentTier.code.toLowerCase()}imgGroup1.svg`}
-            alt=""
-          />
-          <img src={`/account-assets/${artwork[currentTier.code]}`} alt="" />
-        </div>
-      </section>
-      <section
-        className="membership-progress"
-        aria-label="Tiến độ hạng thành viên"
-      >
-        <header>
-          <span>{Math.round(overallProgress)}% · {nextTier ? `Tiến tới ${nextTier.name}` : "Hạng cao nhất"}</span>
-        </header>
-          <div
-            className="membership-progress-bar membership-overall-progress"
-            role="progressbar"
-            aria-label="Vị trí trên thang hạng Member, Silver, Gold, Platinum"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(overallProgress)}
-            aria-valuetext={`${currentTier.name}, ${Math.round(overallProgress)}% trên toàn bộ thang hạng`}
-          >
-            <i style={{ width: `${overallProgress}%` }} />
-          </div>
-        <div className="membership-milestones">
-          {tiers.map((tier) => (
-            <Milestone
-              key={tier.code}
-              tier={tier}
-              current={currentTier}
-              reached={tier.level <= currentTier.level}
-            />
-          ))}
-        </div>
-      </section>
-      <section className="membership-benefits">
-        <header>
-          <h3>Quyền lợi của {currentTier.name}</h3>
-          <span>Đang áp dụng</span>
-        </header>
-        <div className="membership-benefit-grid">
-          <article>
-            <i>%</i>
-            <b>
-              {currentTier.code === "MEMBER"
-                ? "Ưu đãi thành viên"
-                : `Giảm tự động ${currentTier.automaticDiscountPercent}%`}
-            </b>
-            <p>
-              {currentTier.code === "MEMBER"
-                ? "Tham gia các chương trình ưu đãi công khai của BlueBook."
-                : `Tự động áp dụng mức giảm ${currentTier.automaticDiscountPercent}% cho đơn hàng đủ điều kiện.`}
-            </p>
-          </article>
-          <article>
-            <i>{nextTier ? "↗" : "✦"}</i>
-            <b>
-              {nextTier ? currentTier.code === "MEMBER" ? "Tích lũy nâng hạng" : `Tích lũy lên ${nextTier.name}` : `Ưu đãi ${currentTier.name}`}
-            </b>
-            <p>
-              {nextTier
-                ? "Chi tiêu hợp lệ tiếp tục được cộng vào tiến độ xét hạng."
-                : `Mở khóa các chương trình ưu đãi dành riêng cho hạng ${currentTier.name}.`}
-            </p>
-          </article>
-          <article>
-            <i>{nextTier ? "✦" : "★"}</i>
-            <b>{!nextTier ? "Hạng cao nhất" : currentTier.code === "MEMBER" ? "Voucher thành viên" : `Ưu đãi ${currentTier.name}`}</b>
-            <p>{!nextTier ? "Bạn đã đạt cấp thành viên cao nhất của BlueBook." : currentTier.code === "MEMBER" ? "Theo dõi và sử dụng voucher phù hợp trong ví voucher của bạn." : benefits[currentTier.code]}</p>
-          </article>
-        </div>
-      </section>
-      <section className="membership-unlock">
-        {nextTier && <LockKeyhole />}
-        <div>
-          <span className="account-label">
-            {nextTier ? "HẠNG TIẾP THEO" : "TRẠNG THÁI HẠNG"}
-          </span>
-          <h3>
-            {nextTier ? `Mở khóa ${nextTier.name}` : `Bạn đã đạt ${currentTier.name}`}
-          </h3>
-          <p>
-            {nextTier
-              ? `Đạt mốc chi tiêu ${money.format(nextTier.minimumSpend)}`
-              : "Hạng thành viên cao nhất"}
+          <p className="acct-vip-spend-line">
+            <b>{money(eligibleSpend)}</b>
+            {nextTier ? ` · còn ${money(amountToNextTier)} để lên ${nextTier.name}` : ' · Đã đạt hạng cao nhất'}
           </p>
+          <small>
+            {currentTier.automaticDiscountPercent > 0
+              ? `Giảm tự động ${currentTier.automaticDiscountPercent}%`
+              : 'Tích lũy đơn hàng hoàn tất để mở khóa ưu đãi giảm giá tự động'}
+          </small>
         </div>
+        <div className="acct-vip-banner-art" aria-hidden="true">
+          <img src={`${art}/vip-banner-${tier}.png`} alt=""/>
+        </div>
+      </div>
+    </div>
+
+    <div className="acct-vip-roadmap">
+      <div className="acct-vip-roadmap-meta">
+        <span>{nextTier ? `${Math.round(progress)}% tới ${nextTier.name}` : '100% · Hạng cao nhất'}</span>
+      </div>
+      <div className="acct-vip-track" role="progressbar" aria-label={nextTier ? `Tiến độ lên ${nextTier.name}` : 'Đã đạt hạng cao nhất'}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+        <span style={{ width: `${overallProgress}%` }}/>
+      </div>
+      <div className="acct-vip-milestones">
+        {tiers.map((item, idx) => {
+          const achieved = idx <= currentIndex;
+          const isCurrent = item.code === currentTier.code;
+          return <div key={item.code} className="acct-vip-node" data-achieved={achieved || undefined} data-current={isCurrent || undefined}>
+            <span className="acct-vip-node-icon" aria-hidden="true">
+              {achieved ? <Check size={13}/> : <Lock size={12}/>}
+            </span>
+            <div>
+              <strong>{item.name}</strong>
+              <small>
+                {isCurrent
+                  ? `${item.automaticDiscountPercent ? `${item.automaticDiscountPercent}% · ` : ''}Hạng hiện tại`
+                  : achieved
+                    ? 'Đã đạt'
+                    : `${item.automaticDiscountPercent}% · ${money(item.minimumSpend)}`}
+              </small>
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>
+
+    <section className="acct-vip-benefits">
+      <header className="acct-section-head">
+        <h3>Quyền lợi của {currentTier.name}</h3>
+        <span className="acct-chip">Đang áp dụng</span>
+      </header>
+      <div className="acct-vip-benefit-grid">
+        <article className="acct-card">
+          <span className="acct-icon-chip" aria-hidden="true"><Percent size={15}/></span>
+          <h4>{currentTier.automaticDiscountPercent > 0 ? `Giảm tự động ${currentTier.automaticDiscountPercent}%` : 'Tích lũy hạng thành viên'}</h4>
+          <p>{currentTier.automaticDiscountPercent > 0
+            ? `Tự động áp dụng mức giảm ${currentTier.automaticDiscountPercent}% cho đơn hàng đủ điều kiện.`
+            : 'Mọi đơn hàng hoàn tất đều được cộng vào chi tiêu tích lũy lên hạng Silver.'}</p>
+        </article>
+        <article className="acct-card">
+          <span className="acct-icon-chip" aria-hidden="true">{nextTier ? <ArrowUpRight size={15}/> : <Sparkles size={15}/>}</span>
+          <h4>{nextTier ? `Tích lũy lên ${nextTier.name}` : `Ưu đãi ${currentTier.name}`}</h4>
+          <p>{nextTier
+            ? `Chi tiêu hợp lệ tiếp tục được cộng vào tiến độ lên hạng ${nextTier.name}.`
+            : `Mở khóa các chương trình ưu đãi dành riêng cho hạng ${currentTier.name}.`}</p>
+        </article>
+        <article className="acct-card">
+          <span className="acct-icon-chip" aria-hidden="true">{nextTier ? <Sparkles size={15}/> : <Star size={15}/>}</span>
+          <h4>{nextTier ? `Ưu đãi ${currentTier.name}` : 'Hạng cao nhất'}</h4>
+          <p>{nextTier
+            ? `Mở khóa các chương trình ưu đãi dành riêng cho thành viên ${currentTier.name}.`
+            : 'Bạn đã đạt cấp thành viên cao nhất của BlueBook.'}</p>
+        </article>
+      </div>
+    </section>
+
+    <section className="acct-card acct-vip-next-card">
+      <div className="acct-vip-next-left">
+        <span className="acct-vip-next-icon" aria-hidden="true">{nextTier ? <Lock size={16}/> : <Star size={16}/>}</span>
         <div>
-          <b>
-            Giảm tự động{" "}
-            {nextTier?.automaticDiscountPercent ??
-              currentTier.automaticDiscountPercent}
-            %
-          </b>
-          <p>✓ {nextTier ? benefits[nextTier.code] : `Quyền lợi ${currentTier.name} đang được áp dụng`}</p>
-          <p>✓ {nextTier ? "Tiếp tục tích lũy chi tiêu để nâng hạng" : "Không còn hạng cao hơn để mở khóa"}</p>
+          <span className="acct-kicker">{nextTier ? 'HẠNG TIẾP THEO' : 'TRẠNG THÁI HẠNG'}</span>
+          <h4>{nextTier ? `Mở khóa ${nextTier.name}` : `Bạn đã đạt ${currentTier.name}`}</h4>
+          <p>{nextTier ? `Đạt mốc chi tiêu ${money(nextTier.minimumSpend)}` : 'Hạng thành viên cao nhất'}</p>
         </div>
-      </section>
-      <p className="membership-eligibility-note">
-        Chi tiêu xét hạng được tính từ các đơn hàng đã hoàn thành.
-      </p>
-    </div>
-  );
-}
-function Milestone({
-  tier,
-  current,
-  reached,
-}: {
-  tier: VipTier;
-  current: VipTier;
-  reached: boolean;
-}) {
-  return (
-    <div
-      className={`milestone-${tier.code.toLowerCase()} ${reached ? "is-reached" : ""} ${tier.code === current.code ? "is-current" : ""}`}
-    >
-      <span>{reached ? <Check /> : <LockKeyhole />}</span>
-      <b>{tier.name}</b>
-      <small>
-        {tier.code === current.code
-          ? tier.code === "MEMBER"
-            ? "Ưu đãi công khai · Hạng hiện tại"
-            : `${tier.automaticDiscountPercent}% · Hạng hiện tại`
-          : reached
-            ? "Đã đạt"
-            : `${tier.automaticDiscountPercent}% · ${money.format(tier.minimumSpend)}`}
-      </small>
-    </div>
-  );
+      </div>
+      <div className="acct-vip-next-right">
+        <span className="acct-chip">
+          Giảm tự động {nextTier ? nextTier.automaticDiscountPercent : currentTier.automaticDiscountPercent}%
+        </span>
+        <ul>
+          <li><Check size={13} aria-hidden="true"/> {nextTier ? `Ưu đãi dành riêng cho thành viên ${nextTier.name}` : `Quyền lợi ${currentTier.name} đang được áp dụng`}</li>
+          <li><Check size={13} aria-hidden="true"/> {nextTier ? `Tự động nâng hạng ngay khi đạt mốc ${money(nextTier.minimumSpend)}` : 'Không còn hạng cao hơn để mở khóa'}</li>
+        </ul>
+      </div>
+    </section>
+  </section>;
 }

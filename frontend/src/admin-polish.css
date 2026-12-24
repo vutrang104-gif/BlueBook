@@ -39,7 +39,7 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 .bo-sidebar{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:20px 14px 16px;color:#eaf0f4;background:#102f49}
 .bo-brand{display:flex;align-items:center;gap:11px;padding:0 10px 19px;border-bottom:1px solid rgba(255,255,255,.1)}
 .bo-brand-mark{width:36px;height:40px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(255,255,255,.04)}
-.bo-brand-mark span{font:600 18px 'Playfair Display',Georgia,serif}.bo-brand b{display:block;font:600 17px 'Playfair Display',Georgia,serif;letter-spacing:1.6px}.bo-brand>div:last-child>span{display:block;margin-top:1px;color:#9db0be;font-size:10px;font-weight:650;letter-spacing:1.05px}
+.bo-brand-mark span{font:600 18px "Be Vietnam Pro", sans-serif}.bo-brand b{display:block;font:600 17px "Be Vietnam Pro", sans-serif;letter-spacing:1.6px}.bo-brand>div:last-child>span{display:block;margin-top:1px;color:#9db0be;font-size:10px;font-weight:650;letter-spacing:1.05px}
 .bo-sidebar nav{min-height:0;flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:11px 0 16px;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.3) transparent}.bo-sidebar nav::-webkit-scrollbar{width:4px}.bo-sidebar nav::-webkit-scrollbar-track{background:transparent}.bo-sidebar nav::-webkit-scrollbar-thumb{border-radius:999px;background:rgba(148,163,184,.26)}.bo-sidebar nav::-webkit-scrollbar-thumb:hover{background:rgba(100,116,139,.46)}.bo-sidebar nav small{display:block;padding:15px 12px 6px;color:#8198a8;font-size:10px;font-weight:700;letter-spacing:1px}
 .bo-sidebar nav a,.bo-sidebar-foot button{position:relative;width:100%;min-height:44px;display:flex;align-items:center;gap:11px;padding:0 12px;border:0;border-radius:8px;color:#c7d3dc;background:transparent;font-size:13.5px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer;transition:.15s}
 .bo-sidebar nav a:hover,.bo-sidebar-foot button:hover{color:#fff;background:rgba(255,255,255,.055)}.bo-sidebar nav a svg,.bo-sidebar-foot svg{width:18px;height:18px;flex:none;stroke-width:1.8}.bo-sidebar nav a i{display:none}.bo-sidebar nav a.active{color:#fff;background:rgba(255,255,255,.09);font-weight:650;box-shadow:inset 3px 0 0 #c34b58}
@@ -55,8 +55,8 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 .bo-content{width:min(1500px,100%);margin:auto;padding:0 36px 44px}
 
 /* Hierarchy */
-.bo-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:28px 0 22px}.bo-page-heading{max-width:760px}.bo-overline,.bo-panel-head>div>span,.bo-section-title>div>span{display:block;color:var(--admin-text-muted);font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase}.bo-page-head h1,.bo-detail-title h1{margin:5px 0 4px;color:var(--admin-text);font:700 30px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.55px}.bo-page-head p,.bo-detail-head p,.bo-panel-head p{margin:0;color:var(--admin-text-secondary);font-size:13px}.bo-page-action{flex:none}
-.bo-panel{margin:0 0 20px;padding:20px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface);box-shadow:var(--admin-shadow)}.bo-panel h2{margin:0;color:var(--admin-text);font:700 19px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.2px}.bo-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:15px}.bo-panel-head h2{margin-top:3px}.bo-section-title{display:flex;align-items:center;gap:11px;margin-bottom:16px}.bo-section-title>svg{width:19px;height:19px;color:var(--admin-info);stroke-width:1.8}.bo-section-title h2{margin-top:3px;font-size:18px}
+.bo-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:28px 0 22px}.bo-page-heading{max-width:760px}.bo-overline,.bo-panel-head>div>span,.bo-section-title>div>span{display:block;color:var(--admin-text-muted);font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase}.bo-page-head h1,.bo-detail-title h1{margin:5px 0 4px;color:var(--admin-text);font:700 30px/1.2 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.55px}.bo-page-head p,.bo-detail-head p,.bo-panel-head p{margin:0;color:var(--admin-text-secondary);font-size:13px}.bo-page-action{flex:none}
+.bo-panel{margin:0 0 20px;padding:20px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface);box-shadow:var(--admin-shadow)}.bo-panel h2{margin:0;color:var(--admin-text);font:700 19px/1.3 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.2px}.bo-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:15px}.bo-panel-head h2{margin-top:3px}.bo-section-title{display:flex;align-items:center;gap:11px;margin-bottom:16px}.bo-section-title>svg{width:19px;height:19px;color:var(--admin-info);stroke-width:1.8}.bo-section-title h2{margin-top:3px;font-size:18px}
 
 /* Buttons and controls */
 .bo-shell button,.bo-detail-head a.bo-back-link{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;border:1px solid var(--admin-border);border-radius:8px;color:var(--admin-text);background:#fff;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}.bo-shell button:hover{border-color:#cbd2d6;background:var(--admin-surface-subtle)}.bo-shell button:disabled{opacity:.55;cursor:not-allowed}.bo-shell button svg{width:16px;height:16px;stroke-width:1.9}
@@ -66,9 +66,9 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 
 /* KPI and dashboard */
 .bo-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:20px}.bo-kpis.secondary{grid-template-columns:repeat(3,minmax(0,1fr))}.bo-inventory-kpis,.bo-kpis:not(.secondary):has(>article:not(.bo-stat-card)){grid-template-columns:repeat(4,minmax(0,1fr))}
-.bo-stat-card,.bo-kpis>article:not(.bo-stat-card){min-height:104px;border:1px solid var(--admin-border);border-radius:12px;background:#fff;box-shadow:var(--admin-shadow)}.bo-stat-card{display:flex;align-items:center;gap:13px;padding:16px}.bo-stat-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--admin-navy);background:var(--admin-navy-soft)}.bo-stat-icon svg{width:17px;height:17px}.bo-stat-card.blue .bo-stat-icon{color:var(--admin-info);background:var(--admin-info-soft)}.bo-stat-card.gold .bo-stat-icon{color:var(--admin-warning);background:var(--admin-warning-soft)}.bo-stat-card.clay .bo-stat-icon{color:var(--admin-danger);background:var(--admin-danger-soft)}.bo-stat-card.sage .bo-stat-icon{color:var(--admin-success);background:var(--admin-success-soft)}.bo-stat-card span,.bo-kpis>article:not(.bo-stat-card) span{display:block;color:var(--admin-text-secondary);font-size:12px;font-weight:600}.bo-stat-card strong,.bo-kpis>article:not(.bo-stat-card) strong{display:block;margin-top:5px;color:var(--admin-text);font:700 29px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.5px;white-space:nowrap}.bo-stat-card small{display:block;margin-top:4px;color:var(--admin-text-muted);font-size:11.5px}.bo-kpis>article:not(.bo-stat-card){display:flex;flex-direction:column;justify-content:center;padding:16px}
+.bo-stat-card,.bo-kpis>article:not(.bo-stat-card){min-height:104px;border:1px solid var(--admin-border);border-radius:12px;background:#fff;box-shadow:var(--admin-shadow)}.bo-stat-card{display:flex;align-items:center;gap:13px;padding:16px}.bo-stat-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--admin-navy);background:var(--admin-navy-soft)}.bo-stat-icon svg{width:17px;height:17px}.bo-stat-card.blue .bo-stat-icon{color:var(--admin-info);background:var(--admin-info-soft)}.bo-stat-card.gold .bo-stat-icon{color:var(--admin-warning);background:var(--admin-warning-soft)}.bo-stat-card.clay .bo-stat-icon{color:var(--admin-danger);background:var(--admin-danger-soft)}.bo-stat-card.sage .bo-stat-icon{color:var(--admin-success);background:var(--admin-success-soft)}.bo-stat-card span,.bo-kpis>article:not(.bo-stat-card) span{display:block;color:var(--admin-text-secondary);font-size:12px;font-weight:600}.bo-stat-card strong,.bo-kpis>article:not(.bo-stat-card) strong{display:block;margin-top:5px;color:var(--admin-text);font:700 29px/1.15 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.5px;white-space:nowrap}.bo-stat-card small{display:block;margin-top:4px;color:var(--admin-text-muted);font-size:11.5px}.bo-kpis>article:not(.bo-stat-card){display:flex;flex-direction:column;justify-content:center;padding:16px}
 .bo-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.bo-list-row{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--admin-border);color:inherit;text-decoration:none}.bo-list-row:last-child{border-bottom:0}.bo-list-row>span{min-width:0}.bo-list-row>span:last-child{text-align:right}.bo-list-row b,.bo-list-row small{display:block}.bo-list-row b{font-size:13px;font-weight:650}.bo-list-row small{margin-top:2px;color:var(--admin-text-muted);font-size:11.5px}.bo-muted{color:var(--admin-text-muted);font-size:12.5px}.bo-danger{color:var(--admin-danger)}.bo-warning{color:var(--admin-warning)}.bo-positive{color:var(--admin-success)}
-.bo-chart-wrap{position:relative;min-height:220px;overflow:hidden;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface-subtle)}.bo-chart{display:block;width:100%;height:220px}.bo-chart-grid{stroke:rgba(101,113,122,.14);stroke-width:1;stroke-dasharray:4 5}.bo-chart-area{fill:url(#boArea)}.bo-chart-line{fill:none;stroke:var(--admin-navy);stroke-width:2.4}.bo-chart-dot{fill:#fff;stroke:var(--admin-info);stroke-width:2.3}.bo-chart text{fill:var(--admin-text-secondary);font:11px Inter,Arial,sans-serif}.bo-chart-summary{position:absolute;z-index:2;top:13px;right:15px;text-align:right}.bo-chart-summary span,.bo-chart-summary b{display:block}.bo-chart-summary span{color:var(--admin-text-muted);font-size:10px;font-weight:700;text-transform:uppercase}.bo-chart-summary b{font-size:15px}.bo-chart-zero{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:7px 11px;border:1px solid var(--admin-border);border-radius:7px;background:rgba(255,255,255,.94);color:var(--admin-text-secondary);font-size:12px}.bo-chart-empty{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--admin-text-muted)}.bo-chart-empty b{margin-top:8px;color:var(--admin-text);font-size:15px}.bo-chart-empty small{font-size:12px}.bo-note{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--admin-border);color:var(--admin-text-secondary);font-size:12px}.bo-insight-card{min-height:160px}.bo-insight-monogram{display:none}
+.bo-chart-wrap{position:relative;min-height:220px;overflow:hidden;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface-subtle)}.bo-chart{display:block;width:100%;height:220px}.bo-chart-grid{stroke:rgba(101,113,122,.14);stroke-width:1;stroke-dasharray:4 5}.bo-chart-area{fill:url(#boArea)}.bo-chart-line{fill:none;stroke:var(--admin-navy);stroke-width:2.4}.bo-chart-dot{fill:#fff;stroke:var(--admin-info);stroke-width:2.3}.bo-chart text{fill:var(--admin-text-secondary);font:11px "Be Vietnam Pro",Arial,sans-serif}.bo-chart-summary{position:absolute;z-index:2;top:13px;right:15px;text-align:right}.bo-chart-summary span,.bo-chart-summary b{display:block}.bo-chart-summary span{color:var(--admin-text-muted);font-size:10px;font-weight:700;text-transform:uppercase}.bo-chart-summary b{font-size:15px}.bo-chart-zero{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:7px 11px;border:1px solid var(--admin-border);border-radius:7px;background:rgba(255,255,255,.94);color:var(--admin-text-secondary);font-size:12px}.bo-chart-empty{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--admin-text-muted)}.bo-chart-empty b{margin-top:8px;color:var(--admin-text);font-size:15px}.bo-chart-empty small{font-size:12px}.bo-note{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--admin-border);color:var(--admin-text-secondary);font-size:12px}.bo-insight-card{min-height:160px}.bo-insight-monogram{display:none}
 
 /* Tables */
 .bo-table-panel{padding:0;overflow:visible}.bo-table-wrap{width:100%;overflow-x:auto;border-radius:12px 12px 0 0}.bo-table-wrap table{width:100%;min-width:800px;border-collapse:collapse;table-layout:auto}.bo-table-wrap thead{background:var(--admin-surface-subtle)}.bo-table-wrap th{height:44px;padding:0 15px;border-bottom:1px solid var(--admin-border);color:var(--admin-text-secondary);font-size:11.5px;font-weight:650;letter-spacing:.25px;text-align:left;white-space:nowrap}.bo-table-wrap td{height:60px;padding:9px 15px;border-bottom:1px solid #eceeef;color:var(--admin-text);font-size:13px;vertical-align:middle}.bo-table-wrap tbody tr:last-child td{border-bottom:0}.bo-table-wrap tbody tr:hover{background:#fafbfa}.bo-table-wrap tr.is-muted{opacity:.68}.bo-table-wrap td>b,.bo-table-wrap td>small{display:block}.bo-table-wrap td>b{font-weight:650}.bo-table-wrap td>small{margin-top:2px;color:var(--admin-text-muted);font-size:12px}.bo-number{text-align:right!important;font-variant-numeric:tabular-nums}.bo-table-wrap th:last-child,.bo-table-wrap td:last-child{white-space:nowrap}
@@ -81,7 +81,7 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 .bo-book,.bo-author-row,.bo-user-cell{display:flex;align-items:center;gap:11px;min-width:220px}.bo-book>span{width:36px;height:48px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:5px;color:#fff;background:var(--admin-navy);font-weight:700}.bo-book img{width:100%;height:100%;object-fit:cover}.bo-book b,.bo-book small,.bo-author-row b,.bo-author-row small,.bo-user-cell b,.bo-user-cell small{display:block}.bo-book small,.bo-author-row small,.bo-user-cell small{max-width:260px;margin-top:2px;overflow:hidden;color:var(--admin-text-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}.bo-author-row>span,.bo-user-cell>span{width:38px;height:38px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;color:var(--admin-info);background:var(--admin-info-soft)}.bo-author-row img,.bo-user-cell img{width:100%;height:100%;object-fit:cover}.bo-author-row svg,.bo-user-cell svg{width:17px}
 
 /* Forms, modal and states */
-.bo-form{display:grid;gap:15px}.bo-form label,.bo-field,.bo-author-field{display:grid;gap:7px;color:var(--admin-text-secondary);font-size:12px;font-weight:650}.bo-form input,.bo-form select,.bo-form textarea,.bo-field textarea{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--admin-border);border-radius:8px;outline:none;color:var(--admin-text);background:#fff;font-size:13px;font-weight:450}.bo-form input[type=file]{padding:4px;color:var(--admin-text-muted)}.bo-form input[type=file]::file-selector-button{height:30px;margin-right:10px;padding:0 11px;border:0;border-radius:6px;color:var(--admin-navy);background:var(--admin-navy-soft);font:650 12px Inter,Arial,sans-serif;cursor:pointer}.bo-form textarea,.bo-field textarea{min-height:96px;resize:vertical}.bo-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.bo-copy{margin:0;padding:12px;border-radius:8px;color:var(--admin-text-secondary);background:var(--admin-surface-subtle);font-size:13px}.bo-copy b,.bo-copy span{display:block}.bo-copy span{margin-top:2px;color:var(--admin-text-muted);font-size:12px}.bo-modal-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:24px;background:rgba(13,28,38,.48);backdrop-filter:blur(2px)}.bo-modal{position:relative;width:min(560px,100%);max-height:min(86dvh,820px);overflow:auto;padding:24px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:#fff;box-shadow:0 24px 70px rgba(10,26,36,.24)}.bo-modal.is-wide{width:min(820px,100%)}.bo-modal>h2{margin:4px 38px 19px 0;font:700 20px/1.3 Inter,Arial,sans-serif}.bo-close,.bo-shell button.bo-close{position:absolute;right:17px;top:15px;width:34px;min-height:34px;padding:0;border:0;border-radius:50%;background:var(--admin-surface-subtle);font-size:22px;font-weight:400}.bo-modal-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:17px}.bo-spinner{animation:bo-spin .8s linear infinite}@keyframes bo-spin{to{transform:rotate(360deg)}}
+.bo-form{display:grid;gap:15px}.bo-form label,.bo-field,.bo-author-field{display:grid;gap:7px;color:var(--admin-text-secondary);font-size:12px;font-weight:650}.bo-form input,.bo-form select,.bo-form textarea,.bo-field textarea{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--admin-border);border-radius:8px;outline:none;color:var(--admin-text);background:#fff;font-size:13px;font-weight:450}.bo-form input[type=file]{padding:4px;color:var(--admin-text-muted)}.bo-form input[type=file]::file-selector-button{height:30px;margin-right:10px;padding:0 11px;border:0;border-radius:6px;color:var(--admin-navy);background:var(--admin-navy-soft);font:650 12px "Be Vietnam Pro",Arial,sans-serif;cursor:pointer}.bo-form textarea,.bo-field textarea{min-height:96px;resize:vertical}.bo-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.bo-copy{margin:0;padding:12px;border-radius:8px;color:var(--admin-text-secondary);background:var(--admin-surface-subtle);font-size:13px}.bo-copy b,.bo-copy span{display:block}.bo-copy span{margin-top:2px;color:var(--admin-text-muted);font-size:12px}.bo-modal-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:24px;background:rgba(13,28,38,.48);backdrop-filter:blur(2px)}.bo-modal{position:relative;width:min(560px,100%);max-height:min(86dvh,820px);overflow:auto;padding:24px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:#fff;box-shadow:0 24px 70px rgba(10,26,36,.24)}.bo-modal.is-wide{width:min(820px,100%)}.bo-modal>h2{margin:4px 38px 19px 0;font:700 20px/1.3 "Be Vietnam Pro",Arial,sans-serif}.bo-close,.bo-shell button.bo-close{position:absolute;right:17px;top:15px;width:34px;min-height:34px;padding:0;border:0;border-radius:50%;background:var(--admin-surface-subtle);font-size:22px;font-weight:400}.bo-modal-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:17px}.bo-spinner{animation:bo-spin .8s linear infinite}@keyframes bo-spin{to{transform:rotate(360deg)}}
 .bo-state{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px dashed var(--admin-border);border-radius:12px;color:var(--admin-text-muted);background:var(--admin-surface-subtle);text-align:center}.bo-state svg{width:22px}.bo-state b{margin-top:8px;color:var(--admin-text);font-size:14px}.bo-state span{margin-top:3px;font-size:12px}.bo-state.error{border-color:#edc7cc;color:var(--admin-danger);background:var(--admin-danger-soft)}.bo-empty-mark{display:none}
 
 /* Book and author editors */
@@ -94,10 +94,10 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 
 .bo-detail-page .bo-info-grid{align-items:start}
 .bo-order-main-grid{display:grid;grid-template-columns:minmax(280px,3fr) minmax(0,7fr);align-items:stretch;gap:20px}.bo-order-main-grid>.bo-panel{width:100%;height:100%;min-height:0;align-self:stretch;margin:0;padding:24px}.bo-order-main-grid .bo-section-title h2,.bo-order-history-head h2{font-size:18px;font-weight:600}.bo-order-main-grid .bo-overline,.bo-order-main-grid .bo-panel-head>div>span,.bo-order-main-grid .bo-section-title>div>span{font-size:10.5px;font-weight:600;letter-spacing:.09em}.bo-order-info-card dl{gap:13px}.bo-order-info-card dl>div{grid-template-columns:110px minmax(0,1fr);gap:12px}.bo-order-info-card dt{font-size:13px;font-weight:400}.bo-order-info-card dd{overflow-wrap:anywhere;font-size:13.5px;font-weight:500}.bo-order-content-card>.bo-panel-head h2{font-size:16px;font-weight:600}.bo-order-section-divider{height:1px;margin:20px 0;border:0;background:var(--admin-border)}.bo-order-content-card .bo-product-list article{min-height:0;padding:16px 0}.bo-order-content-card .bo-product-list article:last-child{border-bottom:0}.bo-order-content-card .bo-product-list b{font-size:14px;font-weight:600}.bo-order-content-card .bo-product-list small{font-size:12.5px;font-weight:400}.bo-order-content-card .bo-product-list>article>strong{font-size:14px;font-weight:600}.bo-order-content-card .bo-order-total{padding:0;font-size:13px}.bo-order-content-card .bo-order-total span{font-weight:500}.bo-order-content-card .bo-order-total strong{font-size:23px;font-weight:700}.bo-order-history-head{margin-bottom:15px}.bo-order-content-card .bo-timeline b{font-size:13px;font-weight:600}.bo-order-content-card .bo-timeline small{font-size:12px;font-weight:400}.bo-order-content-card .bo-timeline p{font-size:12.5px;font-weight:400}.bo-order-content-card .bo-timeline p span{font-weight:600}.bo-order-content-card .bo-timeline article:last-child{padding-bottom:0}.bo-detail-title+.bo-status,.bo-detail-title .bo-status{font-size:11.5px;font-weight:600}.bo-order-actions{width:100%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
-.bo-chart text,.bo-form input[type=file]::file-selector-button,.bo-modal>h2{font-family:Inter,system-ui,sans-serif}
+.bo-chart text,.bo-form input[type=file]::file-selector-button,.bo-modal>h2{font-family:"Be Vietnam Pro",system-ui,sans-serif}
 
 /* Promotion management */
-.bo-promotion-table code{display:inline-block;padding:5px 7px;border:1px solid var(--admin-border);border-radius:6px;color:var(--admin-navy);background:var(--admin-navy-soft);font:650 11.5px/1 Inter,monospace;white-space:nowrap}.bo-status.promotion-active{color:#31715d;background:#e7f3ed}.bo-status.promotion-scheduled{color:#876b24;background:#f7f0d9}.bo-status.promotion-expired{color:#68757d;background:#edf0f1}.bo-status.promotion-disabled{color:#8b4c55;background:#f8e9eb}.bo-promotion-form{gap:18px}.bo-promotion-section{display:grid;gap:13px;padding:16px;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface-subtle)}.bo-promotion-section>header{display:flex;align-items:center;gap:8px;color:var(--admin-navy)}.bo-promotion-section>header svg{width:16px}.bo-promotion-section label>small{color:var(--admin-text-muted);font-size:11px;font-weight:450}.bo-choice-row{display:flex;flex-wrap:wrap;gap:8px}.bo-choice{min-height:40px;display:flex!important;align-items:center!important;grid-template-columns:none!important;gap:8px!important;padding:8px 11px;border:1px solid var(--admin-border);border-radius:8px;background:#fff;cursor:pointer}.bo-choice.is-selected{border-color:var(--admin-info);box-shadow:0 0 0 2px rgba(63,111,148,.08)}.bo-choice input{width:15px!important;min-height:15px!important;margin:0;padding:0}.bo-suffix-input{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--admin-border);border-radius:8px;background:#fff}.bo-suffix-input:focus-within{border-color:var(--admin-info);box-shadow:0 0 0 3px rgba(63,111,148,.1)}.bo-suffix-input input{border:0!important;box-shadow:none!important}.bo-suffix-input span{padding:0 11px;color:var(--admin-text-muted);font-size:12px}.bo-toggle{display:flex!important;grid-template-columns:none!important;align-items:center;gap:9px!important;cursor:pointer}.bo-toggle input{position:absolute;width:1px!important;height:1px;opacity:0}.bo-toggle>span{position:relative;width:38px;height:22px;border-radius:12px;background:#aeb8bd;transition:.2s}.bo-toggle>span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.bo-toggle input:checked+span{background:var(--admin-success)}.bo-toggle input:checked+span::after{transform:translateX(16px)}.bo-form-error{padding:10px 12px;border:1px solid #edc7cc;border-radius:8px;color:var(--admin-danger);background:var(--admin-danger-soft);font-size:12.5px}.bo-promotion-target{display:grid;gap:8px}.bo-promotion-target>b{color:var(--admin-text-secondary);font-size:12px}.bo-promotion-chips{display:flex;flex-wrap:wrap;gap:6px}.bo-promotion-chips>span{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border-radius:6px;color:var(--admin-navy);background:var(--admin-navy-soft);font-size:11.5px}.bo-promotion-chips button{width:18px;min-height:18px;padding:0;border:0;background:transparent}.bo-promotion-chips svg{width:11px}.bo-promotion-target-results{overflow:hidden;border:1px solid var(--admin-border);border-radius:8px;background:#fff}.bo-promotion-search{display:flex;align-items:center;gap:7px;padding:0 10px;border-bottom:1px solid var(--admin-border)}.bo-promotion-search svg{width:15px;color:var(--admin-text-muted)}.bo-promotion-search input{min-height:38px!important;padding-inline:0!important;border:0!important;box-shadow:none!important}.bo-promotion-options{max-height:190px;overflow:auto}.bo-promotion-options>button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border:0;border-bottom:1px solid var(--admin-border);border-radius:0;background:#fff;text-align:left}.bo-promotion-options>button:hover{background:var(--admin-surface-subtle)}.bo-promotion-options span b,.bo-promotion-options span small{display:block}.bo-promotion-options small{margin-top:2px;color:var(--admin-text-muted);font-size:10.5px}.bo-promotion-options strong{color:var(--admin-info);font-size:11px}.bo-promotion-options p{padding:10px;color:var(--admin-text-muted);font-size:12px}.bo-target-category-hint{display:none}
+.bo-promotion-table code{display:inline-block;padding:5px 7px;border:1px solid var(--admin-border);border-radius:6px;color:var(--admin-navy);background:var(--admin-navy-soft);font:650 11.5px/1 "Be Vietnam Pro",monospace;white-space:nowrap}.bo-status.promotion-active{color:#31715d;background:#e7f3ed}.bo-status.promotion-scheduled{color:#876b24;background:#f7f0d9}.bo-status.promotion-expired{color:#68757d;background:#edf0f1}.bo-status.promotion-disabled{color:#8b4c55;background:#f8e9eb}.bo-promotion-form{gap:18px}.bo-promotion-section{display:grid;gap:13px;padding:16px;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface-subtle)}.bo-promotion-section>header{display:flex;align-items:center;gap:8px;color:var(--admin-navy)}.bo-promotion-section>header svg{width:16px}.bo-promotion-section label>small{color:var(--admin-text-muted);font-size:11px;font-weight:450}.bo-choice-row{display:flex;flex-wrap:wrap;gap:8px}.bo-choice{min-height:40px;display:flex!important;align-items:center!important;grid-template-columns:none!important;gap:8px!important;padding:8px 11px;border:1px solid var(--admin-border);border-radius:8px;background:#fff;cursor:pointer}.bo-choice.is-selected{border-color:var(--admin-info);box-shadow:0 0 0 2px rgba(63,111,148,.08)}.bo-choice input{width:15px!important;min-height:15px!important;margin:0;padding:0}.bo-suffix-input{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--admin-border);border-radius:8px;background:#fff}.bo-suffix-input:focus-within{border-color:var(--admin-info);box-shadow:0 0 0 3px rgba(63,111,148,.1)}.bo-suffix-input input{border:0!important;box-shadow:none!important}.bo-suffix-input span{padding:0 11px;color:var(--admin-text-muted);font-size:12px}.bo-toggle{display:flex!important;grid-template-columns:none!important;align-items:center;gap:9px!important;cursor:pointer}.bo-toggle input{position:absolute;width:1px!important;height:1px;opacity:0}.bo-toggle>span{position:relative;width:38px;height:22px;border-radius:12px;background:#aeb8bd;transition:.2s}.bo-toggle>span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.bo-toggle input:checked+span{background:var(--admin-success)}.bo-toggle input:checked+span::after{transform:translateX(16px)}.bo-form-error{padding:10px 12px;border:1px solid #edc7cc;border-radius:8px;color:var(--admin-danger);background:var(--admin-danger-soft);font-size:12.5px}.bo-promotion-target{display:grid;gap:8px}.bo-promotion-target>b{color:var(--admin-text-secondary);font-size:12px}.bo-promotion-chips{display:flex;flex-wrap:wrap;gap:6px}.bo-promotion-chips>span{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border-radius:6px;color:var(--admin-navy);background:var(--admin-navy-soft);font-size:11.5px}.bo-promotion-chips button{width:18px;min-height:18px;padding:0;border:0;background:transparent}.bo-promotion-chips svg{width:11px}.bo-promotion-target-results{overflow:hidden;border:1px solid var(--admin-border);border-radius:8px;background:#fff}.bo-promotion-search{display:flex;align-items:center;gap:7px;padding:0 10px;border-bottom:1px solid var(--admin-border)}.bo-promotion-search svg{width:15px;color:var(--admin-text-muted)}.bo-promotion-search input{min-height:38px!important;padding-inline:0!important;border:0!important;box-shadow:none!important}.bo-promotion-options{max-height:190px;overflow:auto}.bo-promotion-options>button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border:0;border-bottom:1px solid var(--admin-border);border-radius:0;background:#fff;text-align:left}.bo-promotion-options>button:hover{background:var(--admin-surface-subtle)}.bo-promotion-options span b,.bo-promotion-options span small{display:block}.bo-promotion-options small{margin-top:2px;color:var(--admin-text-muted);font-size:10.5px}.bo-promotion-options strong{color:var(--admin-info);font-size:11px}.bo-promotion-options p{padding:10px;color:var(--admin-text-muted);font-size:12px}.bo-target-category-hint{display:none}
 
 .bo-empty-action{display:flex;justify-content:center;margin-top:-18px;margin-bottom:24px}
 
@@ -231,6 +231,9 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 @media(max-width:1024px){
   .bo-shell{grid-template-columns:76px minmax(0,1fr)}
   .bo-sidebar{padding-inline:9px}
+  .bo-brand{padding-inline:0}
+  .bo-brand>div:last-child,.bo-sidebar nav small{display:none}
+  .bo-sidebar nav a,.bo-sidebar .bo-sidebar-utility{justify-content:center;gap:0;padding:0;font-size:0}
   .bo-brand-mark{width:38px}
   .bo-sidebar nav a.active{box-shadow:0 2px 8px rgba(22,48,72,.065)}
 }
@@ -423,4 +426,461 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 .bo-work-item span {flex:1}
 .bo-work-item:hover {color:var(--admin-info); background:var(--admin-surface-subtle)}
 .bo-work-item:focus-visible {outline:2px solid var(--admin-info); outline-offset:2px; border-radius:4px}
+.bo-form .bo-choice input {flex:0 0 15px; height:15px; padding:0; accent-color:var(--admin-navy)}
+.bo-form .bo-toggle input {padding:0; min-height:0}
+.bo-form .bo-toggle input:focus-visible + span {outline:2px solid var(--admin-info); outline-offset:3px}
+
+/* Admin fields already show focus through their border and shadow. Avoid stacking
+   the shared control outline on top of that indicator. */
+.bo-shell .bo-form [data-control][data-density]:focus-visible {
+  outline: none;
+}
+.bo-form .bo-toggle>span {flex:none}
+.bo-form-error,.bo-modal>h2,.bo-copy {overflow-wrap:anywhere}
+.bo-modal>h2 {padding-right:32px}
+.bo-table-wrap :is(.bo-book,.bo-author-row,.bo-user-cell)>div {
+  min-width:0;
+  max-width:320px;
+  overflow-wrap:anywhere;
+}
+.bo-table-wrap .bo-user-cell small {white-space:normal;overflow-wrap:anywhere}
+.bo-table-wrap td:first-child> :is(b,small) {min-width:180px;max-width:320px;overflow-wrap:anywhere}
+.bo-detail-page,.bo-detail-head>div,.bo-user-profile,.bo-profile-layout .bo-form,
+.bo-profile-layout .bo-form label,.bo-profile-layout .bo-form input {min-width:0;max-width:100%}
+.bo-detail-title {flex-wrap:wrap}
+.bo-detail-title h1,.bo-detail-head p,.bo-profile-meta dd,.bo-address-grid article {overflow-wrap:anywhere}
+.bo-table-wrap tbody tr:last-child:not(:only-child) .bo-action-menu>div {
+  top:auto;
+  bottom:calc(100% + 5px);
+}
+.bo-table-wrap:has(tbody tr:only-child .bo-action-menu[open]) {padding-bottom:92px}
+@media(max-width:480px){
+  .bo-list-row {flex-wrap:wrap;gap:8px;overflow-wrap:anywhere}
+  .bo-list-row>span:last-child {text-align:left;min-width:min(100%,100px)}
+  .bo-recent-orders a,.bo-recent-orders a>span:last-child {flex-wrap:wrap;gap:8px}
+  .bo-order-main-grid {grid-template-columns:minmax(0,1fr)}
+  .bo-order-main-grid>.bo-panel {min-width:0;padding:16px}
+  .bo-order-total {flex-wrap:wrap;gap:8px;justify-content:space-between}
+  .bo-order-actions,.bo-detail-page .bo-actions {flex-wrap:wrap}
+  .bo-product-list b {overflow-wrap:anywhere}
+  .bo-admin-summary>span {min-width:0}
+  .bo-admin-summary small {white-space:nowrap}
+  .bo-topbar-actions,.bo-admin-summary {min-width:0}
+  .bo-shell .bo-campaign-type-options>button {height:auto;padding:14px;align-items:flex-start}
+}
 @media(max-width:720px){.bo-moderation-toolbar > * {flex-basis:100%; width:100%}.bo-withdrawal-detail {grid-template-columns:1fr}.bo-withdrawal-detail > div:nth-child(3n) {border-right:0}}
+
+/* Typography follows the account information hierarchy. */
+.bo-shell { font-size: 15px; font-weight: 500; }
+.bo-page-head h1, .bo-detail-title h1 { font-weight: 500; }
+.bo-panel h2, .bo-section-title h2, .bo-modal > h2 { font-weight: 500; }
+.bo-form label, .bo-field, .bo-author-field { font-size: 15px; font-weight: 700; }
+.bo-form input, .bo-form select, .bo-form textarea, .bo-field textarea { font-size: 16px; font-weight: 500; }
+
+/* Fix KPI card alignment and prevent value colliding with icon */
+.bo-shell { font-size: 14px; font-weight: 400; }
+.bo-page-head h1, .bo-detail-title h1 { font-weight: 600; letter-spacing: -0.02em; }
+.bo-panel h2, .bo-section-title h2, .bo-modal > h2 { font-weight: 600; }
+.bo-form label, .bo-field, .bo-author-field { font-size: 13.5px; font-weight: 600; }
+.bo-form input, .bo-form select, .bo-form textarea, .bo-field textarea { font-size: 14px; font-weight: 450; }
+
+.bo-dashboard-kpis .bo-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 18px 16px;
+}
+.bo-dashboard-kpis .bo-stat-card .bo-stat-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+}
+.bo-dashboard-kpis .bo-stat-card > div:not(.bo-stat-icon) {
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+}
+.bo-dashboard-kpis .bo-stat-card strong {
+  width: auto;
+  margin-left: 0;
+  margin-top: 4px;
+  text-align: center;
+  font-size: clamp(19px, 1.55vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fix list rows: prevent metric wrapping ("2 xem · 0 đặt") and italic serif "Hết hàng" */
+.bo-list-row {
+  gap: 16px;
+  align-items: center;
+}
+.bo-list-row > b {
+  min-width: 0;
+  flex: 1;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.bo-list-row > span:last-child {
+  flex: none;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text-secondary);
+}
+.bo-list-row em.bo-danger,
+.bo-list-row em.bo-warning {
+  flex: none;
+  font-style: normal;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.bo-list-row em.bo-danger {
+  color: var(--admin-danger);
+  background: var(--admin-danger-soft);
+}
+.bo-list-row em.bo-warning {
+  color: var(--admin-warning);
+  background: var(--admin-warning-soft);
+}
+
+/* Softer, eye-friendly dark mode contrast (eliminates harsh #fff glare) */
+.bo-shell[data-admin-theme="dark"] {
+  --admin-bg: #131b26;
+  --admin-surface: #1a2433;
+  --admin-surface-subtle: #212e40;
+  --admin-text: #d7e0ea;
+  --admin-text-secondary: #9fb0c3;
+  --admin-text-muted: #78899e;
+  --admin-border: #283648;
+  --admin-danger: #e5939c;
+  --admin-danger-soft: rgba(229, 147, 156, 0.14);
+  --admin-warning: #e0bb73;
+  --admin-warning-soft: rgba(224, 187, 115, 0.14);
+  --admin-success: #7fc49d;
+  --admin-success-soft: rgba(127, 196, 157, 0.14);
+  --admin-info: #7eb0d8;
+  --admin-info-soft: rgba(126, 176, 216, 0.14);
+}
+.bo-shell[data-admin-theme="dark"] .bo-brand b {
+  color: #e1e8f0;
+}
+.bo-shell[data-admin-theme="dark"] .bo-list-row b {
+  color: #cdd7e3;
+}
+.bo-shell[data-admin-theme="dark"] .bo-panel h2,
+.bo-shell[data-admin-theme="dark"] .bo-page-head h1 {
+  color: #e2e8f0;
+}
+
+/* Fix Order Detail totals alignment and payment key-value grid */
+.bo-detail-page .bo-order-total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, auto);
+  align-items: baseline;
+  gap: 16px;
+  max-width: 380px;
+  margin-left: auto;
+  padding: 5px 0;
+  border: 0;
+}
+.bo-detail-page .bo-order-total span {
+  text-align: left;
+  color: var(--admin-text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.bo-detail-page .bo-order-total strong {
+  text-align: right;
+  font-size: 16.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text);
+}
+.bo-order-vip-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+}
+.bo-payment-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.bo-payment-meta > div {
+  padding: 12px 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: var(--admin-surface-subtle);
+}
+.bo-payment-meta dt {
+  margin: 0;
+  color: var(--admin-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.bo-payment-meta dd {
+  margin: 5px 0 0;
+  color: var(--admin-text);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .bo-detail-page .bo-order-total {
+    max-width: none;
+  }
+  .bo-payment-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Fix ActionMenu popover stacking inside nowrap table cells */
+.bo-action-menu > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 176px;
+  white-space: normal;
+}
+.bo-action-menu > div button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  white-space: nowrap;
+}
+.bo-action-menu > div button svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+/* Pull page header closer to topbar after removing redundant eyebrow */
+.bo-page-head {
+  padding: 14px 0 18px;
+}
+.bo-page-head h1 {
+  margin-top: 0;
+}
+
+/* Order detail title + timestamps on one horizontal row */
+.bo-detail-page {
+  padding-top: 12px;
+}
+.bo-detail-head {
+  margin-bottom: 14px;
+}
+.bo-detail-head > div {
+  width: 100%;
+}
+.bo-detail-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 4px;
+}
+.bo-detail-title-row .bo-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+}
+.bo-detail-title-row .bo-detail-title h1 {
+  margin: 0;
+}
+.bo-detail-timestamps {
+  margin: 0;
+  color: var(--admin-text-secondary);
+  font-size: 13px;
+}
+
+/* Prevent vertical misalignment in 2-column form grids when one field has helper text */
+.bo-form-grid {
+  align-items: start;
+}
+.bo-form-grid > label,
+.bo-form-grid > .bo-field {
+  align-content: start;
+  min-width: 0;
+}
+
+/* Promotion modal 2-column compact layout */
+.bo-modal.is-wide:has(.bo-promotion-form) {
+  width: min(1080px, calc(100vw - 40px));
+  max-height: min(90dvh, 880px);
+  overflow-x: hidden;
+  padding: 22px 24px;
+}
+.bo-modal.is-wide:has(.bo-promotion-form) > .bo-overline {
+  display: none;
+}
+.bo-modal.is-wide:has(.bo-promotion-form) > h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+.bo-promotion-form {
+  gap: 14px;
+}
+.bo-promotion-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.bo-promotion-col {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.bo-promotion-section {
+  gap: 12px;
+  padding: 15px 16px;
+  min-width: 0;
+}
+.bo-promotion-section > header {
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--admin-border);
+}
+.bo-promotion-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.bo-promotion-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+}
+.bo-promotion-form .bo-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.bo-promotion-form input,
+.bo-promotion-form select,
+.bo-promotion-form .bo-suffix-input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 40px;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+.bo-promotion-form input[type="datetime-local"] {
+  padding: 0 9px;
+  font-size: 12.5px;
+}
+.bo-promotion-form .bo-suffix-input input {
+  height: 38px;
+  min-height: 38px;
+}
+.bo-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+}
+.bo-textarea-compact {
+  min-height: 68px !important;
+  height: 68px;
+}
+.bo-promotion-form .bo-choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bo-promotion-form .bo-scope-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bo-promotion-form .bo-choice {
+  justify-content: flex-start;
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.bo-promotion-toggle {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--admin-border);
+}
+.bo-promotion-footer {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--admin-border);
+}
+@media (max-width: 860px) {
+  .bo-promotion-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bo-promotion-form .bo-scope-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Fix chip remove (X) buttons in AuthorMultiSelect & PromotionTargetSelect */
+.bo-shell .bo-author-chip,
+.bo-shell .bo-promotion-chips > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.bo-shell .bo-author-chip > button,
+.bo-shell .bo-promotion-chips > span > button {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: currentColor;
+  box-shadow: none;
+  opacity: 0.72;
+  flex: 0 0 auto;
+}
+.bo-shell .bo-author-chip > button:hover,
+.bo-shell .bo-promotion-chips > span > button:hover {
+  background: rgba(15, 23, 42, 0.1);
+  color: currentColor;
+  opacity: 1;
+}
+.bo-shell[data-admin-theme="dark"] .bo-author-chip > button:hover,
+.bo-shell[data-admin-theme="dark"] .bo-promotion-chips > span > button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.bo-shell .bo-author-chip > button svg,
+.bo-shell .bo-promotion-chips > span > button svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Restore crisp size for modal close (×) button */
+.bo-shell button.bo-close {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 400;
+}
