@@ -37,14 +37,13 @@
 .header-search button{display:grid;place-items:center;border:0;background:transparent;padding:0;color:var(--bb-navy)}
 .header-search input{width:100%;min-width:0;border:0;background:none;outline:none;font-size:10px;color:var(--bb-muted)}
 .site-shell .site-header .header-actions{gap:18px;flex-shrink:0;justify-content:flex-end;margin-left:0}
-.header-actions .account-dropdown{order:1}.header-actions .notification-bell{order:2}.header-actions .cart-button{order:3}.header-actions .header-bluk-link{order:4}
+.header-actions .account-dropdown{order:1}.header-actions .cart-button{order:3}.header-actions .header-bluk-link{order:4}.header-actions :is(.notification-bell,.header-guest-notification){order:5}
 .site-shell .header-note{display:none}
 .site-shell .site-header :is(.icon-button,.account-button,.login-button){min-width:24px;width:24px;height:36px;padding:0;border:0;box-shadow:none;background:transparent;color:var(--bb-navy);border-radius:0}
 .site-shell .site-header .login-button{font-size:0;gap:0}
 .site-shell .site-header .login-button svg{width:22px;height:22px}
 .site-shell .header-bluk-link{padding:0;border:0;background:transparent;gap:4px;box-shadow:none;min-width:27px}
 .site-shell .header-bluk-link img{width:27px;height:27px}
-.site-shell .cart-button>span{background:#ed826b;min-width:15px;height:15px;line-height:15px;font-size:8px;top:0;right:-8px}
 .site-shell .mobile-nav-trigger{display:none}
 .site-shell .approved-footer{position:relative;min-height:160px;margin-top:26px;background:var(--bb-paper) url('/figma-assets/275-6019-FooterMintAndPeachPaperShoreline.svg') center top/cover no-repeat;color:var(--bb-ink)}
 .site-shell .approved-footer>.page-container{width:min(var(--layout-chrome-max),100%);max-width:var(--layout-chrome-max);display:flex;justify-content:space-between;align-items:flex-start;padding:44px var(--storefront-inset) 30px;gap:30px}

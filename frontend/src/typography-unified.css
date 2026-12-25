@@ -254,7 +254,7 @@ body :where(em, em *) {
 
 /* Checkout voucher picker is rendered in a portal, outside the site shell. */
 .modal-backdrop.voucher-picker-backdrop { place-items: center; padding: 20px; background: rgba(19, 35, 29, .5); }
-.voucher-picker.version-a-voucher-picker { width: min(100%, 520px); max-height: calc(100dvh - 40px); padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 24px 64px #10251d30; }
+.voucher-picker.version-a-voucher-picker { width: min(100%, 600px); max-height: calc(100dvh - 40px); padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 24px 64px #10251d30; }
 .voucher-picker.version-a-voucher-picker > header { align-items: center; background: transparent; margin-bottom: 20px; }
 .voucher-picker.version-a-voucher-picker > header h2 { font-size: 21px; font-weight: 600; color: #193a30; }
 .voucher-picker.version-a-voucher-picker > header button { display: grid; place-items: center; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: #f0f3ef; cursor: pointer; }
@@ -282,6 +282,9 @@ body :where(em, em *) {
 .voucher-picker.version-a-voucher-picker .checkout-voucher-option .checkout-voucher-info { grid-column: auto; display: grid; gap: 3px; min-width: 0; }
 .voucher-picker.version-a-voucher-picker .checkout-voucher-info small { color: #718078; font-size: 11px; overflow-wrap: anywhere; }
 .voucher-picker.version-a-voucher-picker .checkout-voucher-info > span { grid-column: auto; }
+.voucher-picker.version-a-voucher-picker .checkout-voucher-title { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+.voucher-picker.version-a-voucher-picker .checkout-voucher-title strong { min-width: 0; flex: 1 1 90px; }
+.voucher-picker.version-a-voucher-picker .checkout-voucher-recommended { flex: none; padding: 3px 9px; border-radius: 999px; background: #f6e7b7; color: #67490c; font-size: 11px; font-weight: 650; line-height: 1.4; white-space: nowrap; }
 
 /* Keep the order confirmation readable without enlarging it on wide screens. */
 .site-shell .commerce-receipt { padding-block: 28px 48px; }
@@ -308,6 +311,9 @@ body :where(em, em *) {
 .account-modal-overlay .order-cancel-confirmation { margin: 0; line-height: 1.5; }
 .account-modal-overlay .account-modal:has(.order-cancel-confirmation) > footer { padding: 0 22px 20px; gap: 8px; }
 .account-modal-overlay .account-modal:has(.order-cancel-confirmation) > footer button { min-height: 40px; font-size: 13px; }
+.account-modal-overlay .account-modal:has(.order-cancel-confirmation) > footer button[data-variant="danger"] { color: #fff; background: #963c48; border-color: #963c48; }
+.account-modal-overlay .account-modal:has(.order-cancel-confirmation) > footer button[data-variant="danger"]:hover:not(:disabled) { color: #fff; background: #79303a; border-color: #79303a; }
+.account-modal-overlay .account-modal:has(.order-cancel-confirmation) > footer button[data-variant="danger"]:disabled { color: #653d43; background: #eddcde; border-color: #d8bdc1; opacity: 1; }
 @media (max-width: 600px) {
   .site-shell .commerce-receipt-body li { grid-template-columns: 42px minmax(0, 1fr) auto; }
   .site-shell .commerce-receipt-body li img, .site-shell .commerce-receipt-cover { width: 42px; height: 62px; }

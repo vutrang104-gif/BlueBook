@@ -1,4 +1,4 @@
-import { Bell, BookOpen, CreditCard, Package, RotateCcw, X } from 'lucide-react';
+import { Bell, BookOpen, CreditCard, Package, RotateCcw, TicketPercent, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -54,7 +54,7 @@ export function NotificationsProvider({ children }: {
     const read = async (item: Notice) => { mutations.current++; const result = await request<{
         unreadCount: number;
     }>(`/api/notifications/${item.id}/read`, { method: 'PATCH' }); if (identity.current !== owner)
-        return; mutations.current++; sync(result.unreadCount); if (/^\/(orders|books|account)([/?]|$)/.test(item.targetUrl))
+        return; mutations.current++; sync(result.unreadCount); if (/^\/(orders|books|account|vouchers)([/?]|$)/.test(item.targetUrl))
         navigate(item.targetUrl); };
     const readAll = async () => { mutations.current++; const result = await request<{
         unreadCount: number;
@@ -67,6 +67,7 @@ const CATEGORIES = [
     ['ORDER', 'Đơn hàng'],
     ['PAYMENT', 'Thanh toán và hoàn tiền'],
     ['PRODUCT', 'Sách ra mắt'],
+    ['PROMOTION', 'Khuyến mãi'],
     ['unread', 'Chưa đọc'],
 ] as const;
 
@@ -85,7 +86,7 @@ function Rows({ items, onRead, busy }: {
     busy: boolean;
 }) {
     return <div className="notification-rows">{items.map(item => {
-        const Icon = item.type === 'REFUND_COMPLETED' ? RotateCcw : item.category === 'ORDER' ? Package : item.category === 'PAYMENT' ? CreditCard : BookOpen;
+        const Icon = item.type === 'REFUND_COMPLETED' ? RotateCcw : item.category === 'ORDER' ? Package : item.category === 'PAYMENT' ? CreditCard : item.category === 'PROMOTION' ? TicketPercent : BookOpen;
         return <button disabled={busy} key={item.id} className="notification-row" data-unread={!item.isRead}
             onClick={() => onRead(item)}>
             <span className="notification-symbol" data-category={item.category}><Icon size={25} aria-hidden="true"/></span>
@@ -241,7 +242,7 @@ export function NotificationBell() {
             const anchor = trigger.current?.getBoundingClientRect();
             if (!panel.current || !anchor) return;
             panel.current.style.top = `${anchor.bottom + 19}px`;
-            panel.current.style.right = `${Math.max(12, window.innerWidth - anchor.right - 55)}px`;
+            panel.current.style.right = `${Math.max(12, window.innerWidth - anchor.right)}px`;
         };
         position();
         panel.current?.querySelector<HTMLElement>('.notification-close')?.focus({ preventScroll: true });

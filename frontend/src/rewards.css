@@ -11,15 +11,6 @@
   padding-top: 20px;
 }
 .site-shell[data-area="rewards"] .site-header[data-compact] .header-inner { min-height: 79px; }
-.site-shell[data-area="rewards"] .site-header .header-bluk-link {
-  min-height: 42px;
-  padding: 6px 14px 6px 8px;
-  gap: 9px;
-  border-radius: 22px;
-  background: #f9ebd4;
-  color: var(--bluk-plum);
-}
-.site-shell[data-area="rewards"] .header-bluk-link .bluk-coin-art { font-size: 30px; }
 .rewards-page { color: var(--bluk-green); font: 500 16px/1.45 "Be Vietnam Pro", "Be Vietnam Pro", sans-serif; }
 .rewards-page h1,
 .rewards-page h2 {

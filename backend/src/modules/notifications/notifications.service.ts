@@ -28,7 +28,7 @@ export class NotificationsService implements OnApplicationBootstrap, OnModuleDes
     onModuleDestroy() { if (this.timer)
         clearInterval(this.timer); }
     async list(userId: number, page = 1, limit = 20, category?: string, unread = false) {
-        if (!Number.isInteger(page) || page < 1 || page > 100000 || !Number.isInteger(limit) || limit < 1 || limit > 50 || category && !['ORDER', 'PAYMENT', 'PRODUCT'].includes(category))
+        if (!Number.isInteger(page) || page < 1 || page > 100000 || !Number.isInteger(limit) || limit < 1 || limit > 50 || category && !['ORDER', 'PAYMENT', 'PRODUCT', 'PROMOTION'].includes(category))
             throw new BadRequestException('Bộ lọc thông báo không hợp lệ');
         const client = await this.db.connect();
         try {

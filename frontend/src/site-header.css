@@ -52,11 +52,66 @@
 .site-header .header-bluk-link strong { font: 700 15px/1.2 "Be Vietnam Pro", sans-serif; letter-spacing: -.3px; }
 .site-header .header-bluk-link small { font-size: 10px; font-weight: 500; }
 .site-header .header-bluk-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.site-shell .site-header:is([data-editorial],[data-compact]) .header-bluk-link {
+  width: auto;
+  min-height: 42px;
+  height: auto;
+  padding: 6px 14px 6px 8px;
+  gap: 9px;
+  border: 0;
+  border-radius: 22px;
+  background: #f9ebd4;
+  color: #602039;
+}
+.site-shell .site-header:is([data-editorial],[data-compact]) .header-bluk-link img { width: 30px; height: 30px; }
+.site-shell .site-header:is([data-editorial],[data-compact]) .header-actions { gap: clamp(9px, 1.4vw, 20px); }
+@media (max-width: 740px) {
+  .site-shell .site-header:is([data-editorial],[data-compact]) .header-bluk-link { width: 32px; height: 32px; min-height: 0; padding: 2px; justify-content: center; }
+  .site-shell .site-header:is([data-editorial],[data-compact]) .header-bluk-link img { width: 27px; height: 27px; }
+  .site-shell .site-header:is([data-editorial],[data-compact]) .header-bluk-link strong { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .site-header .cart-button { position: relative; }
-.site-header .cart-button > span { position: absolute; right: -5px; top: -6px; background: var(--counter-bg); color: #fff; font-size: 9px; min-width: 17px; height: 17px; border-radius: 9px; display: grid; place-items: center; }
 .site-header .detail-cart-background { position: absolute; width: 100%; height: 100%; }
 .site-header .detail-cart-icon { position: relative; width: 20px; height: 20px; }
 .site-header .account-dropdown { position: relative; display: flex; align-items: center; }
+.site-header .header-actions [data-header-tooltip] { position: relative; overflow: visible; }
+.site-header:not([data-editorial]):not([data-compact]) .account-button img { border-radius: 50%; }
+.site-header .header-actions [data-header-tooltip]::after {
+  content: attr(data-header-tooltip);
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-3px);
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #234f43;
+  color: #fff;
+  font: 500 11px/1.4 "Be Vietnam Pro", Arial, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #234f4326;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .14s ease, transform .14s ease, visibility .14s;
+}
+.site-header .header-actions [data-header-tooltip]:is(:hover,:focus-visible):not([aria-expanded="true"])::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%);
+  transition-delay: .15s;
+}
+.site-shell .site-header:is([data-editorial],[data-compact]) .header-actions :is([data-header-tooltip],.notification-bell > .icon-button,.header-guest-notification) {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  padding-inline: 0;
+  justify-content: center;
+}
+@media (max-width: 740px) {
+  .site-shell .site-header:is([data-editorial],[data-compact]) .header-actions :is([data-header-tooltip],.notification-bell > .icon-button,.header-guest-notification) { width: 30px; min-width: 30px; flex-basis: 30px; }
+}
 .site-header .account-menu { position: absolute; z-index: 30; right: 0; top: calc(100% + 10px); width: 272px; padding: 12px; border: 1px solid #e5dfd4; border-radius: 14px; background: #fff; color: #162e28; box-shadow: 0 16px 40px rgba(22, 46, 40, .14); }
 .site-header .account-menu > div { padding: 10px 12px 13px; margin-bottom: 6px; border-bottom: 1px solid #ebe5db; }
 .site-header .account-menu b, .site-header .account-menu small { display: block; }
@@ -184,6 +239,5 @@
 @media (max-width: 740px) {
   .site-shell .site-header[data-compact] { min-height: 0; }
   .site-shell .site-header[data-compact] .header-inner { min-height: 0; padding-block: 8px; }
-  .site-shell .site-header[data-compact] .header-actions { gap: 4px; }
   .site-shell .site-header[data-compact] .header-store-return { flex-basis: 100%; order: 3; padding: 4px 0; }
 }

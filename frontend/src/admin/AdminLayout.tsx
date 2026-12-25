@@ -70,9 +70,7 @@ export function AdminLayout() {
     <div className="bo-shell" data-admin-theme={theme}>
       <aside ref={sidebarRef} className="bo-sidebar">
         <div className="bo-brand">
-          <div className="bo-brand-mark">
-            <span>B</span>
-          </div>
+          <img className="bo-brand-mark" src="/bluebook/version-a/account/mascot.png" alt="" />
           <div>
             <b>BLUEBOOK</b>
             <span>BACK OFFICE</span>

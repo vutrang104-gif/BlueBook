@@ -553,5 +553,25 @@ shippingMigration,
     CREATE INDEX IF NOT EXISTS idx_order_items_book_order ON order_items(book_id, order_id) WHERE book_id IS NOT NULL;
     CREATE INDEX IF NOT EXISTS idx_books_active_release_created ON books(is_active, COALESCE(release_at, created_at) DESC, id DESC);
   `,
+},
+{
+  id: 'version_a_promotion_distribution',
+  sql: `
+    ALTER TABLE promotions ADD COLUMN eligible_vip_tiers TEXT[],
+      ADD COLUMN public_distributed_at TIMESTAMPTZ,
+      ADD COLUMN vip_announced_for TEXT;
+    ALTER TABLE promotions ADD CONSTRAINT promotions_eligible_tiers CHECK(
+      eligible_vip_tiers IS NULL OR (
+        cardinality(eligible_vip_tiers) BETWEEN 1 AND 3 AND
+        eligible_vip_tiers <@ ARRAY['MEMBER','SILVER','GOLD','PLATINUM']::TEXT[] AND
+        minimum_vip_tier_id IS NULL
+      )
+    );
+    ALTER TABLE notifications DROP CONSTRAINT notifications_category_check,
+      ADD CONSTRAINT notifications_category_check CHECK(category IN ('ORDER','PAYMENT','PRODUCT','PROMOTION'));
+    ALTER TABLE notifications DROP CONSTRAINT notifications_target_url_check,
+      ADD CONSTRAINT notifications_target_url_check CHECK(target_url ~ '^/(orders|books|account|vouchers)([/?]|$)');
+    CREATE INDEX promotions_distribution_due ON promotions(start_at) WHERE is_active;
+  `,
 }
 ];

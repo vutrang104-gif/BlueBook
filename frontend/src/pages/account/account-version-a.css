@@ -20,16 +20,6 @@
   padding: 0;
   border-bottom: 1px solid #ded6c9;
 }
-.site-shell .site-header[data-compact] .brand {
-  margin: 0;
-  gap: 6px;
-  font: 700 36px/1.25 Fraunces, Georgia, serif;
-  letter-spacing: -.07em;
-  color: #234f43;
-  font-variation-settings: "SOFT" 0, "WONK" 1;
-}
-.site-shell .site-header[data-compact] :is(.brand-icon,.brand-logo) { width: 48px; height: 48px; }
-.site-shell .site-header[data-compact] .header-actions { gap: clamp(10px, 2.8vw, 40px); }
 .site-shell .site-header[data-compact] :is(.header-saved-books,.account-button,.cart-button) {
   display: inline-flex;
   justify-content: center;
@@ -49,13 +39,7 @@
   object-fit: contain;
   border-radius: 0;
 }
-.site-shell .site-header[data-compact] .header-cart-label { font: inherit; }
 .site-shell .site-header[data-compact] .header-bluk-link { order: -2; }
-.site-shell .site-header[data-compact] .notification-bell { order: -1; }
-.site-shell .site-header[data-order-detail] .header-bluk-link { color: #65213a; background: #faecd6; border-radius: 22px; padding: 6px 14px 6px 8px; gap: 9px; }
-@media (min-width: 1024px) {
-  .site-shell .site-header[data-order-detail] .header-bluk-link { min-width: 134px; min-height: 42px; }
-}
 
 .account-customer-shell {
   --account-primary: #194d40;
@@ -226,16 +210,9 @@
 }
 @media (max-width: 1024px) {
   .site-shell .site-header[data-compact] .header-inner { gap: 14px; }
-  .site-shell .site-header[data-compact] .header-actions { gap: 10px; }
-  .site-shell .site-header[data-compact] .brand { font-size: 28px; }
-  .site-shell .site-header[data-compact] :is(.brand-icon,.brand-logo) { width: 38px; height: 38px; }
-  .site-shell .site-header[data-compact] :is(.header-saved-books span,.account-button span,.header-cart-label) { display: none; }
 }
 @media (max-width: 740px) {
   .site-shell .site-header[data-compact] .header-inner { gap: 0 10px; min-height: 0; padding-block: 8px; }
-  .site-shell .site-header[data-compact] .header-actions { gap: 4px; }
-  .site-shell .site-header[data-compact] .brand { font-size: 23px; }
-  .site-shell .site-header[data-compact] :is(.brand-icon,.brand-logo) { width: 34px; height: 34px; }
 }
 @media (max-width: 520px) {
   .account-panel-links { gap: 4px; padding: 10px 8px 0; }
@@ -249,8 +226,6 @@
 
 @media (min-width: 1280px) {
   .site-shell .site-header[data-compact] .header-inner { min-height: 72px; gap: 56px; }
-  .site-shell .site-header[data-compact] .brand { font-size: 30px; }
-  .site-shell .site-header[data-compact] :is(.brand-icon,.brand-logo) { width: 40px; height: 40px; }
   .account-customer-shell { grid-template-columns: 252px minmax(0, 1fr); gap: 44px; padding-block: 36px 48px; }
   .account-menu-panel { font-size: 15px; }
   .account-panel-reader { min-height: 106px; padding: 16px 18px; }

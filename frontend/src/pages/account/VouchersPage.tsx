@@ -47,6 +47,7 @@ export function VouchersPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const requestedVoucher = params.get('voucher');
   const filter = params.get('tab');
   const tab = filter === 'inactive' || filter === 'used' ? filter : 'active';
   const [saved, setSaved] = useState<SavedVoucher[]>([]);
@@ -64,7 +65,7 @@ export function VouchersPage() {
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.max(1, Math.min(lastPage, Math.floor(Number(params.get('page')) || 1)));
   const start = (page - 1) * PAGE_SIZE;
-  const details = saved.find(item => String(item.id) === params.get('voucher'));
+  const details = saved.find(item => String(item.id) === requestedVoucher);
 
   useEffect(() => {
     let activeRequest = true;
@@ -77,7 +78,7 @@ export function VouchersPage() {
     }).catch(() => { if (activeRequest) setError('Không thể tải ví voucher.'); })
       .finally(() => { if (activeRequest) setLoading(false); });
     return () => { activeRequest = false; };
-  }, [reload]);
+  }, [reload, requestedVoucher]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();

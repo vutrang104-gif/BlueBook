@@ -12,6 +12,7 @@ export class SavePromotionDto {
   @ValidateIf((_object,value)=>value!==undefined&&value!==null) @Type(()=>Number) @IsInt() @Min(1) usageLimitTotal?:number|null;
   @ValidateIf((_object,value)=>value!==undefined&&value!==null) @Type(()=>Number) @IsInt() @Min(1) usageLimitPerUser?:number|null;
   @ValidateIf((_object,value)=>value!==undefined&&value!==null) @IsString() @Matches(/^[A-Za-z0-9_]+$/) minimumVipTier?:string|null;
+  @IsOptional() @IsArray() @IsIn(['MEMBER','SILVER','GOLD','PLATINUM'],{each:true}) eligibleVipTiers?:string[];
   @IsIn(['order','book','category']) scope!: 'order'|'book'|'category';
   @IsISO8601({strict:true}) startAt!: string;
   @IsISO8601({strict:true}) endAt!: string;

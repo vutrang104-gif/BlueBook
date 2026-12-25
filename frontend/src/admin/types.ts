@@ -1,5 +1,5 @@
 import type { Book } from '../types/book';
-import type { Order } from '../types/app';
+import type { Order, VipTierCode } from '../types/app';
 
 export type Page<T>={items:T[];total:number;page:number;limit:number};
 export type CampaignType = 'PRODUCT_LAUNCH' | 'MINIGAME';
@@ -44,9 +44,9 @@ export type PromotionScope='order'|'book'|'category';
 export type PromotionDiscountType='percentage'|'fixed';
 export type PromotionStatus='scheduled'|'active'|'expired'|'disabled';
 export type PromotionTarget={id:number;title?:string;name?:string;price?:number;slug?:string;isActive:boolean};
-export type Promotion={id:number;name:string;code:string;description:string;discountType:PromotionDiscountType;discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;usageLimitTotal:number|null;usageLimitPerUser:number|null;usageCount:number;minimumVipTier:{code:'SILVER'|'GOLD'|'PLATINUM';name:string;level:number}|null;scope:PromotionScope;startAt:string;endAt:string;isActive:boolean;status:PromotionStatus;createdAt:string;updatedAt:string};
+export type Promotion={id:number;name:string;code:string;description:string;discountType:PromotionDiscountType;discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;usageLimitTotal:number|null;usageLimitPerUser:number|null;usageCount:number;eligibleVipTiers:VipTierCode[]|null;minimumVipTier:{code:'SILVER'|'GOLD'|'PLATINUM';name:string;level:number}|null;scope:PromotionScope;startAt:string;endAt:string;isActive:boolean;status:PromotionStatus;createdAt:string;updatedAt:string};
 export type PromotionDetail=Promotion&{books:PromotionTarget[];categories:PromotionTarget[]};
-export type SavePromotionPayload={name:string;code:string;description:string;discountType:PromotionDiscountType;discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;usageLimitTotal:number|null;usageLimitPerUser:number|null;minimumVipTier:'SILVER'|'GOLD'|'PLATINUM'|null;scope:PromotionScope;startAt:string;endAt:string;isActive:boolean;bookIds:number[];categoryIds:number[]};
+export type SavePromotionPayload={name:string;code:string;description:string;discountType:PromotionDiscountType;discountValue:number;maximumDiscount:number|null;minimumOrderAmount:number;usageLimitTotal:number|null;usageLimitPerUser:number|null;minimumVipTier:'SILVER'|'GOLD'|'PLATINUM'|null;eligibleVipTiers?:VipTierCode[];scope:PromotionScope;startAt:string;endAt:string;isActive:boolean;bookIds:number[];categoryIds:number[]};
 export type PromotionListResponse=Page<Promotion>;
 export type AdminReview={id:number;rating:number;comment:string|null;createdAt:string;updatedAt:string;bookId:number;bookTitle:string;userId:number;userName:string;userEmail:string;isHidden:boolean;editCount:number};
 export type AdminWithdrawal={id:number;user_id:number;amount:number;status:'pending'|'completed'|'rejected';bank_account_id:number|null;bank_name_snapshot:string;bank_code_snapshot:string;account_number_snapshot:string;account_holder_name_snapshot:string;admin_note:string|null;bank_reference:string|null;requested_at:string;completed_at:string|null;rejected_at:string|null;email:string;customer_name:string};
