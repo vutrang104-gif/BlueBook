@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { AdminGuard } from '../auth/auth.guard';
@@ -9,5 +10,5 @@ class CreateCategoryDto { @IsString() @MinLength(2) @MaxLength(120) name!: strin
 export class CategoriesController {
   constructor(private readonly categories: CategoriesService) {}
   @Get() list() { return this.categories.list(); }
-  @Post() @UseGuards(AdminGuard) create(@Body() dto: CreateCategoryDto) { return this.categories.create(dto.name); }
+  @Post() @ApiCookieAuth('bluebook_session') @UseGuards(AdminGuard) create(@Body() dto: CreateCategoryDto) { return this.categories.create(dto.name); }
 }

@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Response } from 'express';
 import { AdminGuard } from '../auth/auth.guard';
@@ -8,14 +9,14 @@ import { ListCampaignsDto } from './dto/list-campaigns.dto';
 import { ListCreativesDto } from './dto/list-creatives.dto';
 
 @Controller('admin/campaign-creatives')
-@UseGuards(AdminGuard)
+@ApiCookieAuth('bluebook_session') @UseGuards(AdminGuard)
 export class AdminCampaignCreativesController {
   constructor(private readonly campaigns:CampaignsService) {}
   @Get() list(@Query() query:ListCreativesDto) { return this.campaigns.creatives(query); }
 }
 
 @Controller('admin/campaigns')
-@UseGuards(AdminGuard) // AdminGuard extends AuthGuard and authenticates the session.
+@ApiCookieAuth('bluebook_session') @UseGuards(AdminGuard) // AdminGuard extends AuthGuard and authenticates the session.
 export class AdminCampaignsController {
   constructor(private readonly campaigns: CampaignsService) {}
   @Get() list(@Query() query: ListCampaignsDto) { return this.campaigns.list(query); }

@@ -1,4 +1,4 @@
-import { Global, Inject, Injectable, Module, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Global, Inject, Injectable, Logger, Module, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
 import { migrations } from './migrations';
@@ -29,7 +29,21 @@ class DatabaseMigrationService implements OnModuleInit {
 
 @Global()
 @Module({
-  providers: [{ provide: DB_POOL, inject: [ConfigService], useFactory: (config: ConfigService) => new Pool({ connectionString: config.getOrThrow<string>('DATABASE_URL') }) }, DatabaseMigrationService],
+  providers: [{ provide: DB_POOL, inject: [ConfigService], useFactory: (config: ConfigService) => {
+    let connectionString = config.getOrThrow<string>('DATABASE_URL');
+    const host = config.get<string>('DATABASE_HOST_OVERRIDE');
+    const port = config.get<string>('DATABASE_PORT_OVERRIDE');
+    if (host || port) {
+      const url = new URL(connectionString);
+      if (host) url.hostname = host;
+      if (port) url.port = port;
+      connectionString = url.toString();
+    }
+    const pool = new Pool({ connectionString });
+    const logger = new Logger(DatabaseModule.name);
+    pool.on('error', error => logger.warn(`Idle PostgreSQL connection closed: ${error.message}`));
+    return pool;
+  } }, DatabaseMigrationService],
   exports: [DB_POOL],
 })
 export class DatabaseModule implements OnModuleDestroy {

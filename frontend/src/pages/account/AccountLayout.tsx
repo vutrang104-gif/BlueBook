@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useStore } from '../../features/store/StoreContext';
-import { api } from '../../services/api';
+import { membershipQuery } from '../../services/api';
 
 const icons = '/bluebook/version-a/account';
 const sections = [
@@ -21,20 +22,9 @@ function AccountNavIcon({ name }: { name: string }) {
 export function AccountLayout() {
   const { user, logout } = useStore();
   const navigate = useNavigate();
-  const [tier, setTier] = useState('');
   const [signingOut, setSigningOut] = useState(false);
-  const userId = user?.id;
-
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    api.vipMembership().then(membership => {
-      if (active) setTier(membership.currentTier.name);
-    }).catch(() => {
-      if (active) setTier('');
-    });
-    return () => { active = false; };
-  }, [userId]);
+  const { data: membership } = useQuery(membershipQuery(user?.id));
+  const tier = membership?.currentTier.name ?? '';
 
   const signOut = async () => {
     setSigningOut(true);

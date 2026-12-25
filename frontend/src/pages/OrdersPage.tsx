@@ -4,8 +4,10 @@ import { OrderThumbnail } from '../components/books/BookArtwork';
 import { orderTone } from "./account/orderPresentation";
 import { PackageCheck } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { api } from "../services/api";
+import { api, ordersQuery } from "../services/api";
+import { useStore } from '../features/store/StoreContext';
 import type { Order } from "../types/app";
 import { AccountModal } from "./account/AccountModal";
 import { AccountReviews } from "./account/AccountReviews";
@@ -29,9 +31,11 @@ export function OrdersPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const { user } = useStore();
+  const orderList = useQuery(ordersQuery(user?.id));
+  const orders = orderList.data ?? [];
   const [selected, setSelected] = useState<Order | null>(null);
-  const [loading, setLoading] = useState(true);
+  const loading = orderList.isPending;
   const [detailLoading, setDetailLoading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState("");
@@ -43,18 +47,6 @@ export function OrdersPage() {
   const [cancellationOrder,setCancellationOrder]=useState<Order|null>(null);
   const [reviewingBookId, setReviewingBookId] = useState<number>();
   const [reviewing, setReviewing] = useState<Order | null>(null);
-
-  useEffect(() => {
-    api
-      .myOrders()
-      .then(setOrders)
-      .catch((reason) =>
-        setError(
-          reason instanceof Error ? reason.message : "Không tải được đơn hàng",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, []);
 
   const openOrder = (order: Order) => {
     setSelected(order);
@@ -85,9 +77,6 @@ export function OrdersPage() {
       if(selected?.id===updated.id)setSelected(updated);
       setCancellationDialog(null);
       setCancellationOrder(null);
-      setOrders((current) =>
-        current.map((order) => (order.id === updated.id ? updated : order)),
-      );
       toast.success("Đã hủy đơn hàng.");
     } catch (reason) {
       const msg = reason instanceof Error ? reason.message : "Không thể hủy đơn. Vui lòng thử lại.";
@@ -127,10 +116,7 @@ export function OrdersPage() {
   };
 
   const reviewChanged = () => {
-    void api
-      .myOrders()
-      .then(setOrders)
-      .catch((reason) => setError((reason as Error).message));
+    void orderList.refetch();
     if (selected)
       void api
         .orderDetail(selected.id)
@@ -201,7 +187,7 @@ export function OrdersPage() {
         onRefreshOrder={async () => {
           const updated = await api.orderDetail(selected.id);
           setSelected(current => current?.id === updated.id ? updated : current);
-          setOrders(current => current.map(order => order.id === updated.id ? updated : order));
+          void orderList.refetch();
         }}
         error={error}
         detailLoading={detailLoading}
@@ -250,8 +236,8 @@ export function OrdersPage() {
           </button>
         ))}
       </div>}
-      {error ? (
-        <div className="form-error" role="alert">{error}</div>
+      {error || orderList.isError ? (
+        <div className="form-error" role="alert">{error || orderList.error?.message} {orderList.isError && <button onClick={() => void orderList.refetch()}>Thử lại</button>}</div>
       ) : loading || detailLoading ? (
         <div className="notice">Đang tải đơn hàng…</div>
       ) : !shown.length ? (

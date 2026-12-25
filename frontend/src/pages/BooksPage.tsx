@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { BookCard, bookPresentationAt } from '../components/books/BookCard';
 import { CatalogPagination } from '../components/books/CatalogPagination';
-import { api } from '../services/api';
-import { fetchBooks, type CatalogSort } from '../services/books';
-import type { Book, Category } from '../types/book';
+import { categoriesQuery } from '../services/api';
+import { bookListQuery, type CatalogSort } from '../services/books';
 import { categoryMenuOrder } from './storeEditorialData';
 
 const PAGE_SIZE = 10;
@@ -16,8 +16,6 @@ const sortOptions: { value: CatalogSort; label: string }[] = [
 ];
 export function BooksPage() {
   const [params, setParams] = useSearchParams();
-  const [items, setItems] = useState<Book[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
   const query = params.get('q') || '';
   const category = params.get('category') || '';
   const sort = sortOptions.find(option => option.value === params.get('sort'))?.value;
@@ -30,24 +28,23 @@ export function BooksPage() {
   useEffect(() => { setPriceFrom(minPrice); setPriceTo(maxPrice); }, [minPrice, maxPrice]);
   const requestedPage = Number(params.get('page'));
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const [retry, setRetry] = useState(0);
   const update = (values: Record<string,string>) => setParams(current => { const next = new URLSearchParams(current); for (const [key,value] of Object.entries(values)) { if (value) next.set(key,value); else next.delete(key); } return next; });
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const load = useCallback(() => {
-    let active = true; setLoading(true); setError('');
-    const timer = window.setTimeout(() => fetchBooks(query, category, PAGE_SIZE, page, { sort, belowPrice: legacyPrice && Number(legacyPrice) > 0 ? Number(legacyPrice) : undefined, minPrice: minPrice !== '' ? Number(minPrice) : undefined, maxPrice: maxPrice !== '' ? Number(maxPrice) : undefined }).then(data => {
-      if (!active) return;
-      const last = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
-      setTotal(data.total);
-      if (page > last) { setParams(current => { const next = new URLSearchParams(current); next.set('page', String(last)); return next; }, { replace: true }); return; }
-      setItems(data.items);
-    }).catch(reason => active && setError(reason instanceof Error ? reason.message : 'Không thể tải sách')).finally(() => active && setLoading(false)), 180);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [query, category, sort, minPrice, maxPrice, legacyPrice, page, retry, setParams]);
-  useEffect(load, [load]);
-  useEffect(() => { api.categories().then(setCategories).catch(() => setCategories([])); }, []);
+  const catalog = useQuery(bookListQuery(query, category, PAGE_SIZE, page, {
+    sort,
+    belowPrice: legacyPrice && Number(legacyPrice) > 0 ? Number(legacyPrice) : undefined,
+    minPrice: minPrice !== '' ? Number(minPrice) : undefined,
+    maxPrice: maxPrice !== '' ? Number(maxPrice) : undefined,
+  }));
+  const { data: categories = [] } = useQuery(categoriesQuery());
+  const items = catalog.data?.items ?? [];
+  const total = catalog.data?.total ?? 0;
+  const loading = catalog.isPending;
+  const error = catalog.error;
+  useEffect(() => {
+    if (!catalog.data) return;
+    const last = Math.max(1, Math.ceil(catalog.data.total / PAGE_SIZE));
+    if (page > last) setParams(current => { const next = new URLSearchParams(current); next.set('page', String(last)); return next; }, { replace: true });
+  }, [catalog.data, page, setParams]);
   const changePage = (next: number) => { update({page:String(next)}); setTimeout(() => document.querySelector('#catalog-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); };
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const selectedCategory = categories.find(item => item.slug === category);
@@ -107,7 +104,7 @@ export function BooksPage() {
 
         </aside>
         <section aria-label="Danh sách sách">
-          {error ? <div className="catalog-error-panel" role="alert"><h2>Không tải được danh sách sách</h2><p>Vui lòng kiểm tra kết nối và thử lại.</p><button className="commerce-primary" onClick={() => setRetry(value => value + 1)}>Thử lại</button></div>
+          {error ? <div className="catalog-error-panel" role="alert"><h2>Không tải được danh sách sách</h2><p>Vui lòng kiểm tra kết nối và thử lại.</p><button className="commerce-primary" onClick={() => void catalog.refetch()}>Thử lại</button></div>
             : loading ? <p role="status">Đang mở tủ sách…</p>
             : items.length === 0 ? <div className="catalog-empty">
               <div className="catalog-empty-message">

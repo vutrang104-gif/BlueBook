@@ -1,9 +1,10 @@
 import { ArrowRight, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../../services/api';
+import { categoriesQuery } from '../../services/api';
 import { fetchBooks, type CatalogSort } from '../../services/books';
-import type { BookPage, Category } from '../../types/book';
+import type { BookPage } from '../../types/book';
 import { QuickBookView } from '../books/QuickBookView';
 import { BookThumbnail } from '../books/BookArtwork';
 import { categoryEditorialPath, categoryMenuOrder } from '../../pages/storeEditorialData';
@@ -14,29 +15,16 @@ const priceLimit = 120_000;
 const emptyResults: BookPage = { items: [], total: 0, page: 1, limit: 10 };
 
 function CategoryMenu({ onClose }: { onClose: () => void }) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    api.categories().then(items => {
-      if (!active) return;
-      setCategories(items);
-      setStatus('ready');
-    }).catch(() => { if (active) setStatus('error'); });
-    return () => { active = false; };
-  }, [attempt]);
+  const categoryList = useQuery(categoriesQuery());
+  const categories = categoryList.data ?? [];
   const position = new Map<string, number>(categoryMenuOrder.map((slug, index) => [slug, index]));
   const sorted = [...categories].sort((left, right) => (position.get(left.slug) ?? 1000) - (position.get(right.slug) ?? 1000));
   const groups = sorted.filter(category => !category.parent_id || !categories.some(parent => parent.id === category.parent_id));
   return <>
     <h2 id="store-discovery-title">Danh mục sách</h2>
-    {status === 'loading' && <p role="status">Đang tải danh mục…</p>}
-    {status === 'error' && <p role="alert">Chưa tải được danh mục. <button type="button" onClick={() => {
-      setStatus('loading');
-      setAttempt(value => value + 1);
-    }}>Thử lại</button></p>}
-    {status === 'ready' && !categories.length && <p>Chưa có danh mục sách.</p>}
+    {categoryList.isPending && <p role="status">Đang tải danh mục…</p>}
+    {categoryList.isError && <p role="alert">Chưa tải được danh mục. <button type="button" onClick={() => void categoryList.refetch()}>Thử lại</button></p>}
+    {categoryList.isSuccess && !categories.length && <p>Chưa có danh mục sách.</p>}
     <div className="store-category-menu-grid">
       {groups.map(category => <section key={category.id} className="store-category-group">
         <Link to={categoryEditorialPath(category.slug)} onClick={onClose}><strong>{category.name}</strong></Link>
@@ -55,7 +43,8 @@ function CatalogSearch({ current, onClose }: { current: URLSearchParams; onClose
   const [sort, setSort] = useState<CatalogSort | undefined>(() =>
     (['newest', 'bestselling', 'price_asc', 'price_desc'] as const).find(item => item === current.get('sort')),
   );
-  const [literature, setLiterature] = useState<Category>();
+  const { data: categories = [] } = useQuery(categoriesQuery());
+  const literature = categories.find(item => item.slug === 'van-hoc' || item.name.toLocaleLowerCase('vi') === 'văn học');
   const [results, setResults] = useState<BookPage>(emptyResults);
   const [keywords, setKeywords] = useState<string[]>([]);
   const [catalogTotal, setCatalogTotal] = useState<number>();
@@ -63,9 +52,6 @@ function CatalogSearch({ current, onClose }: { current: URLSearchParams; onClose
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    api.categories().then(items => {
-      if (active) setLiterature(items.find(item => item.slug === 'van-hoc' || item.name.toLocaleLowerCase('vi') === 'văn học'));
-    }).catch(() => undefined);
     fetchBooks('', '', 3).then(page => {
       if (!active) return;
       setCatalogTotal(page.total);

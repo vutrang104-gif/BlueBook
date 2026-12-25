@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Query, UseGuards } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
@@ -34,7 +35,7 @@ class PasswordDto {
 class ReviewCancellationDto { @IsBoolean() approve!:boolean; @IsOptional() @IsString() @MaxLength(500) note?:string }
 class ReviewWithdrawalDto { @IsIn(['completed','rejected']) status!:'completed'|'rejected'; @IsOptional() @IsString() @MaxLength(500) note?:string; @IsOptional() @IsString() @MaxLength(180) bankReference?:string }
 
-@Controller('admin') @UseGuards(AdminGuard)
+@Controller('admin') @ApiCookieAuth('bluebook_session') @UseGuards(AdminGuard)
 export class AdminController {
   constructor(private readonly admin: AdminService, private readonly orders: OrdersService, private readonly booksService:BooksService,
     private readonly categoriesService:CategoriesService,private readonly accounts:AccountService,private readonly auth:AuthService,private readonly refunds:RefundsService) {}

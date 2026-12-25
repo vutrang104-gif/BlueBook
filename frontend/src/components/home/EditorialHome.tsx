@@ -2,7 +2,8 @@ import { bookCover } from '../books/BookArtwork';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchBooks } from '../../services/books';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { bookListQuery } from '../../services/books';
 import type { Book, RecommendationResult } from '../../types/book';
 import type { PublicCampaign } from '../../types/campaign';
 import { BookCard, bookPresentationAt } from '../books/BookCard';
@@ -135,35 +136,14 @@ export function EditorialHome({ books, loading, error, retry, recommendations, c
 }) {
   const suggested = Array.from(new Map([...(recommendations?.items ?? []), ...books].map(book => [book.id, book])).values());
   const suggestedWithCovers = suggested.filter(book => bookCover(book));
-  const [matched, setMatched] = useState<ReadonlyMap<string, Book>>(new Map());
-  const [ranking, setRanking] = useState<Book[]>([]);
-  const [rankingStatus, setRankingStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [rankingAttempt, setRankingAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    Promise.allSettled(curatedTitles.map(title => fetchBooks(title, '', 5))).then(results => {
-      if (!active) return;
-      const matches = new Map<string, Book>();
-      results.forEach((result, index) => {
-        if (result.status !== 'fulfilled') return;
-        const title = curatedTitles[index];
-        const found = result.value.items.find(book => book.title.toLocaleLowerCase('vi').includes(title.toLocaleLowerCase('vi')));
-        if (found) matches.set(title, found);
-      });
-      setMatched(matches);
-    });
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    fetchBooks('', '', 5, 1, { sort: 'bestselling' }).then(page => {
-      if (active) { setRanking(page.items); setRankingStatus('ready'); }
-    }).catch(() => {
-      if (active) setRankingStatus('error');
-    });
-    return () => { active = false; };
-  }, [rankingAttempt]);
+  const curated = useQueries({ queries: curatedTitles.map(title => bookListQuery(title, '', 5)) });
+  const matched = new Map<string, Book>();
+  curated.forEach((result, index) => {
+    const title = curatedTitles[index];
+    const found = result.data?.items.find(book => book.title.toLocaleLowerCase('vi').includes(title.toLocaleLowerCase('vi')));
+    if (found) matched.set(title, found);
+  });
+  const ranking = useQuery(bookListQuery('', '', 5, 1, { sort: 'bestselling' }));
 
   const focused = matched.get(focus);
   return <>
@@ -180,8 +160,8 @@ export function EditorialHome({ books, loading, error, retry, recommendations, c
         </div>
       </section>
     </div>
-    <Shelf title="Sách bán chạy" books={ranking} to="/bestselling" ranked loading={rankingStatus === 'loading'}
-      error={rankingStatus === 'error' ? 'Chưa tải được sách bán chạy.' : ''} retry={() => { setRankingStatus('loading'); setRankingAttempt(value => value + 1); }}/>
+    <Shelf title="Sách bán chạy" books={ranking.data?.items ?? []} to="/bestselling" ranked loading={ranking.isPending}
+      error={ranking.isError ? 'Chưa tải được sách bán chạy.' : ''} retry={() => void ranking.refetch()}/>
     <section id="featured-stage" className="home-editorial-section">
       <div className="home-editorial-focus">
         <img className="home-collection-art" src={artPath + 'namiya.png'} alt="" loading="lazy"/>

@@ -1,8 +1,7 @@
 import { ArrowUpRight, Check, Lock, Percent, Sparkles, Star } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useStore } from '../../features/store/StoreContext';
-import { api } from '../../services/api';
-import type { VipMembership } from '../../types/app';
+import { membershipQuery } from '../../services/api';
 import './account-membership-security.css';
 
 const money = (value: number) => `${value.toLocaleString('vi-VN')}₫`;
@@ -10,25 +9,17 @@ const art = '/bluebook/version-a/account';
 
 export function MembershipPage() {
   const { user } = useStore();
-  const [membership, setMembership] = useState<VipMembership | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    api.vipMembership().then(value => { if (active) setMembership(value); })
-      .catch(() => { if (active) setFailed(true); });
-    return () => { active = false; };
-  }, [attempt, user?.id]);
+  const membershipState = useQuery(membershipQuery(user?.id));
+  const membership = membershipState.data;
 
   if (!membership) return <section className="version-a-membership">
     <header className="acct-page-head">
       <h2>Hạng thành viên</h2>
       <p>Theo dõi chi tiêu tích lũy và quyền lợi ưu đãi của bạn tại BlueBook.</p>
     </header>
-    {failed ? <>
+    {membershipState.isError ? <>
       <p role="alert">Không tải được hạng thành viên.</p>
-      <button className="account-version-primary" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Thử lại</button>
+      <button className="account-version-primary" onClick={() => void membershipState.refetch()}>Thử lại</button>
     </> : <p role="status">Đang tải hạng thành viên…</p>}
   </section>;
 

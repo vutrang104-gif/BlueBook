@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { api } from '../../services/api';
+import { api, savedVouchersQuery, usedVouchersQuery } from '../../services/api';
+import { useStore } from '../../features/store/StoreContext';
 import { useToast } from '../../components/Toast';
 import { VoucherCard } from '../../components/VoucherCard';
 import { useModalLifecycle } from '../../components/useModalLifecycle';
 import { voucherAllowanceLabel } from '../../features/store/voucherAllowance';
-import type { SavedVoucher, UsedVoucher } from '../../types/app';
+import type { SavedVoucher } from '../../types/app';
 import './account-vouchers-version-a.css';
 
 const money = (value: number) => `${value.toLocaleString('vi-VN')}₫`;
@@ -50,14 +52,16 @@ export function VouchersPage() {
   const requestedVoucher = params.get('voucher');
   const filter = params.get('tab');
   const tab = filter === 'inactive' || filter === 'used' ? filter : 'active';
-  const [saved, setSaved] = useState<SavedVoucher[]>([]);
-  const [used, setUsed] = useState<UsedVoucher[]>([]);
+  const { user } = useStore();
+  const wallet = useQuery(savedVouchersQuery(user?.id));
+  const history = useQuery(usedVouchersQuery(user?.id));
+  const saved = wallet.data ?? [];
+  const used = history.data ?? [];
   const [code, setCode] = useState('');
-  const [loading, setLoading] = useState(true);
+  const loading = wallet.isPending || history.isPending;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [codeError, setCodeError] = useState('');
-  const [reload, setReload] = useState(0);
   const active = saved.filter(isValid);
   const inactive = saved.filter(item => !isValid(item));
   const list = tab === 'active' ? active : inactive;
@@ -66,19 +70,6 @@ export function VouchersPage() {
   const page = Math.max(1, Math.min(lastPage, Math.floor(Number(params.get('page')) || 1)));
   const start = (page - 1) * PAGE_SIZE;
   const details = saved.find(item => String(item.id) === requestedVoucher);
-
-  useEffect(() => {
-    let activeRequest = true;
-    setLoading(true);
-    Promise.all([api.savedVouchers(), api.usedVouchers()]).then(([wallet, history]) => {
-      if (activeRequest) {
-        setSaved(wallet);
-        setUsed(history);
-      }
-    }).catch(() => { if (activeRequest) setError('Không thể tải ví voucher.'); })
-      .finally(() => { if (activeRequest) setLoading(false); });
-    return () => { activeRequest = false; };
-  }, [reload, requestedVoucher]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -91,7 +82,6 @@ export function VouchersPage() {
       if (existed) toast.info('Voucher đã có trong ví.');
       else toast.success('Đã lưu voucher vào ví.');
       setCode('');
-      setReload(value => value + 1);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : 'Không thể lưu voucher.';
       setCodeError(message);
@@ -106,7 +96,6 @@ export function VouchersPage() {
     setError('');
     try {
       await api.removeSavedVoucher(id);
-      setSaved(wallet => wallet.filter(item => item.id !== id));
       toast.info('Đã bỏ voucher khỏi ví.');
     } catch (cause) {
       const msg = cause instanceof Error ? cause.message : 'Không thể bỏ voucher khỏi ví.';
@@ -129,6 +118,7 @@ export function VouchersPage() {
       </form>
     </header>
     {error && <p className="form-error" role="alert">{error}</p>}
+    {(wallet.isError || history.isError) && <p className="form-error" role="alert">Không thể tải ví voucher. <button type="button" onClick={() => { void wallet.refetch(); void history.refetch(); }}>Thử lại</button></p>}
     <nav className="version-a-voucher-tabs" aria-label="Lọc ví voucher">
       {[['active', 'Đã lưu', active.length], ['inactive', 'Hết hiệu lực', inactive.length], ['used', 'Đã sử dụng', used.length]].map(([value, label, count]) =>
         <Link key={value} to={walletLink(String(value))} aria-current={value === tab ? 'page' : undefined}>{label} ({count})</Link>)}

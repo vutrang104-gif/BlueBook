@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { IsBoolean } from 'class-validator';
 import { AdminGuard } from '../auth/auth.guard';
@@ -13,7 +14,7 @@ export class PromotionDiscoveryController {
   @Get('discover') discover(){return this.promotions.discover()}
 }
 
-@Controller('admin/promotions') @UseGuards(AdminGuard)
+@Controller('admin/promotions') @ApiCookieAuth('bluebook_session') @UseGuards(AdminGuard)
 export class PromotionsController {
   constructor(private readonly promotions:PromotionsService) {}
   @Get() list(@Query() query:ListPromotionsDto){return this.promotions.list(query)}

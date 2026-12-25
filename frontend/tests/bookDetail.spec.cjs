@@ -5,6 +5,8 @@ const path = require('node:path');
 const Module = require('node:module');
 const ts = require('typescript');
 const React = require('react');
+const { QueryClient, QueryObserver } = require('@tanstack/react-query');
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
 
 // Execute the existing components and their effects without a browser.
 // Deferred API responses let the tests reproduce navigation/auth races.
@@ -39,6 +41,14 @@ const hooks = {
     return harness.slots[index].value;
   },
   useCallback(callback, deps) { return hooks.useMemo(() => callback, deps); },
+  useQuery(options) {
+    const ref = hooks.useRef(null);
+    if (!ref.current) ref.current = new QueryObserver(queryClient, options);
+    const observer = ref.current;
+    observer.setOptions(options);
+    hooks.useEffect(() => observer.subscribe(() => {}), [observer]);
+    return observer.getCurrentResult();
+  },
 };
 function mount(component, initialProps) {
   const harness = {
@@ -79,6 +89,7 @@ const customer = { id: 7, name: 'Reader', role: 'customer' };
 const book = id => ({ id, title: `Real book ${id}`, author: `Author ${id}`, category: 'Category', images: [`/covers/${id}.jpg`], price: 123000, stock: 2, description: `Real description ${id}`, average_rating: 4.2, review_count: 8 });
 let routeId = '1', navigation = [], store, requests, writes;
 function reset() {
+  queryClient.clear();
   routeId = '1'; navigation = []; writes = [];
   store = { user: customer, setLoginOpen() {}, addToCart() {} };
   requests = { book: [], related: [], reviews: [], state: [] };
@@ -108,6 +119,7 @@ function load(file) {
   cache.set(file, compiled);
   compiled.require = name => {
     if (name === 'react') return hooks;
+    if (name === '@tanstack/react-query') return { ...require(name), useQuery: hooks.useQuery };
     if (name === 'react-router-dom') return {
       ...require(name), useParams: () => ({ id: routeId }),
       useNavigate: () => url => navigation.push(url),
@@ -115,7 +127,10 @@ function load(file) {
     if (name.endsWith('/StoreContext')) return { useStore: () => store };
     if (name.endsWith('/Toast')) return { useToast: () => ({ success() {} }) };
     if (name.endsWith('/services/api')) return { api };
-    if (name.endsWith('/services/books')) return { fetchBook: id => queue('book', id), fetchRelatedBooks: id => queue('related', id) };
+    if (name.endsWith('/services/books')) return {
+      bookDetailQuery: id => ({ queryKey: ['book', id], queryFn: () => queue('book', id), staleTime: 60_000 }),
+      relatedBooksQuery: id => ({ queryKey: ['related', id], queryFn: () => queue('related', id), staleTime: 60_000 }),
+    };
     if (name.startsWith('.')) {
       const target = path.resolve(path.dirname(file), name);
       for (const extension of ['.tsx', '.ts']) if (fs.existsSync(target + extension)) return load(target + extension);

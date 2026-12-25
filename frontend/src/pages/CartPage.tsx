@@ -6,10 +6,49 @@ import { BookThumbnail } from '../components/books/BookArtwork';
 import { useStore } from '../features/store/StoreContext';
 import { useToast } from '../components/Toast';
 import { cartLineAvailability, cartLineAvailabilityLabel } from '../features/store/cartState';
+import { bookIsPurchasable } from '../features/store/bookAvailability';
 import { fetchBooks } from '../services/books';
 import type { Book } from '../types/book';
 
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+
+function CartQuantityInput({ book, quantity, onChange }: { book: Book; quantity: number; onChange: (quantity: number) => void }) {
+  const toast = useToast();
+  const [draft, setDraft] = useState<string | null>(null);
+  const canEdit = bookIsPurchasable(book);
+  const commit = () => {
+    setDraft(null);
+    if (draft === null || draft === '' || !canEdit) return;
+    const entered = Number(draft);
+    const next = Math.min(book.stock, Math.max(1, entered));
+    if (entered > book.stock) toast.info(`Chỉ còn ${book.stock} cuốn trong kho.`);
+    if (next !== quantity) onChange(next);
+  };
+  return <input
+    type="text"
+    inputMode="numeric"
+    pattern="[0-9]*"
+    aria-label={`Số lượng ${book.title}`}
+    aria-invalid={draft !== null && draft !== '' && (Number(draft) < 1 || Number(draft) > book.stock)}
+    value={draft ?? String(quantity)}
+    disabled={!canEdit}
+    onFocus={event => event.currentTarget.select()}
+    onChange={event => {
+      const text = event.currentTarget.value;
+      if (!/^\d*$/.test(text)) return;
+      setDraft(text);
+      const next = Number(text);
+      if (Number.isSafeInteger(next) && next >= 1 && next <= book.stock && next !== quantity) onChange(next);
+    }}
+    onBlur={commit}
+    onKeyDown={event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        event.currentTarget.blur();
+      }
+    }}
+  />;
+}
 
 function EmptyCart() {
   const [suggestions, setSuggestions] = useState<Book[]>([]);
@@ -61,15 +100,16 @@ export function CartPage() {
     sessionStorage.setItem(storageKey, JSON.stringify([...excluded]));
   }, [excluded, storageKey]);
 
-  function changeQuantity(id: number, delta: number) {
+  function changeQuantity(id: number, quantity: number) {
     const line = cart.find(item => item.book.id === id);
     if (!line) return;
-    if (line.quantity + delta === 0) { setRemoving([id]); return; }
-    if (delta > 0 && line.quantity + delta > line.book.stock) {
+    if (quantity === 0) { setRemoving([id]); return; }
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity === line.quantity) return;
+    if (quantity > line.quantity && (!bookIsPurchasable(line.book) || quantity > line.book.stock)) {
       toast.info(`Chỉ còn ${line.book.stock} cuốn trong kho.`);
       return;
     }
-    changeCart(cart.map(item => item.book.id === id ? { ...item, quantity: item.quantity + delta } : item));
+    changeCart(cart.map(item => item.book.id === id ? { ...item, quantity } : item));
   }
 
   function removeSelected() {
@@ -117,9 +157,9 @@ export function CartPage() {
               </div>
               <strong className="commerce-cart-unit">{money.format(book.price)}</strong>
               <div className="commerce-cart-stepper">
-                <button type="button" aria-label={`Giảm số lượng ${book.title}`} onClick={() => changeQuantity(book.id, -1)}><Minus size={15}/></button>
-                <b>{quantity}</b>
-                <button type="button" aria-label={`Tăng số lượng ${book.title}`} disabled={availability !== 'available' || quantity >= book.stock} onClick={() => changeQuantity(book.id, 1)}><Plus size={15}/></button>
+                <button type="button" aria-label={`Giảm số lượng ${book.title}`} onClick={() => changeQuantity(book.id, quantity - 1)}><Minus size={15}/></button>
+                <CartQuantityInput book={book} quantity={quantity} onChange={next => changeQuantity(book.id, next)}/>
+                <button type="button" aria-label={`Tăng số lượng ${book.title}`} disabled={availability !== 'available' || quantity >= book.stock} onClick={() => changeQuantity(book.id, quantity + 1)}><Plus size={15}/></button>
               </div>
               <strong className="commerce-cart-subtotal">{money.format(book.price * quantity)}</strong>
               <button type="button" className="commerce-cart-delete" aria-label={`Xóa ${book.title}`} onClick={() => setRemoving([book.id])}>Xóa</button>

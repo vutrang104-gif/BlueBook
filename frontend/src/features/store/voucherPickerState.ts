@@ -1,12 +1,10 @@
 import type { VoucherCandidate } from '../../types/app';
 
-const deadReasons=new Set(['PROMOTION_EXPIRED','PROMOTION_INACTIVE','PROMOTION_USAGE_LIMIT_REACHED','PROMOTION_USER_LIMIT_REACHED','PROMOTION_INVALID']);
 export function checkoutVoucherCandidates(candidates:VoucherCandidate[],now=Date.now()){
  return candidates.filter(voucher=>
-  (voucher.status==='active'||voucher.status==='scheduled')&&
-  !deadReasons.has(voucher.reasonCode||'')&&
-  new Date(voucher.endAt).getTime()>now&&
-  (voucher.perUserLimit===null||voucher.remainingByUser!==0)
+  voucher.status!=='expired'&&
+  voucher.reasonCode!=='PROMOTION_EXPIRED'&&
+  new Date(voucher.endAt).getTime()>now
  );
 }
 export function voucherCodeValidation(code:string){return code.trim()?'':'Vui lòng nhập mã voucher.'}

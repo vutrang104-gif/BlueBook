@@ -74,11 +74,11 @@ test('shipping unavailable and create business/provider failures use safe, actio
 });
 test('customer/admin shipping clients use only existing authenticated BlueBook routes',async()=>{
   const original=global.fetch,calls=[];
-  global.fetch=async(url,init)=>{calls.push({url,init});return {ok:true,status:200,json:async()=>shipment(['CREATED'])};};
+  global.fetch=async(url,init)=>{calls.push({url,init});return new Response(JSON.stringify(shipment(['CREATED'])),{status:200});};
   try {
     await api.orderShipping(42);await adminApi.orderShipment(42);await adminApi.createOrderShipment(42);
     assert.deepEqual(calls.map(c=>c.url),['/api/orders/42/shipping','/api/admin/orders/42/shipment','/api/admin/orders/42/shipment']);
     assert.equal(calls[2].init.method,'POST');assert.ok(calls.every(c=>c.init.credentials==='include'));
-    assert.ok(calls.every(c=>!Object.keys(c.init.headers).some(k=>/api-key|webhook/i.test(k))));
+    assert.ok(calls.every(c=>![...new Headers(c.init.headers).keys()].some(k=>/api-key|webhook/i.test(k))));
   } finally {global.fetch=original;}
 });

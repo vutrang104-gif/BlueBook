@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { BadRequestException, Controller, Delete, ForbiddenException, Get, HttpCode, Param, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import type { SessionUser } from '../auth/auth.types';
@@ -5,7 +6,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { BooksService } from './books.service';
 
 @Controller('account/saved-books')
-@UseGuards(AuthGuard)
+@ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard)
 export class SavedBooksController {
   constructor(private readonly books: BooksService) {}
 

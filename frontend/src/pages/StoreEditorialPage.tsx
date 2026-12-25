@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { BookCard, bookPresentationAt } from '../components/books/BookCard';
 import { BookBadges } from '../components/books/BookBadges';
@@ -9,7 +10,7 @@ import { QuickBookView } from '../components/books/QuickBookView';
 import { BookPairPreview } from '../components/books/BookPairPreview';
 import { bookIsPurchasable } from '../features/store/bookAvailability';
 import { useStore } from '../features/store/StoreContext';
-import { fetchBooks, type CatalogSort } from '../services/books';
+import { bookListQuery, type CatalogSort } from '../services/books';
 import type { Book } from '../types/book';
 import { editorialShelves, readingPairs, weekendTitles } from './storeEditorialData';
 import './store-editorial.css';
@@ -33,36 +34,27 @@ const letterTitles = [namiya];
 const noTitles: string[] = [];
 
 function useEditorialBooks(titles?: readonly string[], sort?: CatalogSort, fallbackCategory?: string) {
-  const [books, setBooks] = useState<Book[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(false);
-    const request = titles
-      ? Promise.all(titles.map(async title => {
-        const result = await fetchBooks(title, '', 8);
-        return result.items.find(item => normalize(item.title) === normalize(title));
-      })).then(async rows => {
-        const items = rows.filter((book): book is Book => Boolean(book));
-        if (fallbackCategory !== undefined && items.length < titles.length) {
-          const fallback = await fetchBooks('', fallbackCategory, titles.length, 1, { sort: 'newest' });
-          const used = new Set(items.map(book => book.id));
-          items.push(...fallback.items.filter(book => !used.has(book.id)).slice(0,titles.length-items.length));
-        }
-        return { items, total: items.length };
-      })
-      : fetchBooks('', '', 5, 1, { sort });
-    request.then(result => {
-      if (active) { setBooks(result.items); setTotal(result.total); }
-    }).catch(() => { if (active) { setBooks([]); setError(true); } })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [titles, sort, attempt, fallbackCategory]);
-  return { books, total, loading, error, retry: () => setAttempt(value => value + 1) };
+  const curated = useQueries({ queries: (titles ?? []).map(title => bookListQuery(title, '', 8)) });
+  const catalog = useQuery({ ...bookListQuery('', '', 5, 1, { sort }), enabled: titles === undefined });
+  const matched = (titles ?? []).map((title, index) => curated[index].data?.items.find(item => normalize(item.title) === normalize(title)))
+    .filter((book): book is Book => Boolean(book));
+  const needsFallback = titles !== undefined && fallbackCategory !== undefined && curated.every(result => result.isSuccess) && matched.length < titles.length;
+  const fallback = useQuery({ ...bookListQuery('', fallbackCategory, titles?.length || 5, 1, { sort: 'newest' }), enabled: needsFallback });
+  const used = new Set(matched.map(book => book.id));
+  const books = titles === undefined ? catalog.data?.items ?? [] : [
+    ...matched,
+    ...(needsFallback ? (fallback.data?.items ?? []).filter(book => !used.has(book.id)).slice(0, titles.length - matched.length) : []),
+  ];
+  const loading = titles === undefined ? catalog.isPending : curated.some(result => result.isPending) || (needsFallback && fallback.isPending);
+  const error = titles === undefined ? catalog.isError : curated.some(result => result.isError) || (needsFallback && fallback.isError);
+  const retry = () => {
+    if (titles === undefined) void catalog.refetch();
+    else {
+      curated.forEach(result => { void result.refetch(); });
+      if (needsFallback) void fallback.refetch();
+    }
+  };
+  return { books: error ? [] : books, total: titles === undefined ? catalog.data?.total ?? 0 : books.length, loading, error, retry };
 }
 
 function CatalogNotice({ data }: { data: ReturnType<typeof useEditorialBooks> }) {

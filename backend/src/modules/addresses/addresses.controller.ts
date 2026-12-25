@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -5,7 +6,7 @@ import type { SessionUser } from '../auth/auth.types';
 import { AddressesService } from './addresses.service';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto';
 
-@Controller('addresses') @UseGuards(AuthGuard)
+@Controller('addresses') @ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard)
 export class AddressesController {
   constructor(private readonly addresses: AddressesService) {}
   @Get() list(@CurrentUser() user: SessionUser) { return this.addresses.list(user.id); }

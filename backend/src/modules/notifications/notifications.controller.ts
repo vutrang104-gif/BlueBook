@@ -1,13 +1,14 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard, AdminGuard } from '../auth/auth.guard';
 import type { AuthRequest } from '../auth/auth.types';
 import { NotificationsService } from './notifications.service';
 @Controller()
-@UseGuards(AuthGuard)
+@ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard)
 export class NotificationsController {
     constructor(private readonly service: NotificationsService) { }
     @Patch('admin/books/:id/release-schedule')
-    @UseGuards(AdminGuard)
+    @ApiCookieAuth('bluebook_session') @UseGuards(AdminGuard)
     schedule(
     @Param('id', ParseIntPipe)
     id: number, 

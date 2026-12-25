@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { IsInt, IsOptional, Matches, Max, MaxLength, Min } from 'class-validator';
 import { AuthGuard } from '../auth/auth.guard';
@@ -12,7 +13,7 @@ export class RewardsHistoryDto {
   @IsOptional() @Matches(/^[1-9][0-9]*$/) @MaxLength(18) before?: string;
 }
 @Controller('rewards')
-@UseGuards(AuthGuard)
+@ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard)
 export class RewardsController {
   constructor(private readonly rewards: RewardsService) {}
   @Get() overview(@CurrentUser() user: SessionUser) { return this.rewards.overview(user.id); }

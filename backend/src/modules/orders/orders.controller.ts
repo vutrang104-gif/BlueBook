@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { AuthGuard } from '../auth/auth.guard';
@@ -10,7 +11,7 @@ import { OrdersService } from './orders.service';
 class CancelOrderDto { @IsOptional() @IsString() @MaxLength(500) reason?: string }
 class CancellationRequestDto { @IsString() @IsNotEmpty() @MaxLength(500) reason!: string }
 
-@Controller('orders') @UseGuards(AuthGuard)
+@Controller('orders') @ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard)
 export class OrdersController {
   constructor(private readonly orders: OrdersService) {}
   @Get() list(@CurrentUser() user: SessionUser) { return this.orders.listForUser(user); }

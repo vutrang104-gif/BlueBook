@@ -3,7 +3,7 @@ import { BookThumbnail } from '../components/books/BookArtwork';
 import { useToast } from '../components/Toast';
 import { ApiError } from '../services/ApiError';
 import { createQuoteSequence, currentQuote } from '../features/store/checkoutQuoteState';
-import { createVoucherModalSession, emptyVoucherModal, voucherCodeValidation, voucherModalReducer } from '../features/store/voucherPickerState';
+import { checkoutVoucherCandidates, createVoucherModalSession, emptyVoucherModal, voucherCodeValidation, voucherModalReducer } from '../features/store/voucherPickerState';
 import { voucherAllowanceLabel } from '../features/store/voucherAllowance';
 import type { VoucherCandidate } from '../types/app';
 import { Check, Plus, TicketPercent, X } from "lucide-react";
@@ -115,18 +115,27 @@ export function CheckoutPage() {
   const quoteSequence=useRef(createQuoteSequence());quoteSequence.current.setInput(quoteKey);
   const candidateSequence=useRef(createQuoteSequence());candidateSequence.current.setInput(cartSignature+'|'+cartReconciliation);
   const [candidates,setCandidates]=useState<VoucherCandidate[]>([]),[candidateKey,setCandidateKey]=useState(''),[candidateError,setCandidateError]=useState(''),[candidateLoading,setCandidateLoading]=useState(false),[candidateRefresh,setCandidateRefresh]=useState(0);
-  const refreshCandidates=()=>setCandidateRefresh(current=>current+1);
+  const refreshCandidates=()=>{setCandidateLoading(true);setCandidateRefresh(current=>current+1)};
   const candidateInput=cartSignature+'|'+cartReconciliation;
-  const pickerCandidates=useMemo(()=>[...candidates].sort((a,b)=>
+  const pickerCandidates = candidateKey === candidateInput && !candidateLoading && !candidateError
+    ? checkoutVoucherCandidates(candidates).sort((a,b)=>
     Number(b.eligible)-Number(a.eligible)
     || b.estimatedSavings-a.estimatedSavings
     || new Date(a.endAt).getTime()-new Date(b.endAt).getTime()
     || a.promotionId-b.promotionId
-  ),[candidates]);
+  ) : [];
   useEffect(()=>{setCandidateLoading(true);setCandidateError('');setCandidates([]);if(!cart.length||cartReconciliation!=='valid'){setCandidateLoading(false);return}const request=candidateSequence.current.begin();api.voucherCandidates(quoteItems()).then(next=>{if(request.isCurrent()){setCandidates(next);setCandidateKey(candidateInput)}}).catch(cause=>{if(request.isCurrent())setCandidateError((cause as Error).message)}).finally(()=>{if(request.isCurrent())setCandidateLoading(false)});return()=>candidateSequence.current.invalidate()},[candidateInput,candidateRefresh]);
   const [savedVouchers, setSavedVouchers] = useState<SavedVoucher[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [voucherChoice, setVoucherChoice] = useState('');
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const now = Date.now();
+    const expiry = Math.min(...checkoutVoucherCandidates(candidates, now).map(voucher => new Date(voucher.endAt).getTime()));
+    if (!Number.isFinite(expiry)) return;
+    const timer = window.setTimeout(() => setCandidateRefresh(current => current + 1), Math.min(expiry - now, 2_147_483_647));
+    return () => window.clearTimeout(timer);
+  }, [pickerOpen, candidates]);
   const recommendedCandidate = pickerCandidates.find(voucher => voucher.eligible && voucher.estimatedSavings > 0);
   const selectedCandidate = pickerCandidates.find(item => item.code === voucherChoice && item.eligible)
     || pickerCandidates.find(item => item.code === appliedCode && item.eligible)
@@ -268,8 +277,14 @@ export function CheckoutPage() {
       catch(previousError){if(!request.isCurrent())return;if(appliedCode&&previousError instanceof ApiError&&previousError.code?.startsWith('PROMOTION_')){setAppliedCode('');setQuote(null)}else setError((previousError as Error).message)}
     }finally{if(inSession()){setBusy(false);setCheckingCode(false)}}
   };
-  const applyVoucher = () => voucherDraft.trim() || !selectedCandidate
-    ? applyCode(voucherDraft, true) : applyCode(selectedCandidate.code);
+  const applyVoucher = () => {
+    if (voucherDraft.trim() || !selectedCandidate) return applyCode(voucherDraft, true);
+    if (!checkoutVoucherCandidates([selectedCandidate]).length) {
+      refreshCandidates();
+      return;
+    }
+    return applyCode(selectedCandidate.code);
+  };
   const saveAppliedVoucher = async () => {
     if (!appliedCode||busy) return;
     setBusy(true);
@@ -649,7 +664,7 @@ export function CheckoutPage() {
             <div className="voucher-picker-body">
               {candidateError ? <p className="form-error" role="alert">{candidateError}</p> :
                 candidateLoading || candidateKey !== candidateInput ? <p role="status">Đang kiểm tra voucher…</p> :
-                !pickerCandidates.length ? <p>Bạn chưa có voucher nào trong ví.</p> :
+                !pickerCandidates.length ? <p>Bạn chưa có voucher nào còn hiệu lực trong ví.</p> :
                 <div className="checkout-voucher-groups">
                   {[true, false].map(eligible => {
                     const group = pickerCandidates.filter(voucher => voucher.eligible === eligible);

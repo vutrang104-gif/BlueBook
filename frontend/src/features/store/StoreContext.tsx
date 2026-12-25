@@ -2,6 +2,7 @@ import { bookIsPurchasable } from './bookAvailability';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api } from '../../services/api';
+import { clearAccountQueries } from '../../services/queryClient';
 import type { CartLine, User } from '../../types/app';
 import type { Book } from '../../types/book';
 import { fetchBookQuotes } from '../../services/books';
@@ -39,12 +40,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const cartRef = useRef<CartLine[]>([]);
   const userRef = useRef(user);
   userRef.current = user;
+  const sessionRequest = useRef(0);
   const reconcileSequenceRef = useRef(createCartReconcileSequence());
   const [cartReconciliation, setCartReconciliation] = useState<'idle' | 'checking' | 'valid' | 'error'>('idle');
   const storeCart = (next: CartLine[]) => { cartRef.current = next; setCart(next); };
 
   const refreshSession = useCallback(async () => {
-    try { setUser(await api.me()); } catch { setUser(null); } finally { setAuthReady(true); }
+    const request = ++sessionRequest.current;
+    try {
+      const next = await api.me();
+      if (request !== sessionRequest.current) return;
+      if (userRef.current?.id !== next.id || userRef.current?.role !== next.role) clearAccountQueries();
+      setUser(next);
+    } catch {
+      if (request !== sessionRequest.current) return;
+      clearAccountQueries();
+      setUser(null);
+    } finally { if (request === sessionRequest.current) setAuthReady(true); }
   }, []);
   useEffect(() => { void refreshSession(); }, [refreshSession]);
   useEffect(() => {
@@ -96,7 +108,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     api.trackBookEvent(book.id, 'add_to_cart').catch(() => undefined);
     if (openMiniCart) setMiniCartOpen(true);
   };
-  const completeLogin = (next: User) => { setUser(next); setLoginOpen(false); toast.success('Đăng nhập thành công.'); };
+  const completeLogin = (next: User) => { ++sessionRequest.current; clearAccountQueries(); setUser(next); setAuthReady(true); setLoginOpen(false); toast.success('Đăng nhập thành công.'); };
   const reconcileCart = useCallback(async () => {
     const requestGeneration = reconcileSequenceRef.current.begin();
     if (!user || !cartRef.current.length) { setCartReconciliation('valid'); return []; }
@@ -115,7 +127,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   }, [user]);
-  const logout = async () => { await api.logout().catch(() => undefined); setUser(null); storeCart([]); toast.info('Đã đăng xuất.'); };
+  const logout = async () => {
+    ++sessionRequest.current;
+    await api.logout().catch(() => undefined);
+    ++sessionRequest.current;
+    clearAccountQueries();
+    setUser(null);
+    setAuthReady(true);
+    storeCart([]);
+    toast.info('Đã đăng xuất.');
+  };
   const cartCount = useMemo(() => cart.reduce((sum, line) => sum + line.quantity, 0), [cart]);
   const value = useMemo(() => ({ user, authReady, loginOpen, miniCartOpen, cart, cartCount, cartReconciliation, setLoginOpen, setMiniCartOpen, completeLogin, logout, changeCart, consumeOrderedItems, addToCart, refreshSession, reconcileCart }), [user, authReady, loginOpen, miniCartOpen, cart, cartCount, cartReconciliation, refreshSession, reconcileCart]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

@@ -10,20 +10,22 @@ const {checkoutVoucherCandidates,voucherCodeValidation}=loaded.exports;
 const now=Date.parse('2026-10-05T00:00:00Z');
 function candidate(id,changes={}){return {promotionId:id,status:'active',eligible:true,reasonCode:null,endAt:new Date(now+3600000).toISOString(),perUserLimit:3,remainingByUser:2,usedByUser:1,estimatedSavings:50000,...changes}}
 
-test('checkout removes dead vouchers without changing wallet input',()=>{
- const wallet=[candidate(1),...['expired','disabled','exhausted','user_exhausted'].map((status,index)=>candidate(index+2,{status}))];
- assert.deepEqual(checkoutVoucherCandidates(wallet,now).map(voucher=>voucher.promotionId),[1]);
+test('checkout removes only expired vouchers and retains unavailable vouchers before expiration',()=>{
+ const wallet=[candidate(1),...['expired','disabled','exhausted','user_exhausted'].map((status,index)=>candidate(index+2,{status,eligible:false}))];
+ assert.deepEqual(checkoutVoucherCandidates(wallet,now),[wallet[0],wallet[2],wallet[3],wallet[4]]);
  assert.equal(wallet.length,5);
 });
 test('cart-specific scope, spend, membership and scheduled reasons remain visible',()=>{
  const wallet=['PROMOTION_SCOPE_MISMATCH','PROMOTION_MINIMUM_NOT_MET','PROMOTION_VIP_TIER_REQUIRED','PROMOTION_NOT_STARTED'].map((reasonCode,index)=>candidate(index+1,{eligible:false,reasonCode,status:index===3?'scheduled':'active'}));
  assert.deepEqual(checkoutVoucherCandidates(wallet,now),wallet);
 });
-test('dead reason and clock expiration override stale active status',()=>{
- const stale=['PROMOTION_EXPIRED','PROMOTION_INACTIVE','PROMOTION_USAGE_LIMIT_REACHED','PROMOTION_USER_LIMIT_REACHED','PROMOTION_INVALID'].map((reasonCode,index)=>candidate(index,{reasonCode}));
- stale.push(candidate(10,{endAt:new Date(now).toISOString()}));
- stale.push(candidate(11,{remainingByUser:0}));
- assert.deepEqual(checkoutVoucherCandidates(stale,now),[]);
+test('only expiration hides a voucher regardless of its other availability reasons',()=>{
+ const expired=candidate(1,{reasonCode:'PROMOTION_EXPIRED',eligible:false});
+ const unavailable=['PROMOTION_INACTIVE','PROMOTION_USAGE_LIMIT_REACHED','PROMOTION_USER_LIMIT_REACHED','PROMOTION_INVALID'].map((reasonCode,index)=>candidate(index+2,{reasonCode,eligible:false}));
+ unavailable.push(candidate(11,{remainingByUser:0,eligible:false}));
+ const expiredByClock=candidate(12,{endAt:new Date(now).toISOString()});
+ const expiredAfterQuota=candidate(13,{status:'user_exhausted',eligible:false,remainingByUser:0,endAt:new Date(now-1).toISOString()});
+ assert.deepEqual(checkoutVoucherCandidates([expired,...unavailable,expiredByClock,expiredAfterQuota],now),unavailable);
 });
 test('previous use with remaining allowance and unlimited use stay available',()=>{
  const wallet=[candidate(1),candidate(2,{perUserLimit:null,remainingByUser:null,usedByUser:20})];

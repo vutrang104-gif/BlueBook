@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
@@ -21,7 +22,7 @@ export class AuthorsController {
   @Get(':id') detail(@Param('id', ParseIntPipe) id: number) { return this.authors.detail(id, false); }
 }
 
-@Controller('admin/authors') @UseGuards(AdminGuard)
+@Controller('admin/authors') @ApiCookieAuth('bluebook_session') @UseGuards(AdminGuard)
 export class AdminAuthorsController {
   constructor(private readonly authors: AuthorsService,private readonly reporting:ReportingService) {}
   @Get() async list(@Query() query: AuthorQueryDto) {

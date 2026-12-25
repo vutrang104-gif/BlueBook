@@ -1,3 +1,4 @@
+import { ApiBody, ApiConsumes, ApiCookieAuth } from '@nestjs/swagger';
 import { BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthGuard } from '../auth/auth.guard';
@@ -10,7 +11,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { SaveVoucherDto } from './dto/save-voucher.dto';
 
-@Controller('account') @UseGuards(AuthGuard)
+@Controller('account') @ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard)
 export class AccountController {
   constructor(private readonly account: AccountService,private readonly auth:AuthService) {}
   @Get('profile') profile(@CurrentUser() user: SessionUser) { return this.account.profile(user.id); }
@@ -21,6 +22,8 @@ export class AccountController {
   @Post('vouchers') saveVoucher(@CurrentUser() user:SessionUser,@Body() dto:SaveVoucherDto){return this.account.saveVoucher(user.id,dto.code)}
   @Delete('vouchers/:promotionId') removeVoucher(@CurrentUser() user:SessionUser,@Param('promotionId',ParseIntPipe) promotionId:number){return this.account.removeVoucher(user.id,promotionId)}
   @Post('avatar')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } } })
   @UseInterceptors(FileInterceptor('file', { storage: imageUploadStorage, fileFilter: imageUploadFilter, limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
   uploadAvatar(@CurrentUser() user: SessionUser, @UploadedFile() file: Express.Multer.File) {
     if (!file) throw new BadRequestException('Vui lòng chọn ảnh đại diện');

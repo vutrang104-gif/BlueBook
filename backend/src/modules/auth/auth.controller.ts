@@ -1,3 +1,4 @@
+import { ApiCookieAuth } from '@nestjs/swagger';
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { Transform } from 'class-transformer';
@@ -48,7 +49,7 @@ export class AuthController {
   }
   @Post('password-reset/request') requestReset(@Body() dto: PasswordResetRequestDto,@Req() request: Request) { return this.passwordReset.request(dto.email,request.ip || request.socket.remoteAddress || 'unknown'); }
   @Post('password-reset/complete') completeReset(@Body() dto: PasswordResetDto,@Req() request: Request) { return this.passwordReset.reset(dto.token,dto.password,request.ip || request.socket.remoteAddress || 'unknown'); }
-  @Get('me') @UseGuards(AuthGuard) me(@CurrentUser() user: SessionUser) { return user; }
+  @Get('me') @ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard) me(@CurrentUser() user: SessionUser) { return user; }
   @Post('logout') logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     response.clearCookie('bluebook_session', { path: '/' });
     return { success: Boolean(request.cookies?.bluebook_session) };
