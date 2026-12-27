@@ -2,6 +2,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Pool } from 'pg';
 import { DB_POOL } from '../../database/database.module';
 
+// Legacy/imported completed orders may have no history. Keep one row per order;
+// only use the last known order timestamp when its completion timestamp is missing.
+const completedOrders = `completed AS (
+  SELECT o.id AS order_id,COALESCE(
+    (SELECT h.created_at FROM order_status_history h WHERE h.order_id=o.id AND h.to_status='completed' ORDER BY h.created_at,h.id LIMIT 1),
+    o.updated_at,o.created_at) AS completed_at
+  FROM orders o WHERE o.status='completed'
+)`;
+
 @Injectable()
 export class ReportingService{
   constructor(@Inject(DB_POOL) private readonly db:Pool){}
@@ -16,7 +25,7 @@ export class ReportingService{
         (SELECT COUNT(*)::int FROM withdrawal_requests WHERE status='pending') pending_withdrawals,
         (SELECT COALESCE(SUM(total),0)::float8 FROM orders WHERE status='completed') realized_revenue,
         (SELECT COALESCE(SUM(total),0)::float8 FROM orders WHERE status='approved') approved_value`),
-      this.db.query(`WITH d AS(SELECT generate_series((NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-($1::int-1),(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,'1 day')::date AS date_key), completed AS (SELECT DISTINCT ON (order_id) order_id,created_at FROM order_status_history WHERE to_status='completed' ORDER BY order_id,created_at,id) SELECT d.date_key AS day,COALESCE(SUM(o.total),0)::float8 value FROM d LEFT JOIN completed c ON (c.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date=d.date_key LEFT JOIN orders o ON o.id=c.order_id AND o.status='completed' GROUP BY d.date_key ORDER BY d.date_key`,[safeDays]),
+      this.db.query(`WITH d AS(SELECT generate_series((NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-($1::int-1),(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,'1 day')::date AS date_key), ${completedOrders} SELECT d.date_key AS day,COALESCE(SUM(o.total),0)::float8 value FROM d LEFT JOIN completed c ON (c.completed_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date=d.date_key LEFT JOIN orders o ON o.id=c.order_id AND o.status='completed' GROUP BY d.date_key ORDER BY d.date_key`,[safeDays]),
       this.db.query('SELECT id,customer_name,total::float8 total,status,created_at FROM orders ORDER BY created_at DESC LIMIT 6'),
       this.db.query('SELECT id,title,stock,is_active,low_stock_threshold FROM books WHERE is_active AND stock<=low_stock_threshold ORDER BY stock,title LIMIT 6'),
       this.db.query(`SELECT oi.book_id,oi.title,SUM(oi.quantity)::int units,SUM(oi.net_line_total)::float8 revenue FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status='completed' GROUP BY oi.book_id,oi.title ORDER BY units DESC,revenue DESC LIMIT 6`),
@@ -27,7 +36,7 @@ export class ReportingService{
   async revenue(from?:string,to?:string){
     const formatDate=(date:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
     const end=to||formatDate(new Date()),start=from||formatDate(new Date(Date.now()-6*86400000)),params=[start,end];
-    const completed=`WITH completed AS (SELECT DISTINCT ON (order_id) order_id,created_at completed_at FROM order_status_history WHERE to_status='completed' ORDER BY order_id,created_at,id)`;
+    const completed=`WITH ${completedOrders}`;
     const [kpi,chart,books,categories,authors,tiers]=await Promise.all([
       this.db.query(`${completed} SELECT COALESCE(SUM(o.total),0)::float8 realized_revenue,COUNT(*)::int completed_orders,COALESCE(AVG(o.total),0)::float8 average_order_value,COALESCE((SELECT SUM(total) FROM orders WHERE status='pending' AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date),0)::float8 pending_value,COALESCE((SELECT SUM(total) FROM orders WHERE status='approved' AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date),0)::float8 approved_value,COALESCE((SELECT SUM(total) FROM orders WHERE status IN('cancelled','rejected') AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date),0)::float8 lost_value FROM completed c JOIN orders o ON o.id=c.order_id AND o.status='completed' WHERE (c.completed_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date`,params),
       this.db.query(`${completed}, d AS(SELECT generate_series($1::date,$2::date,'1 day')::date AS date_key) SELECT d.date_key AS day,COALESCE(SUM(o.total),0)::float8 value FROM d LEFT JOIN completed c ON (c.completed_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date=d.date_key LEFT JOIN orders o ON o.id=c.order_id AND o.status='completed' GROUP BY d.date_key ORDER BY d.date_key`,params),

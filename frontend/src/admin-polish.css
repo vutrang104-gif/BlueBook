@@ -930,6 +930,11 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 }
 
 /* Restore crisp size for modal close (×) button */
+.bo-shell .bo-cover-image button { width: 30px; height: 30px; min-height: 30px; padding: 0; }
+.bo-shell .bo-additional-images button { min-height: 30px; padding: 0 7px; font-size: 10px; white-space: nowrap; }
+.bo-shell .bo-cover-image button svg,
+.bo-shell .bo-additional-images button svg { flex: none; width: 14px; height: 14px; }
+
 .bo-shell button.bo-close {
   width: 36px;
   height: 36px;

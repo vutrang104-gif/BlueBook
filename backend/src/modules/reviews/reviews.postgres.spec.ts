@@ -73,6 +73,7 @@ test('PostgreSQL migration and concurrent one-edit invariant in an isolated test
       CREATE TABLE book_authors(book_id INTEGER,author_id INTEGER);
       CREATE TABLE book_images(id INTEGER,book_id INTEGER,url TEXT,sort_order INTEGER);
       ALTER TABLE books ADD COLUMN category_id INTEGER DEFAULT 1,ADD COLUMN author TEXT,ADD COLUMN description TEXT,ADD COLUMN price NUMERIC DEFAULT 10000,ADD COLUMN stock INTEGER DEFAULT 5,ADD COLUMN low_stock_threshold INTEGER DEFAULT 1,ADD COLUMN image_url TEXT,ADD COLUMN is_active BOOLEAN DEFAULT TRUE,ADD COLUMN created_at TIMESTAMPTZ DEFAULT NOW();
+      ALTER TABLE books ADD COLUMN release_status TEXT DEFAULT 'on_sale',ADD COLUMN release_at TIMESTAMPTZ;
       ALTER TABLE order_items ADD COLUMN quantity INTEGER DEFAULT 1;
       INSERT INTO categories VALUES(1,'QA category','qa',TRUE);`);
     const books=new BooksService(db,null as any);

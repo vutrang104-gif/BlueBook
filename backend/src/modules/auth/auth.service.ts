@@ -71,12 +71,15 @@ export class AuthService implements OnApplicationBootstrap {
     if(row?.auth_provider!=='local'||!row.password_hash)throw new BadRequestException('Tài khoản Google không sử dụng mật khẩu cục bộ');
     if(!(await compare(currentPassword,row.password_hash)))throw new UnauthorizedException('Mật khẩu hiện tại không đúng');
     if(currentPassword===newPassword)throw new BadRequestException('Mật khẩu mới phải khác mật khẩu hiện tại');
-    await this.db.query('UPDATE users SET password_hash=$1 WHERE id=$2',[await hash(newPassword,12),user.id]);
-    return {success:true};
+    const updated=await this.db.query(`UPDATE users SET password_hash=$1,session_version=session_version+1
+      WHERE id=$2 AND password_hash=$3 RETURNING id,email,name,avatar_url,role,status,session_version`,
+      [await hash(newPassword,12),user.id,row.password_hash]);
+    if(!updated.rows[0])throw new UnauthorizedException('Mật khẩu hiện tại không đúng');
+    return this.mapUser(updated.rows[0]);
   }
 
   async adminResetPassword(id:number,password:string){
-    const result=await this.db.query(`UPDATE users SET password_hash=$2 WHERE id=$1 AND auth_provider='local' RETURNING id,email`,[id,await hash(password,12)]);
+    const result=await this.db.query(`UPDATE users SET password_hash=$2,session_version=session_version+1 WHERE id=$1 AND auth_provider='local' RETURNING id,email`,[id,await hash(password,12)]);
     if(!result.rows[0])throw new BadRequestException('Chỉ có thể đặt lại mật khẩu cho tài khoản nội bộ');
     return {success:true};
   }

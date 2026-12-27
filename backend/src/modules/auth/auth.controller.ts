@@ -23,7 +23,7 @@ class RegisterDto {
 }
 class PasswordResetRequestDto { @IsEmail() @MaxLength(255) email!: string }
 class PasswordResetDto {
-  @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) token!: string;
+  @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/, { message: 'Liên kết đặt lại mật khẩu không hợp lệ' }) token!: string;
   @IsString() @MinLength(6) @MaxLength(72)
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/, { message: 'Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt' }) password!: string;
 }

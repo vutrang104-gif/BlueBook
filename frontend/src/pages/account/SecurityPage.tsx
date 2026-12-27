@@ -57,8 +57,12 @@ export function SecurityPage() {
     }
   };
 
-  const hasMinLen = form.next.length >= 6;
-  const hasLetterAndDigit = /[a-zA-Z]/.test(form.next) && /\d/.test(form.next);
+  const hasValidLength = form.next.length >= 6 && form.next.length <= 72;
+  const hasLowercase = /[a-z]/.test(form.next);
+  const hasUppercase = /[A-Z]/.test(form.next);
+  const hasDigit = /\d/.test(form.next);
+  const hasSpecialCharacter = /[^A-Za-z0-9\s]/.test(form.next);
+  const hasNoWhitespace = Boolean(form.next) && !/\s/.test(form.next);
   const matchesConfirm = Boolean(form.confirm) && form.next === form.confirm;
 
   return <section className="version-a-security">
@@ -107,8 +111,12 @@ export function SecurityPage() {
               </div>
             </div>)}
             <ul className="acct-password-rules" aria-label="Tiêu chuẩn mật khẩu">
-              <li data-ok={hasMinLen || undefined}><Check size={13} aria-hidden="true"/> Tối thiểu 6 ký tự</li>
-              <li data-ok={hasLetterAndDigit || undefined}><Check size={13} aria-hidden="true"/> Nên kết hợp cả chữ và số</li>
+              <li data-ok={hasValidLength || undefined}><Check size={13} aria-hidden="true"/> Từ 6 đến 72 ký tự</li>
+              <li data-ok={hasLowercase || undefined}><Check size={13} aria-hidden="true"/> Có chữ thường (a–z)</li>
+              <li data-ok={hasUppercase || undefined}><Check size={13} aria-hidden="true"/> Có chữ hoa (A–Z)</li>
+              <li data-ok={hasDigit || undefined}><Check size={13} aria-hidden="true"/> Có số</li>
+              <li data-ok={hasSpecialCharacter || undefined}><Check size={13} aria-hidden="true"/> Có ký tự đặc biệt</li>
+              <li data-ok={hasNoWhitespace || undefined}><Check size={13} aria-hidden="true"/> Không có khoảng trắng</li>
               <li data-ok={matchesConfirm || undefined}><Check size={13} aria-hidden="true"/> Mật khẩu xác nhận trùng khớp</li>
             </ul>
             {error && <p className="form-error" role="alert">{error}</p>}

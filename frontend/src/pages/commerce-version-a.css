@@ -75,6 +75,7 @@
 .commerce-empty-suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .commerce-empty-suggestions article { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: #fff; font-size: 14px; }
 .commerce-empty-suggestions img { flex: none; width: 55px; height: 82px; object-fit: contain; }
+.site-shell .commerce-empty-suggestions .commerce-cart-cover { flex: none; width: 55px; height: 82px; }
 .commerce-empty-suggestions p { margin: 8px 0; color: var(--commerce-green); }
 .commerce-empty-suggestions a { display: inline-block; padding: 5px 12px; border: 1px solid var(--commerce-green); border-radius: 20px; color: var(--commerce-green); }
 .commerce-empty-checkout { min-height: 630px; padding-block: 90px 45px; }

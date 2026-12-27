@@ -26,7 +26,7 @@ test('dashboard queue counts and inventory attention match persisted data in an 
       CREATE TABLE books(id INTEGER,title TEXT,author TEXT,stock INTEGER,low_stock_threshold INTEGER,is_active BOOLEAN,category_id INTEGER);
       CREATE TABLE authors(id INTEGER,name TEXT);
       CREATE TABLE book_authors(book_id INTEGER,author_id INTEGER);
-      CREATE TABLE orders(id INTEGER,customer_name TEXT,total NUMERIC,status TEXT,created_at TIMESTAMPTZ DEFAULT NOW());
+      CREATE TABLE orders(id INTEGER,customer_name TEXT,total NUMERIC,status TEXT,created_at TIMESTAMPTZ DEFAULT NOW(),updated_at TIMESTAMPTZ DEFAULT NOW());
       CREATE TABLE order_status_history(id INTEGER,order_id INTEGER,to_status TEXT,created_at TIMESTAMPTZ DEFAULT NOW());
       CREATE TABLE order_items(order_id INTEGER,book_id INTEGER,title TEXT,quantity INTEGER,net_line_total NUMERIC);
       CREATE TABLE withdrawal_requests(id INTEGER,status TEXT);
