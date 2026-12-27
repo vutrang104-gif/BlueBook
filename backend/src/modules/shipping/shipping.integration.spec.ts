@@ -197,8 +197,8 @@ test('shipping: real PostgreSQL transactions, completion side effects and authen
       assert.equal((await http(`/orders/${codId!}/shipping`, 'GET', otherId)).status, 404);
       assert.equal((await http('/orders/2147483647/shipping', 'GET', ownerId)).status, 404);
       assert.equal((await http(`/orders/${codId!}/shipping`)).status, 401);
-      assert.equal((await http(`/admin/orders/${codId!}/shipment`, 'GET', ownerId)).status, 401);
-      assert.equal((await http(`/admin/orders/${codId!}/shipment`, 'POST', ownerId)).status, 401);
+      assert.equal((await http(`/admin/orders/${codId!}/shipment`, 'GET', ownerId)).status, 403);
+      assert.equal((await http(`/admin/orders/${codId!}/shipment`, 'POST', ownerId)).status, 403);
       assert.equal((await http(`/admin/orders/${codId!}/shipment`, 'GET', users[2].id)).status, 200);
       assert.equal((await http('/integrations/shipping/webhook', 'POST', undefined, event(codId!, 'DELIVERED'))).status, 401);
       assert.equal((await http('/integrations/shipping/webhook', 'POST', undefined, event(codId!, 'DELIVERED'), 'wrong')).status, 401);

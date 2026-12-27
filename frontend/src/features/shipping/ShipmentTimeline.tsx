@@ -1,12 +1,12 @@
 import { CheckCircle2, Clock3, Truck } from 'lucide-react';
 import type { Shipment } from '../../types/shipping';
-import { orderedShippingEvents, shippingDate, shippingExplanation, shippingLabels, shippingTone } from './shippingPresentation';
+import { orderedShippingEvents, shippingDate, shippingExplanation, shippingLabels, shippingProviderLabel, shippingTone } from './shippingPresentation';
 
 export function ShipmentTimeline({ shipment }: { shipment: Shipment }) {
   const explanation = shippingExplanation(shipment.status);
   return <>
     <dl className="shipment-facts">
-      <div><dt>Đơn vị vận chuyển</dt><dd>{shipment.provider === 'standalone-mock' || shipment.provider === 'mock' ? 'Mock Shipping' : shipment.provider}</dd></div>
+      <div><dt>Đơn vị vận chuyển</dt><dd>{shippingProviderLabel(shipment.provider)}</dd></div>
       <div><dt>Mã vận đơn</dt><dd className="shipment-tracking">{shipment.trackingCode}</dd></div>
       <div><dt>Trạng thái hiện tại</dt><dd><span className="shipment-status" data-tone={shippingTone(shipment.status)}>{shippingLabels[shipment.status]}</span></dd></div>
     </dl>

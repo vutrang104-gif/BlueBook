@@ -139,7 +139,7 @@ test('Notification V1 real PostgreSQL transactions, ownership, webhook and relea
                 const data: any = await own.json();
                 assert.equal((await fetch(`${url}/notifications/${data.items[0].id}/read`, { method: 'PATCH', headers: { cookie: 'bluebook_session=b' } })).status, 404);
                 assert.equal((await fetch(`${url}/notifications`, { headers: { cookie: 'bluebook_session=admin' } })).status, 403);
-                assert.equal((await fetch(`${url}/admin/books/1/release-schedule`, { method: 'PATCH', headers: { cookie: 'bluebook_session=a', 'Content-Type': 'application/json' }, body: JSON.stringify({ releaseStatus: 'on_sale' }) })).status, 401);
+                assert.equal((await fetch(`${url}/admin/books/1/release-schedule`, { method: 'PATCH', headers: { cookie: 'bluebook_session=a', 'Content-Type': 'application/json' }, body: JSON.stringify({ releaseStatus: 'on_sale' }) })).status, 403);
                 const other: any = await (await fetch(`${url}/notifications`, { headers: { cookie: 'bluebook_session=b' } })).json();
                 assert.equal(other.total, 0);
             }

@@ -11,6 +11,7 @@ export const shippingLabels: Record<ShippingStatus, string> = {
   DELIVERY_FAILED: 'Giao hàng chưa thành công',
   RETURNED: 'Đã hoàn hàng',
 };
+export const shippingProviderLabel = (provider: string) => provider === 'standalone-mock' || provider === 'mock' ? 'Mock Shipping' : provider;
 export const shippingTone = (status: ShippingStatus) => status === 'DELIVERED' ? 'success'
   : status === 'DELIVERY_FAILED' || status === 'RETURNED' ? 'warning' : 'info';
 export const shippingExplanation = (status: ShippingStatus) => status === 'DELIVERY_FAILED'

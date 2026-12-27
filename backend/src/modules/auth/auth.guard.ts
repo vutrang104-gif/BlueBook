@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import type { AuthRequest } from './auth.types';
 
@@ -19,7 +19,7 @@ export class AdminGuard extends AuthGuard {
   async canActivate(context: ExecutionContext) {
     await super.canActivate(context);
     const request = context.switchToHttp().getRequest<AuthRequest>();
-    if (request.user.role !== 'admin') throw new UnauthorizedException('Bạn không có quyền quản trị');
+    if (request.user.role !== 'admin') throw new ForbiddenException('Bạn không có quyền quản trị');
     return true;
   }
 }

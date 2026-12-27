@@ -248,12 +248,12 @@ test('Phase 1 PostgreSQL: additive migration, availability, campaign lifecycle, 
       const emptyPlacement=await fetch(`${base}/api/campaigns/placements/HOME_CINEMATIC`);
       assert.equal(emptyPlacement.status,200);assert.equal(await emptyPlacement.text(),'null');
       assert.equal((await fetch(`${base}/api/admin/campaigns`)).status,401);
-      assert.equal((await fetch(`${base}/api/admin/campaigns`,{headers:{cookie:'bluebook_session=customer'}})).status,401);
+      assert.equal((await fetch(`${base}/api/admin/campaigns`,{headers:{cookie:'bluebook_session=customer'}})).status,403);
       const post=async(body:any)=>fetch(`${base}/api/admin/campaigns`,{method:'POST',headers:{cookie:'bluebook_session=admin','content-type':'application/json'},body:JSON.stringify(body)});
       const headers={cookie:'bluebook_session=admin','content-type':'application/json'};
       const catalogUrl=`${base}/api/admin/campaign-creatives`;
       assert.equal((await fetch(catalogUrl)).status,401);
-      assert.equal((await fetch(catalogUrl,{headers:{cookie:'bluebook_session=customer'}})).status,401);
+      assert.equal((await fetch(catalogUrl,{headers:{cookie:'bluebook_session=customer'}})).status,403);
       const catalog=await (await fetch(`${catalogUrl}?type=PRODUCT_LAUNCH&placement=HOME_CINEMATIC&bookId=${futureId}`,{headers})).json() as any[];
       assert.equal(catalog.length,1);
       assert.equal(catalog[0].key,'ALICE_CINEMATIC');assert.equal(catalog[0].label,'Alice Cinematic');
@@ -296,7 +296,7 @@ test('Phase 1 PostgreSQL: additive migration, availability, campaign lifecycle, 
       assert.equal(publicBody.id,created.id);assert.equal('creativeLabel' in publicBody,false);
       const endUrl=`${base}/api/admin/campaigns/${created.id}/end`;
       assert.equal((await fetch(endUrl,{method:'POST'})).status,401);
-      assert.equal((await fetch(endUrl,{method:'POST',headers:{cookie:'bluebook_session=customer'}})).status,401);
+      assert.equal((await fetch(endUrl,{method:'POST',headers:{cookie:'bluebook_session=customer'}})).status,403);
       const ended=await fetch(endUrl,{method:'POST',headers:{cookie:'bluebook_session=admin'}});
       assert.equal(ended.status,201);assert.equal((await ended.json() as any).effectiveStatus,'ENDED');
       assert.equal(await (await fetch(`${base}/api/campaigns/placements/HOME_CINEMATIC`)).text(),'null');

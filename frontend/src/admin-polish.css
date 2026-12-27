@@ -930,6 +930,14 @@ html:has(.bo-shell),body:has(.bo-shell),#root:has(.bo-shell){height:100%;max-wid
 }
 
 /* Restore crisp size for modal close (×) button */
+@media (min-width: 1025px) and (max-height: 800px) {
+  .bo-sidebar nav { padding: 6px 0; }
+  .bo-sidebar nav small { padding: 8px 11px 3px; }
+  .bo-sidebar nav a { min-height: 36px; }
+}
+.bo-promotion-table .bo-vip-tier,
+.bo-promotion-table .bo-promotion-dates { white-space: nowrap; }
+
 .bo-shell .bo-cover-image button { width: 30px; height: 30px; min-height: 30px; padding: 0; }
 .bo-shell .bo-additional-images button { min-height: 30px; padding: 0 7px; font-size: 10px; white-space: nowrap; }
 .bo-shell .bo-cover-image button svg,

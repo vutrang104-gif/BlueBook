@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShipmentTimeline } from '../../features/shipping/ShipmentTimeline';
-import { shippingLabels } from '../../features/shipping/shippingPresentation';
+import { shippingLabels, shippingProviderLabel } from '../../features/shipping/shippingPresentation';
 import type { ShipmentReadState } from '../../features/shipping/useOrderShipment';
 import type { Order } from '../../types/app';
 import type { ShippingStatus } from '../../types/shipping';
@@ -39,7 +39,7 @@ export function CustomerShipmentStatus({ order, state, refresh }: { order: Order
     <div className="customer-shipment-banner" data-warning={warning || undefined}>
       <div className="customer-shipment-heading">
         <h2 className="shipment-status">{title}</h2>
-        {shipment && progress && !terminal && <strong>{shipment.provider} · {shipment.trackingCode}</strong>}
+        {shipment && !terminal && <strong>{shippingProviderLabel(shipment.provider)} · {shipment.trackingCode}</strong>}
       </div>
       {terminal ? <><p>{cancelledReason || 'Đơn hàng đã kết thúc xử lý.'}</p><Link to="/account/refunds?tab=history">Kiểm tra hoàn tiền và Bluk →</Link></>
         : state.error ? <><p role="alert">{state.error}</p><button onClick={() => void refresh()}>Thử lại →</button></>
@@ -51,8 +51,8 @@ export function CustomerShipmentStatus({ order, state, refresh }: { order: Order
             {index === 3 && status === 'DELIVERED' ? 'Đã giao' : index === 3 && status === 'DELIVERY_FAILED' ? 'Giao thất bại' : label}
           </li>)}
         </ol> : <>
-          <p>{status === 'RETURNED' ? 'Kiện sách đã được chuyển về Bluebook.' : `${shipment.provider} · ${shipment.trackingCode}`}</p>
-          {status === 'RETURNED' ? <Link to="/account/refunds?tab=history">Xem tình trạng hoàn tiền →</Link>
+          <p>{status === 'RETURNED' ? 'Kiện sách đã được chuyển về Bluebook.' : shippingLabels[shipment.status]}</p>
+          {status === 'RETURNED' ? order.refund && <Link to="/account/refunds?tab=history">Xem tình trạng hoàn tiền →</Link>
             : <strong>{status === 'PICKED_UP' ? 'Đã lấy hàng' : status === 'OUT_FOR_DELIVERY' ? 'Đang giao đến địa chỉ của bạn' : shippingLabels[shipment.status]}{eventTime && ` · ${eventTime}`}</strong>}
         </>}
     </div>

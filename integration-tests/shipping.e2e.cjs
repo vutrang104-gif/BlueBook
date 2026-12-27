@@ -196,7 +196,7 @@ test('separate BlueBook and mock-carrier processes: real HTTP shipping contract 
     });
     await t.test('BlueBook ownership/auth stays enforced; carrier database role cannot access BlueBook tables',async()=>{
       assert.equal((await bb(`/orders/${id}/shipping`,'GET',undefined,other)).status,404);
-      assert.equal((await bb(`/admin/orders/${id}/shipment`,'POST',undefined,owner)).status,401);
+      assert.equal((await bb(`/admin/orders/${id}/shipment`,'POST',undefined,owner)).status,403);
       const restricted=new Pool({connectionString:mockUrl.toString()});
       try { await assert.rejects(restricted.query(`SELECT id FROM ${bbSchema}.orders LIMIT 1`),error=>error.code==='42501'); }
       finally {await restricted.end();}

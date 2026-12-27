@@ -1,6 +1,6 @@
 # Kiểm tra chéo LOCAL-AUDIT — BlueBook
 
-> **Trạng thái mới nhất:** **mục 7** ghi kiểm chứng Docker Compose + Nginx ngày 27/12/2026; stack QA đang chạy ở `http://127.0.0.1:5188`. Mục 1–5 giữ kết quả audit trước sửa, mục 6 ghi bản sửa tối thiểu. Không dùng trạng thái “Docker/preview đang tắt”, “chưa sửa source” hoặc kết quả FAIL lịch sử để mô tả môi trường hiện tại.
+> **Trạng thái mới nhất:** **mục 8** ghi sửa các lỗi còn mở sau commit `f660a07` và kiểm chứng lại trên Docker ngày 27/12/2026; web QA ở `http://127.0.0.1:5188`, cổng DB QA hiện là **15488**. Mục 1–7 giữ lịch sử audit và các lần kiểm chứng trước. Không dùng kết quả FAIL hoặc cấu hình cổng lịch sử để mô tả bản hiện tại.
 
 Ngày kiểm tra: **27/12/2026, GMT+7**. Chỉ audit; không sửa source, cấu hình `.env`, báo cáo cũ hoặc dữ liệu preview; không checkout/reset/commit/push/deploy. Chỉ kiểm tra trình duyệt desktop **1366×768**, không kiểm tra mobile/tablet.
 
@@ -472,3 +472,61 @@ Bằng chứng mới nằm riêng trong **`.tmp/docker-audit/`**: `before.json`,
 Script kiểm tra mount ban đầu so sánh mảng theo thứ tự và gặp khác biệt thứ tự Docker trả về; đã sửa **script tạm** để so theo destination. Kết quả cuối xác nhận cùng mount/volume, không có thay đổi dữ liệu hoặc thao tác xử lý volume từ tình huống này.
 
 **Bàn giao:** mở **http://127.0.0.1:5188** để xem bản Docker QA đang chạy. Preview `5433` và các volume cũ được giữ nguyên. Không sửa thêm source, không xóa ảnh, không reset/chuyển dữ liệu preview, không commit/push/deploy.
+
+## 8. Sửa các lỗi còn mở và kiểm tra lại trước khi push — 27/12/2026
+
+Phạm vi: những lỗi ứng dụng còn lại trong báo cáo đã tái hiện được, sau bản `f660a07`. Người dùng đã yêu cầu sửa và push lên `BlueBook-v2/vutrang2`. Không tự điền credential Google/SMTP/PayOS, không tạo thanh toán/gửi email thật, không chỉnh DB preview.
+
+### 8.1. Đã tái hiện trước sửa, xác minh sau sửa
+
+Đo bản Docker cũ trước khi rebuild và bản mới sau rebuild, cùng Edge desktop **1366×768**, cùng các fixture trong **DB Docker QA**. Có ảnh trước/sau và JSON kết quả riêng.
+
+| Mục | Trước sửa | Sau sửa / phạm vi thay đổi |
+| --- | --- | --- |
+| BUG-05: link hoàn tiền RETURNED | COD chưa trả, không có refund vẫn hiện link “Xem tình trạng hoàn tiền” | Chỉ hiện khi `order.refund` tồn tại. COD chưa trả: 0 link. Fixture trình duyệt đã trả tiền nhưng chưa có refund: vẫn 0 link. Có refund: 1 link. Không suy từ trạng thái RETURNED hoặc phương thức thanh toán ra việc đã có hoàn tiền. |
+| BUG-05: mã/tên vận chuyển | Banner RETURNED không có tracking; một số trạng thái render mã provider thô | Header hiển thị tên thân thiện và mã tracking cho mọi shipment không thuộc đơn đã kết thúc. Dùng chung `shippingProviderLabel` với timeline; mock hiển thị `Mock Shipping`. |
+| LOW-01: sidebar | Nav cao 580px nhưng nội dung 652px; hai mục cuối không nằm trọn trong vùng nhìn ban đầu | Chỉ giảm khoảng cách và chiều cao item ở desktop có chiều cao ≤800px. Ở 1366×768, nội dung vừa 580px, **11/11** link hiện trọn, gồm Doanh thu và Yêu cầu rút tiền. Giữ khả năng cuộn khi chiều cao nhỏ hơn. |
+| LOW-02: nhãn | Inventory có “Units trong kho”; nhãn/ghi chú Revenue còn “Legacy” | Inventory: “Tổng số cuốn trong kho”; fallback Revenue: “Không xác định”, ghi chú tiếng Việt. Giữ nguyên code nội bộ `LEGACY`, số liệu và cách phân nhóm. UI và API không còn chữ Legacy trong ca fallback. |
+| LOW-03: phản hồi quản lý user | Lưu hồ sơ thành công nhưng không có toast | Có toast thành công cho lưu tên, đổi ảnh, khóa/mở tài khoản; có toast lỗi khi thao tác thất bại; xóa lỗi cũ khi bắt đầu thao tác mới. Đã xác minh từng thao tác trên user QA. |
+| LOW-04: bảng khuyến mãi | Badge “Tất cả hạng” xuống dòng, cao khoảng 44.5px; khoảng ngày có thể bị ngắt | Badge và ô ngày dùng nowrap trong bảng; badge cùng fixture còn khoảng 27.3px; ngày nằm cùng dòng, body không tràn ngang. Giữ vùng cuộn bên trong bảng cho dữ liệu dài. |
+| LOW-05: HTTP quyền admin | Guest 401, customer đã đăng nhập cũng 401, admin 200 | **Guest 401, customer 403, admin 200**. Chỉ đổi exception cho trường hợp đã xác thực nhưng thiếu quyền; không mở quyền truy cập. Cập nhật assertion liên quan trong shipping, notifications và campaign specs. |
+
+Hai ca hoàn tiền “đã trả nhưng chưa refund” và “có refund” được thử bằng **response fixture riêng của trình duyệt** trên endpoint đọc đơn QA, không tạo tiền/thanh toán/refund thật hoặc sửa policy backend. Ca COD RETURNED không refund dùng đơn tạo qua API thật và webhook mock-carrier thật trong Docker.
+
+Đã kiểm tra UI vẫn có nút **Yêu cầu hủy** cho RETURNED theo policy hiện tại; không sửa OrdersService hoặc quá trình hủy/hoàn kho. Không thay đổi `clearCookie` hoặc luật mật khẩu/doanh thu đã sửa trước đó.
+
+### 8.2. Những mục không đổi vì không phải lỗi cần sửa source
+
+- **LOW-06:** giữ nguyên hợp đồng `404 Shipment not found` khi đơn hợp lệ chưa có shipment; frontend đã phân biệt và xử lý empty state. Truy vấn lại vẫn đúng 404. Không đổi contract chỉ để loại một dòng DevTools Console.
+- **CODE-RISK-01/02:** không thêm CORS credentials cho mô hình cùng origin hoặc sửa clearCookie đã chứng minh hoạt động.
+- **CODE-RISK-03:** row lock khi gọi carrier là rủi ro tải/độ trễ đã nêu; chưa tái hiện sự cố cần sửa. Giữ transaction/idempotency và xác minh lại test outage/retry, không đưa một refactor vận chuyển vào bản sửa UI.
+- **CODE-RISK-04:** không xóa campaign source hoặc ảnh upload dựa trên suy đoán “mồ côi”. Chỉ upload ảnh fixture mới vào volume QA để kiểm tra phản hồi UI; không đụng ảnh preview.
+- **Google/SMTP/PayOS thật:** các điều kiện còn thiếu ở mục 7.5 vẫn áp dụng; không coi test mock/COD là nghiệm thu tích hợp thật.
+
+### 8.3. Kết quả kiểm tra sau sửa
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Backend regression: password change/reset, reporting revenue/operational, reviews, shipping domain/integration, notifications, campaign contracts | **69/69 pass**, không skip |
+| Shipping E2E, hai tiến trình riêng và DB role/schema QA riêng | **14/14 pass**, không skip |
+| Mock-carrier DB/HTTP/retry | **13/13 pass**, không skip |
+| Edge qua Nginx Docker | Tất cả assertion đạt, không có `pageerror` |
+| Backend build và typecheck | Đạt |
+| Frontend build | Đạt, còn cảnh báo bundle lớn đã có trước |
+| Rebuild Docker và health | Cả backend/frontend/carrier build thành công, **4/4 service healthy** |
+
+Tổng **96/96 test Node** trong các bộ đã chạy đạt, tính cả parent, không có skip. Không tuyên bố đã chạy mọi test trong repo hoặc kiểm tra mobile/tablet.
+
+Các test Node chạy trên host, kết nối PostgreSQL 16 Docker QA, mỗi bộ tạo/drop schema riêng; shipping E2E còn tạo role carrier QA riêng. Kiểm tra UI/HTTP chạy trực tiếp với Nginx và backend/carrier container. Không ghi vào DB preview.
+
+### 8.4. Điều chỉnh cổng QA local, bảo toàn dữ liệu
+
+Sau khi bật lại Docker Desktop, container DB QA healthy nhưng không publish được cổng 55488. Restart riêng DB QA không khắc phục; khi Docker thử bind lại đã trả lỗi quyền socket. `netsh interface ipv4 show excludedportrange protocol=tcp` cho thấy Windows đang dành riêng dải **55400–55499**.
+
+Đã báo xung đột trước khi đổi cổng; kiểm tra **15488** còn bind được rồi chỉ thay `DB_PORT` và metadata trong `.tmp/docker-audit/`. Container DB QA được recreate để áp dụng publish port, **giữ nguyên volume `bluebook-docker-qa-1798371218588_postgres_data`**, database `bluebook_docker_qa` và mọi dữ liệu QA. Không sửa `.env` hoặc Compose nguồn của repo, không xóa/reset volume, không đổi cổng DB preview 5433. Web QA vẫn **http://127.0.0.1:5188**.
+
+### 8.5. Bằng chứng và giới hạn
+
+`.tmp/remaining-fixes/` chứa `before.json/log`, `after.json/log`, ảnh `before-*` / `after-*`, `backend-tests.log`, `shipping-e2e.log`, `carrier.log`, log build/typecheck/Docker cùng script QA. Báo cáo `LOCAL-AUDIT.md` vẫn giữ nguyên SHA-256 ở mục 1.
+
+Các lỗi ứng dụng được liệt kê ở bảng 8.1 đã sửa và xác minh lại. Những mục phụ thuộc credential, domain triển khai, SMTP relay, webhook công khai và dịch vụ thật vẫn cần nghiệm thu trên môi trường đích. Không bổ sung credential giả hoặc công bố secret trong báo cáo.
