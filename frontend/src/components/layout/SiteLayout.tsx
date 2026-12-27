@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../../features/store/StoreContext';
 import { CartDrawer } from '../CartDrawer';
 import { LoginModal } from '../LoginModal';
@@ -33,8 +33,7 @@ export function SiteLayout() {
     <SavedBooksProvider><div className="site-shell" data-area={area}>
     {checkout && !needsLogin ? <CheckoutHeader complete={location.pathname !== '/checkout'}/> : <SiteHeader storefront={needsLogin}/>}
     <div className="site-page-content"><Outlet/></div>
-    {['home','catalog','cart','checkout','book-detail','store-editorial','account'].includes(area) || location.pathname === '/saved' ? <EditorialFooter/> :
-      area !== 'notifications' && <footer className="site-footer approved-footer"><div className="page-container"><div><h2>Mở sách, mở thế giới.</h2><p>Một cuốn sách hay luôn mở ra những chân trời mới.</p></div><div><nav aria-label="Điều hướng cuối trang"><Link to="/books">Khám phá</Link><Link to="/account/profile">Tài khoản</Link><Link to="/orders">Đơn hàng</Link></nav><small>© BlueBook</small></div></div></footer>}
+    {area !== 'notifications' && <EditorialFooter/>}
     </div></SavedBooksProvider>
     {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onLogin={loggedIn}/>} {miniCartOpen && user && <CartDrawer lines={cart} onChange={changeCart} onClose={() => setMiniCartOpen(false)}/>}
   </NotificationsProvider></BlukBalanceProvider>;

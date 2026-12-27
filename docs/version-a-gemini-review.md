@@ -13,7 +13,7 @@ Bạn là kỹ sư full-stack phụ trách nghiệm thu độc lập. Làm việ
 - Xác minh website `http://127.0.0.1:5173` và API `http://127.0.0.1:3000/api/health`. Dùng Edge hoặc Playwright. Chỉ đọc dữ liệu trên preview. Dùng môi trường QA riêng cho đăng ký, đặt hàng, thay đổi hồ sơ, hoàn tiền, đánh giá, điểm danh và mọi thao tác ghi.
 - So sánh ảnh cùng kích thước với Figma ở desktop, tablet và mobile. Kiểm tra font, chiều cao, lề, crop bìa, icon, màu, vị trí nút, độ tràn, animation và nội dung trước khi cuộn. Tách sai lệch do dữ liệu khỏi lỗi bố cục. Sửa lỗi có thể tái hiện, chụp lại và kiểm tra kết quả.
 - Kiểm tra đủ 28 chi tiết và 28 Quick View, bao gồm bìa, tác giả, giới thiệu, lưu sách, số lượng, hết hàng, nhắc mở bán, mua ngay, thêm giỏ, đánh giá và sách liên quan. So sánh dữ liệu mẫu QA với hiển thị từ API preview.
-- Rà trang chủ, tìm kiếm, bộ lọc, danh mục, trang biên tập, combo, thông báo, đăng nhập, giỏ, checkout, biên nhận và trạng thái thanh toán. Kiểm tra giá combo bằng tổng giá từng cuốn và khóa mua bộ khi thiếu hàng. Không áp dụng giá ưu đãi mẫu.
+aq  - Rà trang chủ, tìm kiếm, bộ lọc, danh mục, trang biên tập, combo, thông báo, đăng nhập, giỏ, checkout, biên nhận và trạng thái thanh toán. Kiểm tra giá combo bằng tổng giá từng cuốn và khóa mua bộ khi thiếu hàng. Không áp dụng giá ưu đãi mẫu.
 - Rà toàn bộ tài khoản theo page `2071:10057`. Kiểm tra hồ sơ, địa chỉ, bốn hạng thành viên, voucher, ngân hàng, hoàn tiền, bảo mật, đơn, vận đơn, hủy đơn và đánh giá đơn một hoặc nhiều sách. Kiểm tra quyền sở hữu dữ liệu.
 - Rà Bluk theo page `2120:10057`. Kiểm tra điểm danh bảy ngày, sáu hộp, 36 trạng thái chọn/mở/nhận, số dư, lịch sử, thể lệ, hết lượt, tải lại, nhấn liên tiếp và lỗi mạng. Phần thưởng phải dựa trên phản hồi server.
 
