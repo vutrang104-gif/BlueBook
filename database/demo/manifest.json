@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-12-28T04:15:09.560Z",
+  "source": "bluebook-before-vutrang2.dump (2026-12-26 17:21 +07) -> schema bb_catalog_trial_20261125",
+  "target_branch_schema_compat": "vutrang2 (27 migrations; categories without obsolete image_url column)",
+  "exported_files": {
+    "catalog_sql": "01-catalog-demo.sql",
+    "optional_promotions_sql": "02-promotions-demo-optional.sql",
+    "uploads_dir": "uploads/"
+  },
+  "table_counts": {
+    "categories": 41,
+    "authors": 180,
+    "books": 152,
+    "book_authors": 198,
+    "book_images": 145,
+    "promotions_optional": 1,
+    "promotion_books_optional": 8,
+    "promotion_categories_optional": 0
+  },
+  "id_ranges": {
+    "categories": {
+      "min": 1,
+      "max": 50
+    },
+    "authors": {
+      "min": 1,
+      "max": 305
+    },
+    "books": {
+      "min": 1,
+      "max": 164
+    },
+    "book_images": {
+      "min": 1,
+      "max": 145
+    },
+    "promotions_optional": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "image_url_breakdown": {
+    "books": {
+      "external_https": 120,
+      "frontend_static_assets": 25,
+      "backend_uploads": 0,
+      "null_or_empty": 7
+    },
+    "book_images": {
+      "external_https": 120,
+      "frontend_static_assets": 25,
+      "backend_uploads": 0
+    },
+    "authors": {
+      "backend_uploads": 0,
+      "other_non_null": 0,
+      "null_or_empty": 180
+    }
+  },
+  "uploads_audit": {
+    "local_backend_uploads_file_count": 20,
+    "referenced_by_exported_catalog": 0,
+    "missing_referenced_uploads": [],
+    "excluded_user_avatar_uploads_count": 1,
+    "excluded_unreferenced_orphan_files_count": 19,
+    "bundled_files": []
+  },
+  "notes": [
+    "categories.id=9 (\"Chuyên đề kiểm thử ảnh\") is an inactive (is_active=false) category with 0 books preserved from source.",
+    "books.id=139..163 (25 Version-A titles) use static frontend assets under /bluebook/version-a/... (already in frontend/public/) and have stock=0.",
+    "books.id=7..126 (120 titles) use external HTTPS cover URLs on https://bizweb.dktcdn.net/.",
+    "books.id=1..6 (6 BlueBook Studio titles) and books.id=164 (\"Ghi chép bên cửa sổ mùa đông\") have image_url=NULL (frontend renders default cover placeholder)."
+  ],
+  "excluded_tables": [
+    "users",
+    "user_addresses",
+    "user_bank_accounts",
+    "user_book_events",
+    "user_saved_books",
+    "user_vip_memberships",
+    "user_vouchers",
+    "customer_password_resets",
+    "password_reset_limits",
+    "orders",
+    "order_items",
+    "order_promotions",
+    "order_status_history",
+    "order_cancellation_requests",
+    "payments",
+    "shipments",
+    "shipment_events",
+    "inventory_movements",
+    "reviews",
+    "notifications",
+    "refund_wallets",
+    "refunds",
+    "refund_wallet_transactions",
+    "withdrawal_requests",
+    "bluk_wallets",
+    "bluk_daily_checkins",
+    "bluk_campaign_claims",
+    "bluk_ledger",
+    "promotion_usages",
+    "campaigns",
+    "product_launch_campaigns",
+    "product_release_reminders",
+    "vip_tiers (preserved from target DB migrations)",
+    "bluk_campaigns (preserved from target DB migrations)",
+    "schema_migrations (preserved from target DB migrations)"
+  ]
+}
