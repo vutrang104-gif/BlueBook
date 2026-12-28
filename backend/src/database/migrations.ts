@@ -574,4 +574,16 @@ shippingMigration,
     CREATE INDEX promotions_distribution_due ON promotions(start_at) WHERE is_active;
   `,
 }
+,{
+  id: 'version_a_durable_uploads_bytea',
+  sql: `
+    CREATE TABLE IF NOT EXISTS uploaded_files (
+      filename VARCHAR(120) PRIMARY KEY,
+      mime_type VARCHAR(80) NOT NULL,
+      size_bytes INTEGER NOT NULL CHECK(size_bytes > 0),
+      data BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `,
+}
 ];

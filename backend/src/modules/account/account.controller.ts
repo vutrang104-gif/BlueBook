@@ -6,6 +6,7 @@ import { AuthGuard } from '../auth/auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { SessionUser } from '../auth/auth.types';
 import { imageUploadFilter, imageUploadStorage } from '../uploads/upload.config';
+import { UploadsService } from '../uploads/uploads.service';
 import { AccountService } from './account.service';
 import { AuthService } from '../auth/auth.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -14,7 +15,7 @@ import { SaveVoucherDto } from './dto/save-voucher.dto';
 
 @Controller('account') @ApiCookieAuth('bluebook_session') @UseGuards(AuthGuard)
 export class AccountController {
-  constructor(private readonly account: AccountService,private readonly auth:AuthService) {}
+  constructor(private readonly account: AccountService,private readonly auth:AuthService,private readonly uploads:UploadsService) {}
   @Get('profile') profile(@CurrentUser() user: SessionUser) { return this.account.profile(user.id); }
   @Patch('profile') update(@CurrentUser() user: SessionUser, @Body() dto: UpdateProfileDto) { return this.account.updateProfile(user, dto.name, dto.phone); }
   @Post('change-password') async changePassword(@CurrentUser() user: SessionUser, @Body() dto: ChangePasswordDto, @Res({ passthrough: true }) response: Response) {
@@ -30,8 +31,9 @@ export class AccountController {
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } } })
   @UseInterceptors(FileInterceptor('file', { storage: imageUploadStorage, fileFilter: imageUploadFilter, limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
-  uploadAvatar(@CurrentUser() user: SessionUser, @UploadedFile() file: Express.Multer.File) {
+  async uploadAvatar(@CurrentUser() user: SessionUser, @UploadedFile() file: Express.Multer.File) {
     if (!file) throw new BadRequestException('Vui lòng chọn ảnh đại diện');
-    return this.account.updateAvatar(user, `/api/uploads/${file.filename}`);
+    const saved = await this.uploads.saveFile(file);
+    return this.account.updateAvatar(user, saved.url);
   }
 }

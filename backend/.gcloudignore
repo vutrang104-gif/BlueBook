@@ -1,0 +1,14 @@
+/.git/
+/.env*
+/src/
+/uploads/
+/qa-*.cjs
+/nest-cli.json
+/tsconfig.json
+/Dockerfile
+/node_modules/.cache/
+/.cache/
+/coverage/
+*.map
+*.d.ts
+*.tsbuildinfo

@@ -6,7 +6,7 @@ const { createCarrierServer } = require('./server.cjs');
 
 async function main() {
   const config = loadConfig(), db = await openDatabase(config), server = createCarrierServer(db, config);
-  server.requestTimeout = 15000; server.headersTimeout = 10000;
+  server.requestTimeout = 45000; server.headersTimeout = 10000;
   server.on('error', async () => { console.error('Mock carrier listener failed'); await db.end(); process.exitCode = 1; });
   server.listen(config.port, config.host, () => console.log(`Mock carrier listening on ${config.host}:${server.address().port}`));
   let closing = false;

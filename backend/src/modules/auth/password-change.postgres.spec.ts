@@ -22,7 +22,7 @@ test('password changes rotate the current cookie and revoke old sessions; admin 
     const auth = new AuthService(db,new ConfigService({NODE_ENV:'test',SESSION_SECRET:randomBytes(32).toString('hex'),ADMIN_EMAILS:''}));
     const user = await auth.register('password-change@qa.local','QA Reader','Original@123');
     const oldToken = auth.createToken(user);
-    const controller = new AccountController(null as any,auth);
+    const controller = new AccountController(null as any,auth,null as any);
     let cookie = '';
     const response = {cookie(name: string, value: string, options: Record<string,unknown>) {
       assert.equal(name,'bluebook_session');

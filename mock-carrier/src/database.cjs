@@ -1,7 +1,11 @@
 const { Pool } = require('pg');
 
 async function openDatabase(config) {
-  const db = new Pool({ connectionString: config.databaseUrl, options: `-c search_path=${config.schema}`, connectionTimeoutMillis: 5000, max: 8 });
+  const parsedUrl = new URL(config.databaseUrl);
+  const isLocalDb = ["localhost", "127.0.0.1", "::1"].includes(parsedUrl.hostname);
+  if (!isLocalDb) { parsedUrl.searchParams.delete("sslmode"); parsedUrl.searchParams.delete("uselibpqcompat"); }
+  const db = new Pool({ connectionString: parsedUrl.toString(), ssl: isLocalDb ? undefined : { rejectUnauthorized: true }, options: `-c search_path=${config.schema}`, connectionTimeoutMillis: 20000, max: 8 });
+  db.on('error', error => console.warn(`Idle PostgreSQL connection closed: ${error.code || error.message}`));
   try {
     await transaction(db, async client => {
       await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`mock-carrier-migrations:${config.schema}`]);

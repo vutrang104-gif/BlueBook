@@ -36,7 +36,7 @@ export class HttpShippingProvider extends ShippingProvider {
     if (!key) throw new ServiceUnavailableException('Shipping API key is not configured');
     try {
       const response = await fetch(url, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(Number(process.env.SHIPPING_TIMEOUT_MS || 25000)),
         headers: { 'Content-Type': 'application/json', 'X-API-Key': key, 'Idempotency-Key': `bluebook-order-${input.orderId}` },
         body: JSON.stringify(input),
       });
