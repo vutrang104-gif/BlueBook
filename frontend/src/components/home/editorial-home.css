@@ -814,10 +814,32 @@
 .book-badge-new { background: #234f43; }
 .book-badge-hot { background: #9e352b; }
 .store-editorial-tile-art[data-rank] .book-badges { top: 12px; left: auto; right: 12px; }
-.store-editorial-tile-art[data-rank]:has(.store-ranked-stock) .book-badges { top: 44px; }
 
-/* Compact titles in the catalog grid only; keep the complete linked text. */
-.site-shell .version-a-catalog .editorial-book-list .book-card .book-info h3 {
+.site-shell .bb-book-card .bb-cover-placeholder { overflow: hidden; gap: 4px; }
+.site-shell .bb-book-card .bb-cover-placeholder strong {
+  min-height: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.site-shell .bb-book-card .bb-cover-placeholder span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.book-badge-sold-out { background: #572136; }
+.bb-book-card:not([data-ranked] *):has(> .book-badges .book-badge-sold-out) .book-cover > *,
+.store-editorial-tile-art:not([data-rank]):has(.book-badge-sold-out) :is(.store-editorial-cover,.store-editorial-cover-placeholder),
+.version-a-book-art:not([data-ranked] *):has(.book-badge-sold-out) img { opacity: .66; }
+
+.site-shell .bb-book-card .book-info { min-width: 0; }
+.site-shell .book-card.bb-book-card .book-info > :is(h3,p),
+.site-shell .book-card.bb-book-card .book-info h3 > .book-detail-link,
+.site-shell .store-editorial-tile > div > :is(h3,p),
+.site-shell .store-editorial-tile h3 > a {
+  display: block;
   min-width: 0;
   min-height: 0;
   max-width: 100%;
@@ -826,27 +848,47 @@
   overflow-wrap: normal;
   text-overflow: ellipsis;
 }
-
-
-.site-shell .version-a-catalog .editorial-book-list .book-card .book-info h3 > .book-detail-link {
-  display: block;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.site-shell .home-editorial-book-list .book-card .book-info h3,
-.site-shell .home-editorial-book-list .book-card .book-info h3 > .book-detail-link {
-  display: block;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  overflow-wrap: normal;
-  text-overflow: ellipsis;
-}
-.site-shell .home-editorial-book-list .book-card .book-info { min-width: 0; }
 .home-editorial-book-list li:has(.home-ranking) .book-badges { left: 45px; }
+.site-shell :is(.home-editorial-book-list,.version-a-catalog) .book-card.editorial {
+  container-type: inline-size;
+}
+@container (max-width: 205px) {
+  .site-shell .version-a-catalog .book-card.bb-book-card.editorial .book-bottom > .quick-book-trigger {
+    min-width: 0;
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .home-editorial-book-list li:has(.home-ranking) .book-badges { left: 8px; top: 46px; }
+}
+@container (max-width: 179px) {
+  .site-shell :is(.version-a-catalog,.home-editorial-book-list) .book-card.bb-book-card.editorial .book-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Keep the usual card width and center each incomplete ranking row. */
+.home-editorial-book-list[data-compact],
+.store-editorial-shelf[data-layout="ranked"][data-compact] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--rank-gap);
+}
+.home-editorial-book-list[data-compact] { --rank-gap: clamp(14px, 2.3vw, 32px); }
+.store-editorial-shelf[data-compact] { --rank-gap: 10px; }
+:is(.home-editorial-book-list,.store-editorial-shelf)[data-compact] > * {
+  flex: 0 0 calc((100% + var(--rank-gap)) / var(--rank-columns, 5) - var(--rank-gap));
+}
+@media (max-width: 920px) {
+  .store-editorial-shelf[data-compact] { --rank-columns: 3; --rank-gap: 18px; }
+}
+@media (max-width: 820px) {
+  .home-editorial-book-list[data-compact] { --rank-columns: 3; }
+}
+@media (max-width: 540px) {
+  .home-editorial-book-list[data-compact] { --rank-columns: 2; }
+}
+@media (max-width: 650px) {
+  .store-editorial-shelf[data-compact] { --rank-columns: 2; --rank-gap: 14px; }
+}

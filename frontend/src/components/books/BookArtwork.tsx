@@ -1,3 +1,4 @@
+import { BookBadges } from './BookBadges';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { Book } from '../../types/book';
 import type { OrderItem } from '../../types/app';
@@ -14,6 +15,7 @@ export function BookArtwork({ book, view, children }: { book: Book; view: 'detai
       {[0, 1, 2, 3].map(ring => <i key={ring} style={{ '--ring': ring } as CSSProperties}/>)}
       {stars.map(([left, top], index) => <b key={index} style={{ left: `${left}%`, top: `${top}%` }}/>)}
     </div>}
+    {(book.stock <= 0 || book.is_upcoming) && <BookBadges book={book}/>}
     {children}
   </div>;
 }

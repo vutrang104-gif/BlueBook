@@ -1,3 +1,4 @@
+import { bookAuthorSelect } from './book-author';
 import { bookAvailabilitySelect, bookBadgeSelect } from './book-availability';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
@@ -7,7 +8,7 @@ import { SaveBookDto } from './dto/save-book.dto';
 import { UploadsService } from '../uploads/uploads.service';
 
 const authorSelect = `
-  COALESCE((SELECT STRING_AGG(a.name,', ' ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),b.author) AS author,
+  ${bookAuthorSelect} AS author,
   COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT('id',a.id,'name',a.name,'slug',a.slug,'avatar_url',a.avatar_url,'is_active',a.is_active) ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),'[]'::json) AS authors,
   COALESCE((SELECT ARRAY_AGG(a.id ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),ARRAY[]::int[]) AS author_ids`;
 const bookSelect = `SELECT b.id,b.title,${authorSelect},b.description,b.price::float8 AS price,b.stock,b.low_stock_threshold,

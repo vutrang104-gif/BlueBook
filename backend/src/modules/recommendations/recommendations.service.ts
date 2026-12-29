@@ -1,3 +1,4 @@
+import { bookAuthorSelect } from '../books/book-author';
 import { bookAvailabilitySelect, bookBadgeSelect } from '../books/book-availability';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
@@ -38,7 +39,7 @@ export class RecommendationsService {
         FROM user_book_events e JOIN books b ON b.id=e.book_id
         WHERE e.user_id=$1 AND e.created_at > NOW() - INTERVAL '180 days'`, [userId]),
       this.db.query(`SELECT b.id,b.title,
-        COALESCE((SELECT STRING_AGG(a.name,', ' ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),b.author) author,
+        ${bookAuthorSelect} author,
         COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT('id',a.id,'name',a.name,'slug',a.slug,'avatar_url',a.avatar_url,'is_active',a.is_active) ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),'[]'::json) authors,
         COALESCE((SELECT ARRAY_AGG(a.id ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),ARRAY[]::int[]) author_ids,
         b.description,b.price::float8 AS price,b.stock,

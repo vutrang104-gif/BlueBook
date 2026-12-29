@@ -585,5 +585,14 @@ shippingMigration,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `,
+},
+{
+  id: 'google_identity_subject',
+  sql: `
+    ALTER TABLE users ADD COLUMN google_sub TEXT UNIQUE;
+    ALTER TABLE users ADD CONSTRAINT google_identity_provider CHECK (
+      google_sub IS NULL OR (auth_provider='google' AND password_hash IS NULL AND btrim(google_sub)<>'')
+    );
+  `,
 }
 ];

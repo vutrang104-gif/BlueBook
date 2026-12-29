@@ -7,7 +7,7 @@ import { categoriesQuery } from '../services/api';
 import { bookListQuery, type CatalogSort } from '../services/books';
 import { categoryMenuOrder } from './storeEditorialData';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 15;
 const sortOptions: { value: CatalogSort; label: string }[] = [
   { value: 'newest', label: 'Sách mới' },
   { value: 'bestselling', label: 'Bán chạy' },
@@ -115,7 +115,7 @@ export function BooksPage() {
 
             </div>
             : <>
-              <ul className="book-grid editorial-book-list">{items.map((book, index) => <li key={book.id}><BookCard
+              <ul className="book-grid editorial-book-list" data-ranked={sort === 'bestselling' || undefined}>{items.map((book, index) => <li key={book.id}><BookCard
                 book={book} variant="editorial" presentation={bookPresentationAt((page - 1) * PAGE_SIZE + index)}/></li>)}</ul>
               <CatalogPagination currentPage={page} totalPages={totalPages} onChange={changePage}/>
             </>}

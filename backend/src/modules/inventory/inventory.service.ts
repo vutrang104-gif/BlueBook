@@ -1,3 +1,4 @@
+import { bookAuthorSelect } from '../books/book-author';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { DB_POOL } from '../../database/database.module';
@@ -18,7 +19,7 @@ export class InventoryService {
     const order=query.sort==='stock_desc'?'b.stock DESC':query.sort==='title_asc'?'b.title COLLATE "vi-x-icu" ASC':'b.stock ASC';
     const [rows,count,summary]=await Promise.all([
       this.db.query(`SELECT b.id,b.title,b.stock,b.low_stock_threshold,b.is_active,c.name category,c.slug category_slug,
-        COALESCE((SELECT STRING_AGG(a.name,', ' ORDER BY a.name COLLATE "vi-x-icu") FROM book_authors ba JOIN authors a ON a.id=ba.author_id WHERE ba.book_id=b.id),b.author) author,
+        ${bookAuthorSelect} author,
         CASE WHEN b.stock=0 THEN 'out' WHEN b.stock<=b.low_stock_threshold THEN 'low' ELSE 'in_stock' END stock_status
         FROM books b LEFT JOIN categories c ON c.id=b.category_id ${where} ORDER BY ${order},b.id LIMIT $4 OFFSET $5`,[...params,limit,(page-1)*limit]),
       this.db.query(`SELECT COUNT(*)::int total FROM books b LEFT JOIN categories c ON c.id=b.category_id ${where}`,params),

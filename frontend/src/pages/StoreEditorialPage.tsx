@@ -69,15 +69,14 @@ function EditorialBookTile({ book, rank }: { book: Book; rank?: number }) {
     <Link to={`/books/${book.id}`} aria-label={`Xem ${book.title}`} className="store-editorial-tile-art" data-rank={rank}>
       {rank && <><strong>{rank}</strong><img className="store-rank-line" alt="" src={`${homeArt}/rank-line${rank > 1 ? `-${rank}` : ''}.svg`}/>
         <img className="store-rank-notch" alt="" src={`${homeArt}/rank-notch.svg`}/><img className="store-rank-notch store-rank-notch-right" alt="" src={`${homeArt}/rank-notch.svg`}/></>}
-      {rank && !bookIsPurchasable(book) && <span className="store-ranked-stock">{book.is_upcoming ? 'Sắp mở bán' : 'Hết hàng'}</span>}
       <BookBadges book={book} hideHot={Boolean(rank)}/>
       <BookThumbnail book={book} className="store-editorial-cover" fallback={<div className="store-editorial-cover-placeholder"><small>BLUEBOOK</small><strong>{book.title}</strong><span>{book.author}</span></div>}/>
     </Link>
     <div>
       <h3 title={book.title}><Link to={`/books/${book.id}`}>{book.title}</Link></h3>
-      <p>{book.author}</p>
+      <p title={book.author}>{book.author}</p>
       <footer>
-        {rank ? <div className="store-ranked-price"><strong>{price(book.price)}</strong></div> : <strong>{bookIsPurchasable(book) ? price(book.price) : book.is_upcoming ? 'Sắp mở bán' : 'Hết hàng'}</strong>}
+        {rank ? <div className="store-ranked-price"><strong>{price(book.price)}</strong></div> : <strong>{price(book.price)}</strong>}
         {!rank && <QuickBookView book={book}/>}
       </footer>
     </div>
@@ -188,7 +187,7 @@ function RankedShelf({ sort }: { sort: 'newest' | 'bestselling' }) {
       <Link to="/new" className="store-editorial-primary">Khám phá sách mới →</Link>
       {suggestions.books.length > 0 && <><h2>Sách mới</h2><div className="home-editorial-book-list">{suggestions.books.map((book,index)=><BookCard key={book.id} book={book} variant="editorial" presentation={bookPresentationAt(index)}/>)}</div></>}
     </section> : <CatalogNotice data={data}/>}
-    {ranked ? <div className="store-editorial-shelf" data-layout="ranked">
+    {ranked ? <div className="store-editorial-shelf" data-layout="ranked" data-compact={data.books.length < 5 || undefined}>
       {data.books.map((book, index) => <EditorialBookTile book={book} rank={index + 1} key={book.id}/>)}</div> :
       <div className="home-editorial-book-list">{data.books.map((book, index) =>
         <BookCard key={book.id} book={book} variant="editorial" presentation={bookPresentationAt(index)}/>)}</div>}

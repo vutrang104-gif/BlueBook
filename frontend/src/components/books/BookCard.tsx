@@ -30,11 +30,11 @@ export function BookCard({ book, variant = 'vertical', presentation = 'lavender'
     <BookBadges book={book}/>
     <SaveBookButton book={book}/>
     <div className="book-info">
-      <h3>{listed ? <Link className="book-detail-link" to={`/books/${book.id}`}>{book.title}</Link> : book.title}</h3>
-      <p>{book.author}</p>
+      <h3 title={book.title}>{listed ? <Link className="book-detail-link" to={`/books/${book.id}`}>{book.title}</Link> : book.title}</h3>
+      <p title={book.author}>{book.author}</p>
       {showCart && <div className="bb-book-rating">{(book.review_count ?? 0) > 0 ? <><span aria-label={`${book.average_rating ?? 0} trên 5 sao`}>★★★★★</span><small>{book.average_rating?.toFixed(1)} ({book.review_count})</small></> : <small>Chưa có đánh giá</small>}</div>}
       {showReminder ? <ReleaseReminder book={book} user={user} onLogin={()=>setLoginOpen(true)} variant="card"/> : <div className="book-bottom">
-        <strong>{!available && listed && !book.is_upcoming && !showCart ? 'Hết hàng' : money.format(book.price)}</strong>
+        <strong>{money.format(book.price)}</strong>
         {(variant === 'editorial' || variant === 'saved') && listed && <QuickBookView book={book}/>}
         {showCart && user?.role !== 'admin' && <button type="button" className="add-cart" disabled={!available} onClick={() => addToCart(book)} aria-label={`Thêm ${book.title} vào giỏ`}><ShoppingCart size={16}/><span>{book.is_upcoming ? 'Sắp mở bán' : available ? 'Thêm vào giỏ' : 'Tạm hết hàng'}</span></button>}
         {!listed && <small>Không còn mở bán</small>}

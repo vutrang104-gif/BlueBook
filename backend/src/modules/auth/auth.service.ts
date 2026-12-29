@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Inject, Injectable, OnApplicationBootstrap, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { compare, hash } from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
@@ -7,21 +7,11 @@ import { Pool } from 'pg';
 import { DB_POOL } from '../../database/database.module';
 import type { SessionUser, UserRole } from './auth.types';
 
-interface GoogleProfile { email: string; name: string; picture?: string }
-
 @Injectable()
-export class AuthService implements OnApplicationBootstrap {
+export class AuthService {
   private readonly googleClient: OAuth2Client;
   constructor(@Inject(DB_POOL) private readonly db: Pool, private readonly config: ConfigService) {
     this.googleClient = new OAuth2Client(this.config.get<string>('GOOGLE_CLIENT_ID'));
-  }
-
-  async onApplicationBootstrap() {
-    const allowed = this.adminEmails();
-    // Migrate admin accounts created by the earlier Google-only schema.
-    await this.db.query(`UPDATE users SET auth_provider='google' WHERE email=ANY($1::text[]) AND password_hash IS NULL`, [allowed]);
-    await this.db.query(`UPDATE users SET role='customer' WHERE role='admin' AND auth_provider='google' AND NOT email=ANY($1::text[])`, [allowed]);
-    await this.db.query(`UPDATE users SET role='admin' WHERE auth_provider='google' AND password_hash IS NULL AND email=ANY($1::text[])`, [allowed]);
   }
 
   configInfo() { return { clientId: this.config.get<string>('GOOGLE_CLIENT_ID') || '' }; }
@@ -29,13 +19,62 @@ export class AuthService implements OnApplicationBootstrap {
   async loginWithGoogle(credential: string) {
     const clientId = this.config.get<string>('GOOGLE_CLIENT_ID');
     if (!clientId) throw new UnauthorizedException('Chưa cấu hình GOOGLE_CLIENT_ID');
-    const ticket = await this.googleClient.verifyIdToken({ idToken: credential, audience: clientId });
-    const payload = ticket.getPayload();
-    if (!payload?.email || !payload.email_verified) throw new UnauthorizedException('Tài khoản Google chưa được xác minh');
-    if (!this.adminEmails().includes(payload.email.toLowerCase())) {
-      throw new UnauthorizedException('Tài khoản Google này không được cấp quyền quản trị');
+    let payload;
+    try {
+      const ticket = await this.googleClient.verifyIdToken({ idToken: credential, audience: clientId });
+      payload = ticket.getPayload();
+    } catch {
+      throw new UnauthorizedException('Token Google không hợp lệ hoặc đã hết hạn');
     }
-    return this.upsertAdmin({ email: payload.email, name: payload.name || payload.email, picture: payload.picture });
+    const email = payload?.email?.trim().toLowerCase();
+    if (!email || payload?.email_verified !== true || typeof payload.sub !== 'string' || !payload.sub.trim()) {
+      throw new UnauthorizedException('Tài khoản Google chưa được xác minh');
+    }
+    const sub = payload.sub;
+    const allowedAdmin = this.adminEmails().includes(email);
+    // A verified third-party email can change owners outside Google's control.
+    const googleHosted = email.endsWith('@gmail.com') || Boolean(payload.hd);
+    const client = await this.db.connect();
+    try {
+      await client.query('BEGIN');
+      // Unique email and subject serialize concurrent first logins, including local registration.
+      const created = await client.query(`INSERT INTO users(email,name,avatar_url,google_sub,auth_provider,password_hash,role,last_login_at)
+        SELECT $1::text,$2,$3,$4,'google',NULL,$5,NOW()
+        WHERE NOT EXISTS (SELECT 1 FROM users WHERE lower(email)=$1 OR google_sub=$4)
+        ON CONFLICT DO NOTHING RETURNING id,email,name,avatar_url,role,status,session_version`,
+        [email, (payload.name?.trim() || email).slice(0,180), payload.picture || null, sub, allowedAdmin ? 'admin' : 'customer']);
+      let row = created.rows[0];
+      if (row && allowedAdmin && !googleHosted) {
+        throw new UnauthorizedException('Vui lòng liên hệ quản trị viên để xác minh email quản trị');
+      }
+      if (!row) {
+        const existing = await client.query(`SELECT id,role,status,google_sub,auth_provider,password_hash IS NOT NULL AS has_password
+          FROM users WHERE google_sub=$1 OR lower(email)=$2 ORDER BY id FOR UPDATE`, [sub,email]);
+        if (existing.rows.some(user => user.has_password || user.auth_provider !== 'google')) {
+          throw new ConflictException('Email này đã đăng ký bằng mật khẩu. Vui lòng đăng nhập bằng email và mật khẩu.');
+        }
+        row = existing.rows[0];
+        if (existing.rowCount !== 1 || (row.google_sub !== null && row.google_sub !== sub)) {
+          throw new UnauthorizedException('Danh tính Google không khớp với tài khoản');
+        }
+        if (row.status !== 'active') throw new UnauthorizedException('Tài khoản đã bị khóa');
+        // Legacy Google admins have no subject. Require the original allowlist for first binding.
+        if (row.google_sub === null && (!googleHosted || (row.role === 'admin' && !allowedAdmin))) {
+          throw new UnauthorizedException('Vui lòng liên hệ quản trị viên để xác minh tài khoản Google');
+        }
+        const updated = await client.query(`UPDATE users SET google_sub=$2,email=$3,last_login_at=NOW()
+          WHERE id=$1 RETURNING id,email,name,avatar_url,role,status,session_version`, [row.id,sub,email]);
+        row = updated.rows[0];
+      }
+      await client.query('COMMIT');
+      return this.mapUser(row);
+    } catch (error) {
+      await client.query('ROLLBACK');
+      if ((error as { code?: string }).code === '23505') throw new ConflictException('Danh tính Google đã được sử dụng');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async register(emailInput: string, name: string, password: string) {
@@ -96,19 +135,6 @@ export class AuthService implements OnApplicationBootstrap {
     } catch {
       throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã hết hạn');
     }
-  }
-
-  private async upsertAdmin(profile: GoogleProfile): Promise<SessionUser> {
-    const email = profile.email.toLowerCase();
-    const result = await this.db.query(`
-      INSERT INTO users(email,name,avatar_url,role,auth_provider,last_login_at)
-      VALUES($1,$2,$3,'admin','google',NOW())
-      ON CONFLICT(email) DO UPDATE SET name=EXCLUDED.name,
-        avatar_url=COALESCE(EXCLUDED.avatar_url,users.avatar_url), role='admin',
-        auth_provider='google', password_hash=NULL, last_login_at=NOW()
-      RETURNING id,email,name,avatar_url,role,status,session_version`, [email, profile.name, profile.picture || null]);
-    if (result.rows[0].status !== 'active') throw new UnauthorizedException('Tài khoản đã bị khóa');
-    return this.mapUser(result.rows[0]);
   }
 
   private mapUser(row: Record<string, unknown>): SessionUser {

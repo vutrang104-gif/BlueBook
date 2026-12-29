@@ -104,8 +104,8 @@ function Shelf({ title, to, books, loading, error, retry, ranked = false }: {
   return <section className="home-editorial-section home-editorial-shelf">
     <div className="home-editorial-heading"><h2>{title}</h2><Link to={to}>Xem tất cả <ArrowRight size={17}/></Link></div>
     {error ? <div className="notice" role="alert">{error} {retry && <button onClick={retry}>Thử lại</button>}</div> :
-      loading ? <p role="status">Đang tải sách…</p> : !books.length ? <p>Chưa có sách để hiển thị.</p> :
-        <ol className="home-editorial-book-list">
+      loading ? <p role="status">Đang tải sách…</p> : !books.length ? <p>{ranked ? 'Bảng xếp hạng sẽ cập nhật khi có đơn hàng hoàn tất.' : 'Chưa có sách để hiển thị.'}</p> :
+        <ol className="home-editorial-book-list" data-ranked={ranked || undefined} data-compact={ranked && books.length < 5 || undefined}>
           {books.map((book, index) => <li key={book.id}>
             {ranked && <span className="home-ranking" aria-label={`Hạng ${index + 1}`}>{index + 1}</span>}
             <BookCard book={book} variant="editorial" presentation={bookPresentationAt(index)}/>
