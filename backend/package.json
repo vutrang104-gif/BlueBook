@@ -5,7 +5,7 @@
   "scripts": {
     "start:dev": "nest start --watch --preserveWatchOutput",
     "build": "nest build",
-    "start": "node dist/main.js",
+    "start": "node infisical-boot.cjs",
     "typecheck": "tsc --noEmit",
     "test:rewards": "node --test -r ts-node/register src/modules/rewards/rewards.rules.spec.ts src/modules/rewards/rewards.postgres.spec.ts",
     "test": "node --test -r ts-node/register -r dotenv/config src/modules/orders/orders.address-validation.spec.ts src/modules/reviews/reviews.integration.spec.ts src/modules/books/books.related.integration.spec.ts src/modules/payments/payments.integration.spec.ts",
